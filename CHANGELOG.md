@@ -2,6 +2,16 @@
 
 Notable changes to **Developer Portfolio** are recorded here. The file follows the spirit of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) while distinguishing **post-release changes** from officially published version tags. Commit history provides the implementation record; Issues and Pull Requests provide additional traceability where used.
 
+## 2026-11-29 — Adventure Files showcase refresh
+
+### Changed
+
+- Update the bilingual Adventure Files description and details with Google sign-in and scoped engineering laboratory experience. Keep the existing project card, chart snapshot, image, links and visual references.
+- Extend the existing technology catalog with verified OAuth/OIDC, API testing, BDD, browser automation, passive security assessment and Jira/Kanban experience. Clarify Java test automation and SQL experiments without claiming Java backend or production optimization experience.
+- Update portfolio content regression expectations. No dependency, workflow, deployment configuration or other project content changes.
+
+Source for the showcased project's evidence: [Adventure Files quality engineering](https://github.com/AlexandroLeao/rpg-character-creator/blob/1c14a6df5c52806c721b61db940c862d90e8cd32/docs/quality-engineering.md). The portfolio does not import its tooling or test results as portfolio CI results.
+
 ## 2026-11-23 — Documentation standards and direct-commit workflow
 
 ### Documentation

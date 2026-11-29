@@ -96,7 +96,7 @@ The architecture itself does not guarantee a specific Core Web Vitals or Lightho
 
 The project charts in the portfolio use `stackFileCounts` entries from [src/data/projects.ts](../src/data/projects.ts). They are **manually curated file/tool associations**, can overlap across technologies, and are not automatically scanned on each page load. They must not be described as exclusive language percentages, coverage metrics or real-time repository statistics.
 
-The chart for the featured Adventure Files project was refreshed on **2026-11-12** from an identified snapshot of that project's source tree; other displayed project charts retained an earlier **2026-11-07** inventory. This statement explains **portfolio display data only**. The referenced application's test plan, infrastructure, maintenance and release history belong to its own repository.
+The chart for the featured Adventure Files project was refreshed on **2026-11-12** from an identified snapshot of that project's source tree; other displayed project charts retained an earlier **2026-11-07** inventory. This statement explains **portfolio display data only**. The November 29 showcase refresh preserves the Adventure Files chart snapshot and presents later verified skills in the catalog and project details, not as new chart slices. See its [accepted delivery evidence](https://github.com/AlexandroLeao/rpg-character-creator/blob/1c14a6df5c52806c721b61db940c862d90e8cd32/docs/quality-engineering.md). The referenced application's test plan, infrastructure, maintenance and release history belong to its own repository.
 
 ## Manual QA and New Measurement Procedure
 

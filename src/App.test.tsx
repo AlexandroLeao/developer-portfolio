@@ -298,7 +298,7 @@ describe('Developer Portfolio', () => {
     expect(within(grid).getAllByRole('article')).toHaveLength(8)
   })
 
-  it('keeps all 47 technologies in a compact, deselectable category browser', async () => {
+  it('keeps all 56 technologies in a compact, deselectable category browser', async () => {
     const user = userEvent.setup()
     render(<App />)
 
@@ -348,15 +348,15 @@ describe('Developer Portfolio', () => {
     expect(screen.getByRole('button', { name: 'LLMs' }).querySelector('svg.technology-icon')).toBeInTheDocument()
 
     await user.click(within(navigation).getByRole('button', { name: /Qualidade & Testes/ }))
-    expect(screen.getByRole('button', { name: 'QA' }).parentElement?.children).toHaveLength(5)
+    expect(screen.getByRole('button', { name: 'QA' }).parentElement?.children).toHaveLength(11)
     expect(screen.getByRole('button', { name: 'Vitest' }).querySelector('svg path')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Playwright' }).querySelector('svg')).toBeInTheDocument()
 
     await user.click(within(navigation).getByRole('button', { name: /Engenharia & Ferramentas/ }))
-    expect(screen.getByRole('button', { name: 'Git' }).parentElement?.children).toHaveLength(6)
+    expect(screen.getByRole('button', { name: 'Git' }).parentElement?.children).toHaveLength(8)
 
     await user.click(within(navigation).getByRole('button', { name: /Back-End & Dados/ }))
-    expect(screen.getByRole('button', { name: 'Node.js' }).parentElement?.children).toHaveLength(12)
+    expect(screen.getByRole('button', { name: 'Node.js' }).parentElement?.children).toHaveLength(13)
     expect(screen.getByRole('button', { name: 'Supabase' }).querySelector('svg path')).toBeInTheDocument()
     const restApiCard = screen.getByRole('button', { name: 'APIs REST' })
     expect(restApiCard.querySelector('svg.technology-icon')).toBeInTheDocument()
@@ -447,6 +447,29 @@ describe('Developer Portfolio', () => {
       .toHaveTextContent('Implemented')
   })
 
+  it('presents the Adventure Files evidence in existing bilingual categories', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const categories = screen.getByRole('navigation', { name: 'Áreas de tecnologia' })
+    for (const [category, names] of [
+      [/Back-End & Dados/, ['OAuth 2.0 / OIDC']],
+      [/Qualidade & Testes/, ['Postman', 'BDD', 'Cypress', 'Selenium', 'JUnit', 'OWASP ZAP']],
+      [/Engenharia & Ferramentas/, ['Jira', 'Kanban']],
+    ] as const) {
+      await user.click(within(categories).getByRole('button', { name: category }))
+      for (const name of names) {
+        const card = screen.getByRole('button', { name })
+        expect(card.querySelector('svg.technology-icon'), name).toBeInTheDocument()
+        await user.click(card)
+        expect(screen.getByRole('region', { name: `${name} — Detalhes da tecnologia` })).toHaveTextContent('Implementei')
+        await user.click(card)
+      }
+    }
+    await user.click(screen.getByRole('button', { name: 'Jira' }))
+    await user.click(screen.getByRole('button', { name: 'EN' }))
+    expect(screen.getByRole('region', { name: /Jira — Technology details/ })).toHaveTextContent('Implemented')
+  })
+
   it('labels practical work, coursework, ongoing study, and future plans accurately', async () => {
     const user = userEvent.setup()
     render(<App />)
@@ -465,7 +488,9 @@ describe('Developer Portfolio', () => {
     await user.click(within(navigation).getByRole('button', { name: /Back-End & Dados/ }))
     await user.click(screen.getByRole('button', { name: 'Java' }))
     expect(screen.getByRole('region', { name: /Java — Detalhes da tecnologia/ }))
-      .toHaveTextContent('Em estudo')
+      .toHaveTextContent('Implementei')
+    expect(screen.getByRole('region', { name: /Java — Detalhes da tecnologia/ }))
+      .toHaveTextContent('laboratório isolado')
 
     await user.click(within(navigation).getByRole('button', { name: /Inteligência Artificial/ }))
     await user.click(screen.getByRole('button', { name: 'Agentes de IA' }))

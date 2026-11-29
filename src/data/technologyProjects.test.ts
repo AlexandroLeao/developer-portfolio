@@ -54,13 +54,25 @@ describe('findProjectsForTechnology', () => {
     ]) {
       expect(ids(id, name), `${name} should link to AMI-108`).toContain('ami-108')
     }
-    expect(ids('vercel', 'Vercel')).toEqual(['ami-108'])
+    expect(ids('vercel', 'Vercel')).toEqual(['ami-108', 'adventure-files'])
     expect(ids('jest', 'Jest')).toEqual(['ami-108'])
     expect(ids('pytest', 'Pytest')).toEqual(['ami-108'])
   })
 
+  it('links only Adventure Files to its newly evidenced skills', () => {
+    for (const [id, name] of [
+      ['java', 'Java'], ['sql', 'SQL'], ['oauth-oidc', 'OAuth 2.0 / OIDC'],
+      ['postman', 'Postman'], ['bdd', 'BDD'], ['cypress', 'Cypress'],
+      ['selenium', 'Selenium'], ['junit', 'JUnit'], ['owasp-zap', 'OWASP ZAP'],
+      ['jira', 'Jira'], ['kanban', 'Kanban'],
+    ]) {
+      expect(ids(id, name), name).toEqual(['adventure-files'])
+    }
+    expect(ids('newman', 'Newman')).toEqual([])
+    expect(ids('spring-boot', 'Spring Boot')).toEqual([])
+  })
+
   it('does not invent associations for topics not documented in projects', () => {
-    expect(ids('java', 'Java')).toEqual([])
     expect(ids('aws', 'AWS')).toEqual([])
     expect(ids('llms', 'LLMs')).toEqual(['ami-108'])
     expect(ids('ai-agents', 'Agentes de IA')).toEqual([])

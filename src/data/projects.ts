@@ -129,8 +129,8 @@ export const projects: Project[] = [
       en: 'Adventure Files illustration showing an RPG character creator, adventurer classes, and a fantasy landscape.',
     },
     description: {
-      pt: 'Aplicação full-stack para criar, personalizar e salvar personagens de RPG, com autenticação, banco de dados e exportação de fichas em PNG.',
-      en: 'Full-stack application for creating, customizing, and saving RPG characters, with authentication, database storage, and PNG character-sheet exports.',
+      pt: 'Aplicação full-stack para criar e salvar personagens de RPG, com login por email ou Google, persistência de dados e exportação de fichas PNG.',
+      en: 'Full-stack application for creating and saving RPG characters, with email or Google sign-in, data persistence, and PNG character-sheet exports.',
     },
     technologies: [
       'React',
@@ -162,18 +162,18 @@ export const projects: Project[] = [
       'Node.js': { pt: 'Serviços de back-end da aplicação.', en: 'Application backend services.' },
       Express: { pt: 'Rotas e endpoints da API REST.', en: 'REST API routes and endpoints.' },
       PostgreSQL: { pt: 'Armazenamento dos dados dos personagens.', en: 'Storage for character data.' },
-      Supabase: { pt: 'Autenticação e controle de acesso.', en: 'Authentication and access control.' },
+      Supabase: { pt: 'Autenticação por email ou Google e controle de acesso.', en: 'Email or Google authentication and access control.' },
       Docker: { pt: 'Imagem multi-stage da API e smoke em CI.', en: 'Multi-stage API image and CI smoke checks.' },
       OpenAPI: { pt: 'Contrato de cinco operações e testes de regressão.', en: 'Five-operation contract and regression tests.' },
-      Playwright: { pt: 'Três cenários full-stack com Supabase local isolado.', en: 'Three full-stack scenarios with isolated local Supabase.' },
+      Playwright: { pt: 'Suíte full-stack original e laboratório cross-browser separado.', en: 'Original full-stack suite and separate cross-browser lab.' },
     },
     githubUrl: 'https://github.com/AlexandroLeao/rpg-character-creator',
     liveUrl: 'https://adventure-files-staging.vercel.app/',
     details: {
       features: [
         {
-          pt: 'Login, recuperação e acesso seguro.',
-          en: 'Secure login and account recovery.',
+          pt: 'Login por email ou Google e recuperação por link.',
+          en: 'Email or Google sign-in and link-based recovery.',
         },
         {
           pt: 'Criador em 6 etapas e 8 classes.',
@@ -189,16 +189,16 @@ export const projects: Project[] = [
         },
       ],
       architecture: {
-        pt: 'React/TypeScript, API REST Node.js/Express, Supabase Auth e PostgreSQL com RLS. Contrato OpenAPI 3.1 e Docker local para a API.',
-        en: 'React/TypeScript, Node.js/Express REST API, Supabase Auth, and PostgreSQL with RLS. OpenAPI 3.1 contract and local API Docker image.',
+        pt: 'React/TypeScript, API REST Node.js/Express, Supabase Auth e PostgreSQL com RLS. OAuth 2.0/OIDC, OpenAPI 3.1 e Docker local para a API.',
+        en: 'React/TypeScript, Node.js/Express REST API, Supabase Auth, and PostgreSQL with RLS. OAuth 2.0/OIDC, OpenAPI 3.1, and local API Docker image.',
       },
       challenges: {
         pt: 'Unir segurança por usuário a uma experiência retrô, responsiva e bilíngue.',
         en: 'Combine user-scoped security with a retro, responsive, bilingual experience.',
       },
       practices: {
-        pt: 'Testes automatizados: 358 verificações aprovadas: 183 front-end, 133 API (16 de contrato OpenAPI), 39 pgTAP e 3 E2E full-stack. Integração contínua no GitHub Actions e smoke Docker separado.',
-        en: 'Automated tests: 358 passing checks: 183 frontend, 133 API (16 OpenAPI contract tests), 39 pgTAP, and 3 full-stack E2E. GitHub Actions CI and a separate Docker smoke.',
+        pt: 'Testes automatizados: 358 verificações aprovadas (12/11/2026). Laboratórios de QA com Postman/CLI, BDD, cross-browser, Cypress, SQL, ZAP e Java/Selenium/JUnit. Jira/Kanban e integração contínua.',
+        en: 'Automated tests: 358 passing checks (Nov 12, 2026). QA labs with Postman/CLI, BDD, cross-browser, Cypress, SQL, ZAP, and Java/Selenium/JUnit. Jira/Kanban and continuous integration.',
       },
       visualReferences: [
         {

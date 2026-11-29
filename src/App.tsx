@@ -236,8 +236,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'database',
         evidence: 'implemented',
         description: {
-          pt: 'Utilizo SQL para consultar, organizar e manipular dados em bancos relacionais.',
-          en: 'I use SQL to query, organize, and manipulate data in relational databases.',
+          pt: 'Utilizo SQL para consultas, transações e integridade de dados. Em laboratório PostgreSQL, analisei planos de execução, índices e concorrência.',
+          en: 'I use SQL for queries, transactions, and data integrity. In a PostgreSQL lab, I analyzed query plans, indexes, and concurrency.',
         },
       },
       {
@@ -284,10 +284,20 @@ const technologyCategories: TechnologyCategory[] = [
         id: 'java',
         name: 'Java',
         icon: 'devicon-java-plain',
-        evidence: 'studying',
+        evidence: 'implemented',
         description: {
-          pt: 'Aprofundo meus conhecimentos em Java e orientação a objetos para desenvolver APIs e aplicações back-end robustas.',
-          en: 'I am expanding my knowledge of Java and object-oriented programming to build robust back-end APIs and applications.',
+          pt: 'Apliquei Java 21 em automação de testes com Selenium, JUnit e Maven, em laboratório isolado. Continuo estudando desenvolvimento back-end e orientação a objetos.',
+          en: 'I applied Java 21 to test automation with Selenium, JUnit, and Maven in an isolated lab. I continue studying backend development and object-oriented programming.',
+        },
+      },
+      {
+        id: 'oauth-oidc',
+        name: 'OAuth 2.0 / OIDC',
+        icon: 'key-round',
+        evidence: 'implemented',
+        description: {
+          pt: 'Implementei login Google com Supabase Auth, consentimento versionado e admissão de sessões pelo back-end, preservando o acesso por email e senha.',
+          en: 'I implemented Google sign-in with Supabase Auth, versioned consent, and backend session admission, while preserving email and password access.',
         },
       },
       {
@@ -500,8 +510,68 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'scan-eye',
         evidence: 'implemented',
         description: {
-          pt: 'Utilizo Playwright em Chromium para testar fluxos E2E de interfaces e APIs, incluindo cenários full-stack com Supabase local isolado.',
-          en: 'I use Playwright in Chromium to test end-to-end UI and API flows, including full-stack scenarios with isolated local Supabase.',
+          pt: 'Utilizo Playwright em testes E2E com Supabase local isolado e ampliei a validação em laboratório para Chromium, Firefox e WebKit.',
+          en: 'I use Playwright for E2E tests with isolated local Supabase and extended lab validation to Chromium, Firefox, and WebKit.',
+        },
+      },
+      {
+        id: 'postman',
+        name: 'Postman',
+        icon: 'send',
+        evidence: 'implemented',
+        description: {
+          pt: 'Criei coleções e assertions de APIs REST e executei os testes pelo Postman CLI em ambiente local isolado.',
+          en: 'I created REST API collections and assertions and ran the tests through Postman CLI in an isolated local environment.',
+        },
+      },
+      {
+        id: 'bdd',
+        name: 'BDD',
+        icon: 'list-checks',
+        evidence: 'implemented',
+        description: {
+          pt: 'Transformei regras de negócio em cenários Gherkin executáveis com Cucumber, vinculados aos requisitos do projeto.',
+          en: 'I turned business rules into executable Gherkin scenarios with Cucumber, linked to project requirements.',
+        },
+      },
+      {
+        id: 'cypress',
+        name: 'Cypress',
+        icon: 'mouse-pointer',
+        evidence: 'implemented',
+        description: {
+          pt: 'Automatizei fluxos de interface, persistência e tratamento de falhas simuladas em uma suíte complementar isolada.',
+          en: 'I automated UI flows, persistence, and simulated failure handling in an isolated complementary suite.',
+        },
+      },
+      {
+        id: 'selenium',
+        name: 'Selenium',
+        icon: 'monitor-check',
+        evidence: 'implemented',
+        description: {
+          pt: 'Automatizei fluxos reais de navegador com Java e Page Objects em um módulo de QA independente.',
+          en: 'I automated real browser flows with Java and Page Objects in a standalone QA module.',
+        },
+      },
+      {
+        id: 'junit',
+        name: 'JUnit',
+        icon: 'test-tube',
+        evidence: 'implemented',
+        description: {
+          pt: 'Estruturei e executei testes funcionais e de ambiente em Java, com Maven e relatórios de execução.',
+          en: 'I structured and ran functional and environment tests in Java using Maven and execution reports.',
+        },
+      },
+      {
+        id: 'owasp-zap',
+        name: 'OWASP ZAP',
+        icon: 'shield-alert',
+        evidence: 'implemented',
+        description: {
+          pt: 'Realizei análise passiva de segurança em laboratório, com triagem de alertas, correções candidatas e retestes.',
+          en: 'I performed passive security analysis in a lab, including alert triage, candidate fixes, and retesting.',
         },
       },
     ],
@@ -531,6 +601,26 @@ const technologyCategories: TechnologyCategory[] = [
         description: {
           pt: 'Utilizo GitHub para hospedar repositórios, documentar projetos e colaborar no desenvolvimento.',
           en: 'I use GitHub to host repositories, document projects, and collaborate on development.',
+        },
+      },
+      {
+        id: 'jira',
+        name: 'Jira',
+        icon: 'clipboard-list',
+        evidence: 'implemented',
+        description: {
+          pt: 'Organizei épicos, tarefas, prioridades, critérios de aceite e dependências para acompanhar as entregas do Adventure Files.',
+          en: 'I organized epics, tasks, priorities, acceptance criteria, and dependencies to track Adventure Files deliveries.',
+        },
+      },
+      {
+        id: 'kanban',
+        name: 'Kanban',
+        icon: 'kanban',
+        evidence: 'implemented',
+        description: {
+          pt: 'Apliquei um fluxo visual de trabalho com planejamento, execução, revisão e conclusão, limitando o trabalho em andamento.',
+          en: 'I applied a visual workflow for planning, implementation, review, and completion, limiting work in progress.',
         },
       },
       {

@@ -21,15 +21,29 @@ export function findProjectsForTechnology(
         return /controle de versão|\bGit\b/i.test(project.details.practices.pt)
       case 'github':
         return project.githubUrl.startsWith('https://github.com/')
+      // Adventure Files delivery evidence; laboratory skills are not chart slices.
+      case 'sql':
+      case 'java':
+      case 'oauth-oidc':
+      case 'postman':
+      case 'bdd':
+      case 'cypress':
+      case 'selenium':
+      case 'junit':
+      case 'owasp-zap':
+      case 'jira':
+      case 'kanban':
+        return project.id === 'adventure-files'
+      case 'vitest':
+      case 'vercel':
+        return project.id === 'ami-108' || project.id === 'adventure-files'
       // Confirmed by AMI-108 source, tests and deployed service. Keep the
       // existing project showcase technology chips unchanged.
       case 'nodejs':
       case 'openapi':
-      case 'vitest':
       case 'generative-ai':
       case 'llms':
       case 'applied-ai':
-      case 'vercel':
       case 'jest':
       case 'pytest':
         return project.id === 'ami-108'
