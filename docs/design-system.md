@@ -67,7 +67,7 @@ Tailwind's spacing unit is 0.25rem. Examples use a 16px root. These values are c
 | `md` ≥ 768px | Hero scroll hint becomes available while at top. Certification dialog verification column moves beside the topic lists. |
 | `lg` ≥ 1024px | Hero and about switch to side-by-side layouts. Catalog sidebar is 13.625rem, experience sidebar is 17rem. Project carousel replaces selection pills, with 48% card basis and 3rem arrow columns. Certification grid becomes three columns and project details use denser text/spacing. |
 | `xl` ≥ 1280px | Inline primary navigation replaces menu toggle, carousel card basis drops to 31.5%, five-item catalog category can use five columns. |
-| Width ≤639px and height ≤620px | CSS hides `.project-dialog-secondary` sections in project details, retaining the main content. Dynamic viewport limits and overflow also cover shorter windows and zoom. |
+| Width ≤639px and height ≤620px | CSS declares a hide rule for `.project-dialog-secondary`, which has no JSX consumers. Project details continue to use their viewport height cap and vertical overflow. |
 
 ## Interaction and accessibility patterns
 
@@ -95,7 +95,7 @@ See the [capture matrix and reproduction procedure](evidence/dp-01/README.md) fo
 
 ## Maintenance and change guidelines
 
-Update this inventory when changing an existing visual role, breakpoint, component input or interaction. Verify the values against source, and exercise affected combinations of theme, locale and viewport. Repeated fixed CTA colors and repeated pill/focus class strings are candidates for a later cleanup if changes become difficult to keep aligned. Their current duplication has low priority. The secondary color is declared without current consumers. Keep both themes' values traceable if the role is adopted.
+Update this inventory when changing an existing visual role, breakpoint, component input or interaction. Verify the values against source, and exercise affected combinations of theme, locale and viewport. The unused short-mobile selector is a low-priority cleanup candidate. Repeated fixed CTA colors and repeated pill/focus class strings are candidates for a later cleanup if changes become difficult to keep aligned. Their current duplication has low priority. The secondary color is declared without current consumers. Keep both themes' values traceable if the role is adopted.
 
 ## Figma and Storybook readiness
 
