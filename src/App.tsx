@@ -314,7 +314,7 @@ const technologyCategories: TechnologyCategory[] = [
       {
         id: 'neon',
         name: 'Neon',
-        icon: 'database',
+        icon: 'brand-neon',
         evidence: 'implemented',
         description: {
           pt: 'Utilizo Neon como PostgreSQL gerenciado para persistir dados relacionais, sessões e transações de aplicações.',
@@ -324,7 +324,7 @@ const technologyCategories: TechnologyCategory[] = [
       {
         id: 'sql-profiling',
         name: 'SQL Profiling',
-        icon: 'scan-eye',
+        icon: 'chart-no-axes-combined',
         evidence: 'lab',
         description: {
           pt: 'Avaliei 99 planos de execução e contenção de transações em PostgreSQL descartável, mantendo os índices existentes nas consultas avaliadas.',
@@ -334,7 +334,7 @@ const technologyCategories: TechnologyCategory[] = [
       {
         id: 'redis',
         name: 'Redis',
-        icon: 'database',
+        icon: 'brand-redis',
         evidence: 'lab',
         description: {
           pt: 'Avalio Redis em laboratório para cache, latência, expiração, invalidação e consistência de dados, comparando seus resultados com leituras diretas.',
@@ -386,8 +386,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'bot',
         evidence: 'planned',
         description: {
-          pt: 'Pretendo desenvolver agentes capazes de integrar modelos de linguagem, ferramentas e APIs para automatizar tarefas.',
-          en: 'I plan to build agents that connect language models, tools, and APIs to automate tasks.',
+          pt: 'Agentes de IA integram modelos de linguagem, ferramentas e APIs para automatizar tarefas.',
+          en: 'AI agents connect language models, tools, and APIs to automate tasks.',
         },
       },
       {
@@ -403,7 +403,7 @@ const technologyCategories: TechnologyCategory[] = [
       {
         id: 'embeddings',
         name: 'Embeddings',
-        icon: 'brain-circuit',
+        icon: 'binary',
         evidence: 'lab',
         description: {
           pt: 'Gerei embeddings MiniLM reais em CPU para segmentos sintéticos e avaliei a recuperação semântica em laboratório.',
@@ -423,7 +423,7 @@ const technologyCategories: TechnologyCategory[] = [
       {
         id: 'rag',
         name: 'RAG',
-        icon: 'file-json',
+        icon: 'file-search',
         evidence: 'lab',
         description: {
           pt: 'Aplico RAG em laboratório para recuperar contexto relevante, preservar referências às fontes e tratar evidência insuficiente em um corpus sintético.',
@@ -433,7 +433,7 @@ const technologyCategories: TechnologyCategory[] = [
       {
         id: 'langchain',
         name: 'LangChain',
-        icon: 'network',
+        icon: 'brand-langchain',
         evidence: 'lab',
         description: {
           pt: 'Utilizo LangChain em laboratório para encadear recuperação vetorial, saídas estruturadas, validação de citações e geração simulada.',
@@ -446,14 +446,14 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'list-checks',
         evidence: 'lab',
         description: {
-          pt: 'Avaliei relevância, citações, recusa, respostas inválidas, falhas e timeout. Os testes de geração utilizaram um simulador, não um LLM real.',
-          en: 'I evaluated relevance, citations, refusal, malformed responses, failures, and timeouts. Generation tests used a simulator, not a live LLM.',
+          pt: 'Avalio relevância, citações, recusa, validação de saídas, falhas e timeouts em fluxos de IA com geração simulada.',
+          en: 'I evaluate relevance, citations, refusal, output validation, failures, and timeouts in AI workflows with simulated generation.',
         },
       },
       {
         id: 'langgraph',
         name: 'LangGraph',
-        icon: 'network',
+        icon: 'brand-langgraph',
         evidence: 'lab',
         description: {
           pt: 'Modelei um workflow com estado explícito, transições, limite de nós, timeout e fallback, com recuperação real e geração simulada.',
@@ -475,8 +475,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'devicon-amazonwebservices-plain-wordmark',
         evidence: 'studied',
         description: {
-          pt: 'Conheço fundamentos de serviços AWS, como EC2, Lambda e IAM, e pretendo aplicá-los em projetos na nuvem.',
-          en: 'I understand AWS fundamentals such as EC2, Lambda, and IAM, and plan to apply them in cloud projects.',
+          pt: 'Estudei fundamentos dos serviços AWS, incluindo EC2, Lambda e IAM.',
+          en: 'I studied AWS service fundamentals, including EC2, Lambda, and IAM.',
         },
       },
       {
@@ -495,8 +495,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'devicon-googlecloud-plain',
         evidence: 'studied',
         description: {
-          pt: 'Conheço conceitos de serviços Google Cloud e pretendo explorar suas possibilidades em aplicações escaláveis.',
-          en: 'I understand Google Cloud service concepts and plan to explore them in scalable applications.',
+          pt: 'Estudei conceitos de serviços e infraestrutura do Google Cloud.',
+          en: 'I studied Google Cloud service and infrastructure concepts.',
         },
       },
       {
@@ -522,7 +522,7 @@ const technologyCategories: TechnologyCategory[] = [
       {
         id: 'nginx',
         name: 'Nginx',
-        icon: 'server',
+        icon: 'brand-nginx',
         evidence: 'implemented',
         description: {
           pt: 'Configuro Nginx em Docker para servir aplicações estáticas em ambiente local e CI, com execução não-root e validação HTTP de arquivos.',
@@ -552,17 +552,17 @@ const technologyCategories: TechnologyCategory[] = [
       {
         id: 'linux',
         name: 'Linux',
-        icon: 'server',
+        icon: 'brand-linux',
         evidence: 'lab',
         description: {
-          pt: 'Validei verificações operacionais de CPU, memória, disco e disponibilidade dos serviços em Linux, sem provisionamento externo.',
-          en: 'I validated Linux CPU, memory, disk, and service availability checks without external provisioning.',
+          pt: 'Utilizo Linux em laboratório para verificar CPU, memória, disco e disponibilidade de serviços.',
+          en: 'I use Linux in labs to check CPU, memory, disk, and service availability.',
         },
       },
       {
         id: 'bash',
         name: 'Bash',
-        icon: 'file-json',
+        icon: 'terminal',
         evidence: 'lab',
         description: {
           pt: 'Desenvolvi scripts Bash de preflight e health checks locais, com limites de tempo e testes de falhas.',
@@ -575,18 +575,18 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'key-round',
         evidence: 'lab',
         description: {
-          pt: 'Validei uma política de menor privilégio com uma matriz offline de permissões. Não utilizei o simulador oficial nem uma conta AWS real.',
-          en: 'I validated a least-privilege policy with an offline permission matrix. No official AWS simulator or live account was used.',
+          pt: 'Avalio políticas IAM em laboratório com matrizes offline de permissões, menor privilégio e casos de autorização.',
+          en: 'I evaluate IAM policies in labs using offline permission matrices, least privilege, and authorization test cases.',
         },
       },
       {
         id: 'terraform',
         name: 'Terraform',
-        icon: 'server',
+        icon: 'brand-terraform',
         evidence: 'lab',
         description: {
-          pt: 'Validei uma topologia EC2 privada em Terraform com três testes de plano usando mocks. Não executei apply nem provisionei recursos AWS.',
-          en: 'I validated a private EC2 topology in Terraform through three mock plan tests. No apply or AWS resources were created.',
+          pt: 'Utilizo Terraform em laboratório para modelar infraestrutura declarativa e validar planos de execução com providers simulados.',
+          en: 'I use Terraform in labs to model declarative infrastructure and validate execution plans with mock providers.',
         },
       },
     ],
@@ -648,7 +648,7 @@ const technologyCategories: TechnologyCategory[] = [
       {
         id: 'postman',
         name: 'Postman',
-        icon: 'send',
+        icon: 'brand-postman',
         evidence: 'implemented',
         description: {
           pt: 'Criei coleções e assertions de APIs REST e executei os testes pelo Postman CLI em ambiente local isolado.',
@@ -668,7 +668,7 @@ const technologyCategories: TechnologyCategory[] = [
       {
         id: 'cypress',
         name: 'Cypress',
-        icon: 'mouse-pointer',
+        icon: 'brand-cypress',
         evidence: 'implemented',
         description: {
           pt: 'Automatizei fluxos de interface, persistência e tratamento de falhas simuladas em uma suíte complementar isolada.',
@@ -678,7 +678,7 @@ const technologyCategories: TechnologyCategory[] = [
       {
         id: 'selenium',
         name: 'Selenium',
-        icon: 'monitor-check',
+        icon: 'brand-selenium',
         evidence: 'implemented',
         description: {
           pt: 'Automatizei fluxos reais de navegador com Java e Page Objects em um módulo de QA independente.',
@@ -698,7 +698,7 @@ const technologyCategories: TechnologyCategory[] = [
       {
         id: 'owasp-zap',
         name: 'OWASP ZAP',
-        icon: 'shield-alert',
+        icon: 'brand-zap',
         evidence: 'implemented',
         description: {
           pt: 'Realizei análise passiva de segurança em laboratório, com triagem de alertas, correções candidatas e retestes.',
@@ -708,11 +708,11 @@ const technologyCategories: TechnologyCategory[] = [
       {
         id: 'k6',
         name: 'k6',
-        icon: 'test-tube',
+        icon: 'brand-k6',
         evidence: 'lab',
         description: {
-          pt: 'Executei carga sintética limitada com k6 em ambiente descartável, verificando latência, concorrência, replay e integridade de recibos, sem testar a produção.',
-          en: 'I ran bounded synthetic k6 load in a disposable environment, checking latency, concurrency, replay, and receipt integrity without testing production.',
+          pt: 'Utilizo k6 em laboratórios descartáveis para testes de carga sintética, latência, concorrência, replay e integridade de recibos.',
+          en: 'I use k6 in disposable labs to test synthetic load, latency, concurrency, replay, and receipt integrity.',
         },
       },
     ],
@@ -747,7 +747,7 @@ const technologyCategories: TechnologyCategory[] = [
       {
         id: 'jira',
         name: 'Jira',
-        icon: 'clipboard-list',
+        icon: 'brand-jira',
         evidence: 'implemented',
         description: {
           pt: 'Utilizo Jira para organizar épicos, tarefas, prioridades, critérios de aceite e dependências de entregas.',
@@ -816,14 +816,14 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'file-json',
         evidence: 'implemented',
         description: {
-          pt: 'Utilizo logs estruturados para registrar eventos, códigos de erro e informações operacionais sem expor dados sensíveis.',
-          en: 'I use structured logging to record events, error codes, and operational information without exposing sensitive data.',
+          pt: 'Utilizo logs estruturados para registrar eventos, códigos de erro e informações operacionais com proteção de dados sensíveis.',
+          en: 'I use structured logging to record events, error codes, and operational information with sensitive-data protection.',
         },
       },
       {
         id: 'correlation-ids',
         name: 'Correlation IDs',
-        icon: 'network',
+        icon: 'fingerprint',
         evidence: 'implemented',
         description: {
           pt: 'Utilizo IDs de correlação para acompanhar requisições entre serviços e relacionar eventos de logs com segurança.',
@@ -833,7 +833,7 @@ const technologyCategories: TechnologyCategory[] = [
       {
         id: 'opentelemetry',
         name: 'OpenTelemetry',
-        icon: 'network',
+        icon: 'brand-opentelemetry',
         evidence: 'lab',
         description: {
           pt: 'Utilizo OpenTelemetry em laboratório para instrumentar serviços, propagar contexto de rastreamento e exportar traces via OTLP.',
@@ -843,7 +843,7 @@ const technologyCategories: TechnologyCategory[] = [
       {
         id: 'prometheus',
         name: 'Prometheus',
-        icon: 'scan-eye',
+        icon: 'brand-prometheus',
         evidence: 'lab',
         description: {
           pt: 'Utilizo Prometheus em laboratório para coletar métricas privadas, medir latência com histogramas e consultar indicadores com PromQL.',
@@ -853,21 +853,21 @@ const technologyCategories: TechnologyCategory[] = [
       {
         id: 'grafana',
         name: 'Grafana',
-        icon: 'monitor-check',
+        icon: 'brand-grafana',
         evidence: 'lab',
         description: {
-          pt: 'Provisionei um dashboard Grafana local com métricas Prometheus e consultas ao Tempo, separado da produção.',
-          en: 'I provisioned a local Grafana dashboard using Prometheus metrics and Tempo queries, separate from production.',
+          pt: 'Utilizo Grafana em laboratório para configurar dashboards, visualizar métricas Prometheus e consultar traces no Tempo.',
+          en: 'I use Grafana in labs to configure dashboards, visualize Prometheus metrics, and query traces in Tempo.',
         },
       },
       {
         id: 'tempo',
         name: 'Grafana Tempo',
-        icon: 'network',
+        icon: 'route',
         evidence: 'lab',
         description: {
-          pt: 'Validei ingestão OTLP e recuperação de traces persistidos em um laboratório Tempo local, sem serviço hospedado.',
-          en: 'I validated OTLP ingestion and persisted trace retrieval in a local Tempo lab, without a hosted service.',
+          pt: 'Utilizo Grafana Tempo em laboratório para receber traces via OTLP, consultar rastreamentos persistidos e analisar requisições distribuídas.',
+          en: 'I use Grafana Tempo in labs to ingest traces via OTLP, query persisted traces, and analyze distributed requests.',
         },
       },
     ],

@@ -497,6 +497,38 @@ describe('Developer Portfolio', () => {
     expect(screen.getByRole('region', { name: /OpenTelemetry — Technology details/ }).textContent).not.toMatch(/AMI-108|Adventure Files|;/i)
   })
 
+  it('renders the full catalog with local brand or concept icons and focused evidence text', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    for (const language of ['pt', 'en']) {
+      if (language === 'en') await user.click(screen.getByRole('button', { name: 'EN' }))
+      const navigation = screen.getByRole('navigation', { name: language === 'pt' ? 'Áreas de tecnologia' : 'Technology areas' })
+      const categories = within(navigation).getAllByRole('button')
+      let count = 0
+      for (const category of categories) {
+        await user.click(category)
+        const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('.technology-card'))
+        count += cards.length
+        for (const card of cards) {
+          const icon = card.querySelector('.technology-icon')
+          expect(icon, card.textContent ?? '').toBeInTheDocument()
+          expect(icon?.getAttribute('aria-hidden')).toBe('true')
+          if (icon?.tagName.toLowerCase() === 'svg') {
+            expect(icon.querySelector('path, circle, line, rect, polyline, polygon, ellipse')).not.toBeNull()
+          } else {
+            expect(icon?.className).toMatch(/devicon-/)
+          }
+        }
+      }
+      expect(count).toBe(76)
+      await user.click(within(navigation).getByRole('button', { name: /Cloud & DevOps/ }))
+      for (const name of ['AWS IAM', 'Terraform']) {
+        await user.click(screen.getByRole('button', { name }))
+        expect(document.getElementById('technology-detail-panel')?.textContent).not.toMatch(/Não utilizei|Não executei|No official|No apply|AMI-108|Adventure Files|;/i)
+      }
+    }
+  })
+
   it('labels practical work, coursework, ongoing study, and future plans accurately', async () => {
     const user = userEvent.setup()
     render(<App />)
