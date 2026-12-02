@@ -139,6 +139,7 @@ For the full documentation set, see the [documentation index](docs/README.md), i
 - [Architecture](docs/architecture.md) and [visitor use cases](docs/use-cases.md)
 - [Architecture decisions](docs/decisions/0001-client-side-architecture.md)
 - [Performance and quality](docs/performance-and-quality.md)
+- [Design system and component inventory](docs/design-system.md)
 - [Portfolio engineering roadmap](docs/engineering-roadmap.md)
 - [Changelog](CHANGELOG.md) and [contributing guidelines](CONTRIBUTING.md)
 
