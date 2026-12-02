@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Developer Portfolio — DP-02</title>
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 16px; }
+  input[type=text], button { font: inherit; }
+  input[type=text] { box-sizing: border-box; width: 100%; margin: 8px 0 12px; }
+  p { line-height: 1.4; }
+</style>
+<p>Open a new private, blank Figma Design file and name it <strong>Developer Portfolio — Design System</strong>.</p>
+<form>
+  <label for="name">Confirm the name of the open file</label>
+  <input id="name" type="text" required autocomplete="off">
+  <button>Create the design system</button>
+</form>
+<p role="status" id="status"></p>
+<script>
+const { images, devicon, iconAssets, palette } = /* EMBEDDED_IMAGES */;
+const form = document.querySelector('form');
+const button = form.querySelector('button');
+const status = document.querySelector('#status');
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const name = document.querySelector('#name').value.trim();
+  if (name !== 'Developer Portfolio — Design System') {
+    status.textContent = 'Enter the exact name of the intended blank file.';
+    return;
+  }
+  button.disabled = true;
+  status.textContent = 'Preparing application assets…';
+  try {
+    const entries = await Promise.all(Object.entries(images).map(async ([path, source]) => {
+      const image = new Image();
+      image.src = 'data:image/webp;base64,' + source;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      canvas.getContext('2d').drawImage(image, 0, 0);
+      return [path, canvas.toDataURL('image/png').split(',')[1]];
+    }));
+    const font = new FontFace('PortfolioDevicon', 'url(data:font/woff2;base64,' + devicon + ')');
+    document.fonts.add(await font.load());
+    for (const [id, asset] of Object.entries(iconAssets)) {
+      for (const [theme, colors] of Object.entries(palette)) {
+        for (const role of ['primary', 'text-muted']) {
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 84;
+          const ctx = canvas.getContext('2d');
+          if (asset.glyph) {
+            ctx.font = '82px PortfolioDevicon';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = colors[role];
+            ctx.fillText(asset.glyph, 42, 42);
+          } else {
+            const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="' +
+              colors[role] + '" d="' + asset.path + '"/></svg>';
+            const image = new Image();
+            image.src = 'data:image/svg+xml,' + encodeURIComponent(svg);
+            await image.decode();
+            ctx.drawImage(image, 0, 0, 84, 84);
+          }
+          entries.push([id + '/' + theme + '/' + role, canvas.toDataURL('image/png').split(',')[1]]);
+        }
+      }
+    }
+    parent.postMessage({ pluginMessage: { type: 'create', name, images: Object.fromEntries(entries) } }, '*');
+    status.textContent = 'Creating editable nodes in the open file…';
+  } catch (error) {
+    status.textContent = String(error);
+    button.disabled = false;
+  }
+});
+window.addEventListener('message', ({ data }) => {
+  if (!data.pluginMessage?.message) return;
+  status.textContent = data.pluginMessage.message;
+  button.disabled = false;
+});
+</script>
+</html>

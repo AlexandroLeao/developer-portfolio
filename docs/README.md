@@ -10,6 +10,7 @@ The root [README](../README.md) introduces the product and local setup. The docu
 | --- | --- | --- |
 | [Root README](../README.md) | Product overview, stack, installation and entry points | Current source/configuration |
 | [Design system](design-system.md) | DP-01 tokens, components, interaction and visual references | CSS, React source and SHA-linked captures |
+| [Figma design system](figma-design-system.md) | DP-02 delivery status, local plugin and React traceability | Plugin sources, application baseline and pending editor evidence |
 | [Architecture](architecture.md) | Component boundaries, state, data flow, delivery architecture | `src/`, `package.json`, workflows |
 | [Visitor use cases](use-cases.md) | Supported visitor interactions and constraints | App/components and browser tests |
 | [Performance and quality](performance-and-quality.md) | Test strategy, audit interpretation, dated baseline links | Test code, CI configuration, archived reports |
