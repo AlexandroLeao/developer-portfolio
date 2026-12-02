@@ -483,7 +483,7 @@ describe('Developer Portfolio', () => {
     ] as const) {
       await user.click(within(navigation).getByRole('button', { name: category }))
       for (const name of names) {
-        const card = screen.getByRole('button', { name, exact: true })
+        const card = screen.getByRole('button', { name })
         await user.click(card)
         expect(screen.getByRole('region', { name: `${name} — Detalhes da tecnologia` })).toHaveTextContent('Laboratório validado')
       }
