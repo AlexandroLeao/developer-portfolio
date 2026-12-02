@@ -2,6 +2,12 @@
 
 Notable changes to **Developer Portfolio** are recorded here. The file follows the spirit of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) while distinguishing **post-release changes** from officially published version tags. Commit history provides the implementation record; Issues and Pull Requests provide additional traceability where used.
 
+## Unreleased
+
+### Documentation
+
+- Add the DP-01 design system and component inventory with SHA-linked Chromium reference captures. Record DP-01 through DP-08 in the engineering roadmap.
+
 ## 2026-12-02 — AMI-108 showcase refresh
 
 ### Changed

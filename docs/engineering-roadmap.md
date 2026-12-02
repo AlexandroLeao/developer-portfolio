@@ -1,8 +1,9 @@
 # Developer Portfolio — Engineering Roadmap
 
 **Scope:** `AlexandroLeao/developer-portfolio` only  
-**Reviewed against:** portfolio source and workflow configuration at `main` on 2026-11-23  
-**Status:** original stable release and the documented portfolio quality/DevOps cycle completed; new work needs a clear scope and maintainer approval, not necessarily an Issue or PR during preparation.
+**Reviewed against:** portfolio source and workflow configuration at `d24c4491` on 2026-12-02
+
+**Status:** Initial stable release and historical quality milestones recorded. DP-01 is submitted for independent review and maintainer acceptance.
 
 This roadmap tracks **work on the portfolio application and its supporting tooling**. Descriptions of other applications showcased in portfolio cards are content references, **not tasks or milestones for those repositories**.
 
@@ -40,6 +41,23 @@ The R7 milestone concerns **content displayed by Developer Portfolio**. It does 
 | Future frameworks, cloud experiments or paid services | Not approved | Scope and zero-new-cost safeguards require a separate decision |
 
 An unchecked item here denotes a **documentation/evidence limitation or candidate**, not an automatically authorized development task.
+
+## Developer Portfolio Design and Quality Roadmap
+
+Use a dedicated Issue, branch and PR for each DP stage. Obtain independent technical review and maintainer acceptance before integration or beginning the next stage. Preserve the static deployment and target zero additional spend.
+
+| ID | Scope | State and prerequisite |
+| --- | --- | --- |
+| DP-01 | Design system inventory, tokens, components and reference captures | In review. [Issue #126](https://github.com/AlexandroLeao/developer-portfolio/issues/126) and [inventory](design-system.md) |
+| DP-02 | Figma foundations and representative component variants | Planned. Requires DP-01 acceptance and approved mapping for theme roles, fixed colors and component states |
+| DP-03 | Storybook stories for existing UI and interaction states | Planned. Requires reviewed inventory, representative fixtures and locale/theme setup |
+| DP-04 | Playwright cross-browser coverage | Planned. Extend existing Chromium evidence and agree the Firefox/WebKit matrix and runtime budget |
+| DP-05 | Automated visual regression | Planned. Requires repeatable rendering, baseline review and tolerance/retention decisions |
+| DP-06 | Advanced accessibility | Planned. Requires keyboard, zoom, contrast and assistive-technology audit scope |
+| DP-07 | Core Web Vitals | Planned. Requires a measurement plan that distinguishes lab data and field data availability |
+| DP-08 | Competency consolidation | Planned. Requires reviewed stage evidence and verified claims for portfolio documentation |
+
+The historical P5 entries above record earlier evidence gaps. DP-04 and DP-05 describe the planned follow-up work. [Issue #124](https://github.com/AlexandroLeao/developer-portfolio/issues/124) remains a separate portfolio content verification item.
 
 ## Next Work
 
