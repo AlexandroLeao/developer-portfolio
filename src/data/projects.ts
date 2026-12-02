@@ -129,8 +129,8 @@ export const projects: Project[] = [
           en: 'Infrastructure: Linux, Bash, offline IAM, mocked Terraform, and a real disposable kind cluster. AWS deployment deferred.',
         },
         {
-          pt: 'IA: embeddings MiniLM em CPU, pgvector e RAG com recuperação real; LangChain, avaliação de LLMs e LangGraph com geração simulada. Sem integração ao jogo.',
-          en: 'AI: CPU MiniLM embeddings, pgvector, and RAG with real retrieval; LangChain, LLM evaluation, and LangGraph with simulated generation. No game integration.',
+          pt: 'IA: embeddings MiniLM em CPU, pgvector e RAG com recuperação real. LangChain, avaliação de LLMs e LangGraph com geração simulada. Sem integração ao jogo.',
+          en: 'AI: CPU MiniLM embeddings, pgvector, and RAG with real retrieval. LangChain, LLM evaluation, and LangGraph with simulated generation. No game integration.',
         },
       ],
     },
@@ -301,8 +301,8 @@ export const projects: Project[] = [
         },
       ],
       architecture: {
-        pt: 'React/TypeScript e TanStack; dados no LocalStorage e anexos no Lovable Cloud.',
-        en: 'React/TypeScript and TanStack; LocalStorage data and Lovable Cloud attachments.',
+        pt: 'React/TypeScript e TanStack, com dados no LocalStorage e anexos no Lovable Cloud.',
+        en: 'React/TypeScript and TanStack, with LocalStorage data and Lovable Cloud attachments.',
       },
       challenges: {
         pt: 'Organizar muitos planos sem sobrecarregar a interface.',

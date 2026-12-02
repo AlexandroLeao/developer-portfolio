@@ -154,9 +154,9 @@ describe('Developer Portfolio', () => {
     expect(track.parentElement).toHaveClass('lg:grid-cols-[3rem_minmax(0,1fr)_3rem]', 'lg:gap-3')
     expect(track).toHaveClass('lg:col-start-2', 'lg:row-start-1')
     expect(within(section).getByRole('button', { name: 'Projetos anteriores' }).parentElement)
-      .toHaveClass('lg:col-start-1', 'lg:row-start-1', 'items-center')
+      .toHaveClass('lg:col-start-1', 'lg:row-start-1', 'lg:items-center')
     expect(within(section).getByRole('button', { name: 'Próximos projetos' }).parentElement)
-      .toHaveClass('lg:col-start-3', 'lg:row-start-1', 'items-center')
+      .toHaveClass('lg:col-start-3', 'lg:row-start-1', 'lg:items-center')
   })
 
   it('moves carousel cards in either direction without scrolling or duplicating them', async () => {
@@ -493,7 +493,8 @@ describe('Developer Portfolio', () => {
     await user.click(screen.getByRole('button', { name: 'OpenTelemetry' }))
     await user.click(screen.getByRole('button', { name: 'EN' }))
     expect(screen.getByRole('region', { name: /OpenTelemetry — Technology details/ })).toHaveTextContent('Validated lab')
-    expect(screen.getByRole('region', { name: /OpenTelemetry — Technology details/ })).toHaveTextContent('disabled on Vercel')
+    expect(screen.getByRole('region', { name: /OpenTelemetry — Technology details/ })).toHaveTextContent('export traces via OTLP')
+    expect(screen.getByRole('region', { name: /OpenTelemetry — Technology details/ }).textContent).not.toMatch(/AMI-108|Adventure Files|;/i)
   })
 
   it('labels practical work, coursework, ongoing study, and future plans accurately', async () => {

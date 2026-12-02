@@ -157,3 +157,55 @@ test('contains the expanded AMI-108 catalog and details on mobile and desktop in
     await page.getByRole('button', { name: 'Ativar tema claro' }).click()
   }
 })
+
+
+test('fits every project details dialog without scrolling at normal desktop sizes in both languages', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const projects = [
+    ['ami-108', 'AMI-108'],
+    ['adventure-files', 'Adventure Files'],
+    ['ideas-organizer', 'Ideas and Projects Organizer'],
+    ['natsu-matsuri', 'Natsu Matsuri Project'],
+  ] as const
+
+  for (const viewport of [{ width: 1024, height: 768 }, { width: 1280, height: 720 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(viewport)
+    await page.goto('/')
+    await page.evaluate(() => localStorage.clear())
+    await page.reload()
+    for (const language of ['pt', 'en']) {
+      if (language === 'en') {
+        await page.getByRole('button', { name: 'EN', exact: true }).click()
+        await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+      }
+      const next = page.getByRole('button', { name: language === 'pt' ? 'Próximos projetos' : 'Next projects' })
+      for (const [id, name] of projects) {
+        const trigger = page.locator('#project-' + id).getByRole('button', { name: language === 'pt' ? 'Detalhes' : 'Details', exact: true })
+        // Rotate the desktop carousel until the target control is inside its track.
+        for (let attempt = 0; attempt < projects.length; attempt++) {
+          const inside = await trigger.evaluate(el => {
+            const bounds = el.getBoundingClientRect()
+            const track = el.closest('#projects-desktop-carousel')!.getBoundingClientRect()
+            return bounds.left >= track.left - 1 && bounds.right <= track.right + 1
+          })
+          if (inside) break
+          await next.click()
+        }
+        await trigger.click()
+        const dialog = page.getByRole('dialog', { name })
+        await expect(dialog).toBeVisible()
+        await expect(dialog).not.toContainText(';')
+        const dimensions = await dialog.evaluate(el => ({
+          content: el.scrollHeight,
+          client: el.clientHeight,
+          width: el.scrollWidth,
+          clientWidth: el.clientWidth,
+        }))
+        expect(dimensions.content, name + ' at ' + viewport.width + 'x' + viewport.height + ' ' + language).toBeLessThanOrEqual(dimensions.client + 1)
+        expect(dimensions.width).toBeLessThanOrEqual(dimensions.clientWidth + 1)
+        await page.keyboard.press('Escape')
+        await expect(dialog).not.toBeVisible()
+      }
+    }
+  }
+})

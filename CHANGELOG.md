@@ -9,7 +9,8 @@ Notable changes to **Developer Portfolio** are recorded here. The file follows t
 - Update AMI-108 bilingual architecture and engineering evidence, including 352 application tests at the documented checkpoint and a separate engineering-labs section in the existing responsive details dialog.
 - Expand the existing catalog with verified observability, performance, infrastructure and AI technologies; distinguish validated labs from implemented runtime capabilities and preserve all previous entries.
 - Preserve the dated AMI-108 core stack chart, existing images, links, other projects and design system. No new dependency or workflow configuration.
-- Add regression and responsive browser checks for the expanded bilingual catalog and dialog, including representative axe-core checks.
+- Keep technology descriptions focused on usage rather than project names. Expand the existing project details modal at desktop widths, with readable compact spacing and four laboratory columns when applicable. Retain scrolling as an accessibility fallback for short viewports and mobile.
+- Add regression and responsive browser checks for the expanded bilingual catalog and all four desktop dialogs, including representative axe-core checks.
 
 Source: [AMI-108 engineering documentation](https://github.com/AlexandroLeao/ami-108/blob/4cff7e7878393a263f0c905c4fc168086c03fabf/README.md). The displayed laboratory results belong to AMI-108, not the portfolio runtime.
 

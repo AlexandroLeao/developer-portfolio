@@ -32,11 +32,11 @@ const stackColors: Record<string, string> = {
 const translations = {
   pt: {
     ariaLabel: 'Distribuição das tecnologias do projeto',
-    method: 'As fatias representam associações selecionadas de arquivos de código e ferramentas. Um mesmo arquivo pode aparecer em mais de uma stack; não são percentuais de linguagens.',
+    method: 'As fatias representam associações selecionadas de arquivos de código e ferramentas. Um mesmo arquivo pode aparecer em mais de uma stack. As fatias não são percentuais de linguagens.',
   },
   en: {
     ariaLabel: 'Project technology distribution',
-    method: 'Slices reflect selected code and tooling file associations. The same file may belong to more than one stack; these are not language percentages.',
+    method: 'Slices reflect selected code and tooling file associations. The same file may belong to more than one stack. These are not language percentages.',
   },
 }
 

@@ -237,8 +237,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'database',
         evidence: 'implemented',
         description: {
-          pt: 'Utilizo SQL para consultas, transações e integridade de dados. Em laboratórios PostgreSQL, analisei planos de execução, índices e concorrência no Adventure Files e AMI-108.',
-          en: 'I use SQL for queries, transactions, and data integrity. In PostgreSQL labs, I analyzed query plans, indexes, and concurrency in Adventure Files and AMI-108.',
+          pt: 'Utilizo SQL para consultas, transações e integridade de dados. Em laboratório, analiso planos de execução, índices e concorrência.',
+          en: 'I use SQL for queries, transactions, and data integrity. In labs, I analyze query plans, indexes, and concurrency.',
         },
       },
       {
@@ -317,8 +317,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'database',
         evidence: 'implemented',
         description: {
-          pt: 'Utilizo Neon como PostgreSQL gerenciado para persistir sessões, checkpoints e recibos de comandos no AMI-108.',
-          en: 'I use managed Neon PostgreSQL to persist AMI-108 sessions, checkpoints, and command receipts.',
+          pt: 'Utilizo Neon como PostgreSQL gerenciado para persistir dados relacionais, sessões e transações de aplicações.',
+          en: 'I use managed Neon PostgreSQL to persist relational data, application sessions, and transactions.',
         },
       },
       {
@@ -337,8 +337,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'database',
         evidence: 'lab',
         description: {
-          pt: 'Comparei cache Redis e leitura direta de arquivos sintéticos em 1.920 leituras. Mantive a leitura direta no jogo, pois foi mais rápida nas seis condições avaliadas.',
-          en: 'I compared Redis caching with direct synthetic file reads across 1,920 reads. Direct reads were faster in all six conditions, so Redis was not adopted in the game.',
+          pt: 'Avalio Redis em laboratório para cache, latência, expiração, invalidação e consistência de dados, comparando seus resultados com leituras diretas.',
+          en: 'I evaluate Redis in labs for caching, latency, expiration, invalidation, and data consistency, comparing results with direct reads.',
         },
       },
     ],
@@ -416,8 +416,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'database',
         evidence: 'lab',
         description: {
-          pt: 'Armazenei embeddings em PostgreSQL descartável com pgvector e executei busca vetorial exata top-k, sem alterar o banco do jogo.',
-          en: 'I stored embeddings in disposable PostgreSQL with pgvector and ran exact top-k vector search without changing the game database.',
+          pt: 'Utilizo pgvector em laboratório para armazenar embeddings no PostgreSQL e executar buscas vetoriais por similaridade.',
+          en: 'I use pgvector in labs to store embeddings in PostgreSQL and perform similarity-based vector searches.',
         },
       },
       {
@@ -426,8 +426,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'file-json',
         evidence: 'lab',
         description: {
-          pt: 'Validei recuperação de contexto com fontes e recusa por evidência insuficiente em um corpus sintético pequeno em inglês, separado do jogo.',
-          en: 'I validated source-aware context retrieval and refusal for insufficient evidence on a small synthetic English corpus, separate from the game.',
+          pt: 'Aplico RAG em laboratório para recuperar contexto relevante, preservar referências às fontes e tratar evidência insuficiente em um corpus sintético.',
+          en: 'I apply RAG in labs to retrieve relevant context, preserve source references, and handle insufficient evidence using a synthetic corpus.',
         },
       },
       {
@@ -436,8 +436,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'network',
         evidence: 'lab',
         description: {
-          pt: 'Implementei uma cadeia com recuperação vetorial real, saída estruturada, citações e geração simulada, sem integração narrativa.',
-          en: 'I implemented a chain with real vector retrieval, structured output, citations, and simulated generation, outside the narrative runtime.',
+          pt: 'Utilizo LangChain em laboratório para encadear recuperação vetorial, saídas estruturadas, validação de citações e geração simulada.',
+          en: 'I use LangChain in labs to combine vector retrieval, structured outputs, citation validation, and simulated generation.',
         },
       },
       {
@@ -535,8 +535,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'devicon-kubernetes-plain',
         evidence: 'lab',
         description: {
-          pt: 'Validei quatro serviços em um cluster kind descartável, com probes, limites de recursos e persistência após reinício da API. Sem EKS ou implantação em produção.',
-          en: 'I validated four services in a disposable kind cluster with probes, resource limits, and persistence after an API restart. No EKS or production deployment.',
+          pt: 'Utilizo Kubernetes em laboratório com clusters kind descartáveis, Deployments, Services, probes, limites de recursos e testes de reinício.',
+          en: 'I use Kubernetes in labs with disposable kind clusters, Deployments, Services, probes, resource limits, and restart tests.',
         },
       },
       {
@@ -750,8 +750,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'clipboard-list',
         evidence: 'implemented',
         description: {
-          pt: 'Organizei épicos, tarefas, prioridades, critérios de aceite e dependências para acompanhar as entregas do Adventure Files.',
-          en: 'I organized epics, tasks, priorities, acceptance criteria, and dependencies to track Adventure Files deliveries.',
+          pt: 'Utilizo Jira para organizar épicos, tarefas, prioridades, critérios de aceite e dependências de entregas.',
+          en: 'I use Jira to organize epics, tasks, priorities, acceptance criteria, and delivery dependencies.',
         },
       },
       {
@@ -816,8 +816,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'file-json',
         evidence: 'implemented',
         description: {
-          pt: 'Implementei logs estruturados com eventos estáveis, códigos de erro e proteção de dados sensíveis no AMI-108.',
-          en: 'I implemented structured logs with stable events, error codes, and sensitive-data protection in AMI-108.',
+          pt: 'Utilizo logs estruturados para registrar eventos, códigos de erro e informações operacionais sem expor dados sensíveis.',
+          en: 'I use structured logging to record events, error codes, and operational information without exposing sensitive data.',
         },
       },
       {
@@ -826,8 +826,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'network',
         evidence: 'implemented',
         description: {
-          pt: 'Implementei IDs de correlação autenticados entre a fachada Web, a API NestJS e o serviço FastAPI para rastrear requisições.',
-          en: 'I implemented authenticated correlation IDs across the web facade, NestJS API, and FastAPI service to trace requests.',
+          pt: 'Utilizo IDs de correlação para acompanhar requisições entre serviços e relacionar eventos de logs com segurança.',
+          en: 'I use correlation IDs to track requests across services and securely associate log events.',
         },
       },
       {
@@ -836,8 +836,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'network',
         evidence: 'lab',
         description: {
-          pt: 'Validei rastreamento distribuído OTLP opcional entre NestJS e FastAPI em laboratório. A exportação permanece desativada na Vercel.',
-          en: 'I validated optional distributed OTLP tracing between NestJS and FastAPI in a lab. Export remains disabled on Vercel.',
+          pt: 'Utilizo OpenTelemetry em laboratório para instrumentar serviços, propagar contexto de rastreamento e exportar traces via OTLP.',
+          en: 'I use OpenTelemetry in labs to instrument services, propagate trace context, and export traces via OTLP.',
         },
       },
       {
@@ -846,8 +846,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'scan-eye',
         evidence: 'lab',
         description: {
-          pt: 'Validei coleta de métricas privadas, histogramas de latência e consultas PromQL em ambiente local, sem expor métricas na Vercel.',
-          en: 'I validated private metrics scraping, latency histograms, and PromQL locally, without exposing metrics on Vercel.',
+          pt: 'Utilizo Prometheus em laboratório para coletar métricas privadas, medir latência com histogramas e consultar indicadores com PromQL.',
+          en: 'I use Prometheus in labs to scrape private metrics, measure latency with histograms, and query indicators using PromQL.',
         },
       },
       {

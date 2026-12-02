@@ -27,7 +27,8 @@ describe('ProjectDetailsDialog', () => {
     const content = dialog.querySelector('#project-details-adventure-files')!
     const references = within(dialog).getByRole('heading', { name: 'Referências visuais' }).closest('section')!
 
-    expect(content).toHaveClass('grid', 'sm:grid-cols-2', 'gap-x-6', 'gap-y-5')
+    expect(dialog).toHaveClass('lg:max-w-6xl', 'overflow-y-auto')
+    expect(content).toHaveClass('grid', 'sm:grid-cols-2', 'gap-x-6', 'gap-y-5', 'lg:gap-y-3')
     expect(content.children).toHaveLength(3)
     expect(references).toHaveClass('sm:col-span-2', 'min-w-0')
     expect(references.querySelector('ul')).toHaveClass('grid', 'sm:grid-cols-[0.8fr_0.8fr_1.4fr]')
