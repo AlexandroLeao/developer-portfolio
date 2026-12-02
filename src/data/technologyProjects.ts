@@ -23,6 +23,7 @@ export function findProjectsForTechnology(
         return project.githubUrl.startsWith('https://github.com/')
       // Adventure Files delivery evidence; laboratory skills are not chart slices.
       case 'sql':
+        return project.id === 'ami-108' || project.id === 'adventure-files'
       case 'java':
       case 'oauth-oidc':
       case 'postman':
@@ -41,6 +42,27 @@ export function findProjectsForTechnology(
       // existing project showcase technology chips unchanged.
       case 'nodejs':
       case 'openapi':
+      case 'neon':
+      case 'sql-profiling':
+      case 'redis':
+      case 'embeddings':
+      case 'pgvector':
+      case 'rag':
+      case 'langchain':
+      case 'llm-evaluation':
+      case 'langgraph':
+      case 'linux':
+      case 'bash':
+      case 'iam':
+      case 'terraform':
+      case 'k6':
+      case 'structured-logging':
+      case 'correlation-ids':
+      case 'opentelemetry':
+      case 'prometheus':
+      case 'grafana':
+      case 'tempo':
+      case 'kubernetes':
       case 'generative-ai':
       case 'llms':
       case 'applied-ai':

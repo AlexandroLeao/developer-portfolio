@@ -16,6 +16,7 @@ const translations = {
     architecture: 'Arquitetura',
     challenge: 'Desafio',
     practices: 'Desenvolvimento',
+    labs: 'Laboratórios de engenharia',
     visual: 'Referências visuais',
     inspiration: 'Inspirações de linguagem visual, sem vínculo com as obras citadas.',
   },
@@ -26,8 +27,9 @@ const translations = {
     architecture: 'Architecture',
     challenge: 'Challenge',
     practices: 'Development',
+    labs: 'Engineering labs',
     visual: 'Visual references',
-    inspiration: 'Visual inspirations only; no affiliation with the referenced works.',
+    inspiration: 'Visual inspirations only, with no affiliation to the referenced works.',
   },
 }
 
@@ -70,9 +72,9 @@ export default function ProjectDetailsDialog({ project, language }: ProjectDetai
         }}
         aria-modal="true"
         aria-labelledby={`project-details-title-${project.id}`}
-        className="fixed top-1/2 left-1/2 m-0 max-h-[calc(100dvh-1rem)] w-[calc(100vw-1.5rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-(--color-border) bg-(--color-surface) p-0 text-(--color-text) shadow-2xl backdrop:bg-black/70"
+        className="fixed top-1/2 left-1/2 m-0 max-h-[calc(100dvh-1rem)] w-[calc(100vw-1.5rem)] max-w-3xl lg:w-[calc(100vw-3rem)] lg:max-w-6xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-(--color-border) bg-(--color-surface) p-0 text-(--color-text) shadow-2xl backdrop:bg-black/70"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-(--color-border) bg-(--color-surface) px-4 py-3 sm:px-6 sm:py-4">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-(--color-border) bg-(--color-surface) px-4 py-3 sm:px-6 sm:py-4 lg:py-3">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-(--color-primary)">
               {project.year} · {text.details}
@@ -91,14 +93,14 @@ export default function ProjectDetailsDialog({ project, language }: ProjectDetai
           </button>
         </div>
 
-        <div id={detailsId} className="grid min-w-0 gap-x-6 gap-y-5 px-4 py-5 sm:grid-cols-2 sm:px-6 sm:py-6">
-          <div className="grid min-w-0 content-start gap-5">
+        <div id={detailsId} className="grid min-w-0 gap-x-6 gap-y-5 px-4 py-5 sm:grid-cols-2 sm:px-6 sm:py-6 lg:gap-y-3 lg:py-4">
+          <div className="grid min-w-0 content-start gap-5 lg:gap-3">
             <section className="min-w-0">
               <h4 className="font-display mb-3 text-sm font-semibold text-(--color-primary)">{text.highlights}</h4>
-              <ul className="grid gap-2.5">
+              <ul className="grid gap-2.5 lg:gap-1.5">
                 {project.details.features.map((feature) => (
-                  <li key={feature.pt} className="flex min-w-0 items-start gap-2.5 text-[13px] leading-6 text-(--color-text-muted) sm:text-sm">
-                    <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-(--color-primary)" />
+                  <li key={feature.pt} className="flex min-w-0 items-start gap-2.5 text-[13px] leading-6 text-(--color-text-muted) sm:text-sm lg:leading-5">
+                    <span aria-hidden="true" className="mt-2.5 lg:mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-(--color-primary)" />
                     <span className="min-w-0">{feature[language]}</span>
                   </li>
                 ))}
@@ -106,20 +108,33 @@ export default function ProjectDetailsDialog({ project, language }: ProjectDetai
             </section>
             <section className="min-w-0 rounded-xl border border-(--color-border) bg-(--color-background) p-3">
               <h4 className="font-display mb-1.5 text-sm font-semibold text-(--color-primary)">{text.challenge}</h4>
-              <p className="text-[13px] leading-6 text-(--color-text-muted) sm:text-sm">{project.details.challenges[language]}</p>
+              <p className="text-[13px] leading-6 text-(--color-text-muted) sm:text-sm lg:leading-5">{project.details.challenges[language]}</p>
             </section>
           </div>
 
-          <div className="grid min-w-0 content-start gap-5 border-t border-(--color-border) pt-5 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
+          <div className="grid min-w-0 content-start gap-5 lg:gap-3 border-t border-(--color-border) pt-5 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
             <section className="min-w-0 rounded-xl border border-(--color-border) bg-(--color-background) p-3">
               <h4 className="font-display mb-1.5 text-sm font-semibold text-(--color-primary)">{text.architecture}</h4>
-              <p className="text-[13px] leading-6 text-(--color-text-muted) sm:text-sm">{project.details.architecture[language]}</p>
+              <p className="text-[13px] leading-6 text-(--color-text-muted) sm:text-sm lg:leading-5">{project.details.architecture[language]}</p>
             </section>
             <section className="min-w-0">
               <h4 className="font-display mb-1.5 text-sm font-semibold text-(--color-primary)">{text.practices}</h4>
-              <p className="text-[13px] leading-6 text-(--color-text-muted) sm:text-sm">{project.details.practices[language]}</p>
+              <p className="text-[13px] leading-6 text-(--color-text-muted) sm:text-sm lg:leading-5">{project.details.practices[language]}</p>
             </section>
           </div>
+
+          {project.details.engineeringLabs && (
+            <section className="min-w-0 border-t border-(--color-border) pt-4 sm:col-span-2">
+              <h4 className="font-display mb-3 text-sm font-semibold text-(--color-primary)">{text.labs}</h4>
+              <ul className="grid min-w-0 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                {project.details.engineeringLabs.map((lab) => (
+                  <li key={lab.pt} className="min-w-0 rounded-xl border border-(--color-border) bg-(--color-background) p-3 text-[13px] leading-6 text-(--color-text-muted) sm:text-sm lg:leading-5">
+                    {lab[language]}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {project.details.visualReferences && (
             <section className="min-w-0 border-t border-(--color-border) pt-4 sm:col-span-2">

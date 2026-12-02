@@ -61,7 +61,7 @@ describe('findProjectsForTechnology', () => {
 
   it('links only Adventure Files to its newly evidenced skills', () => {
     for (const [id, name] of [
-      ['java', 'Java'], ['sql', 'SQL'], ['oauth-oidc', 'OAuth 2.0 / OIDC'],
+      ['java', 'Java'], ['oauth-oidc', 'OAuth 2.0 / OIDC'],
       ['postman', 'Postman'], ['bdd', 'BDD'], ['cypress', 'Cypress'],
       ['selenium', 'Selenium'], ['junit', 'JUnit'], ['owasp-zap', 'OWASP ZAP'],
       ['jira', 'Jira'], ['kanban', 'Kanban'],
@@ -70,6 +70,19 @@ describe('findProjectsForTechnology', () => {
     }
     expect(ids('newman', 'Newman')).toEqual([])
     expect(ids('spring-boot', 'Spring Boot')).toEqual([])
+  })
+
+  it('links AMI-108 evidence without inventing production stack slices', () => {
+    expect(ids('sql', 'SQL')).toEqual(['ami-108', 'adventure-files'])
+    for (const [id, name] of [["neon","Neon"],["sql-profiling","SQL Profiling"],["redis","Redis"],["embeddings","Embeddings"],["pgvector","pgvector"],["rag","RAG"],["langchain","LangChain"],["llm-evaluation","LLM Evaluation"],["langgraph","LangGraph"],["linux","Linux"],["bash","Bash"],["iam","AWS IAM"],["terraform","Terraform"],["k6","k6"],["structured-logging","Structured Logging"],["correlation-ids","Correlation IDs"],["opentelemetry","OpenTelemetry"],["prometheus","Prometheus"],["grafana","Grafana"],["tempo","Grafana Tempo"],["kubernetes","Kubernetes"]]) {
+      expect(ids(id, name), name).toEqual(['ami-108'])
+    }
+    const ami = projects.find((project) => project.id === 'ami-108')!
+    expect(ami.technologies).toHaveLength(10)
+    expect(ami.stackFileCounts).not.toHaveProperty('Redis')
+    expect(ami.stackFileCounts).not.toHaveProperty('LangGraph')
+    expect(ami.details.engineeringLabs).toHaveLength(4)
+    expect(ami.details.practices.en).toContain('352 automated application tests')
   })
 
   it('does not invent associations for topics not documented in projects', () => {
