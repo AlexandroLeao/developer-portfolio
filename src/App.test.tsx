@@ -298,12 +298,12 @@ describe('Developer Portfolio', () => {
     expect(within(grid).getAllByRole('article')).toHaveLength(8)
   })
 
-  it('keeps all 56 technologies in a compact, deselectable category browser', async () => {
+  it('keeps all 76 technologies in a compact, deselectable category browser', async () => {
     const user = userEvent.setup()
     render(<App />)
 
     const navigation = screen.getByRole('navigation', { name: 'Áreas de tecnologia' })
-    expect(within(navigation).getAllByRole('button')).toHaveLength(6)
+    expect(within(navigation).getAllByRole('button')).toHaveLength(7)
     expect(navigation).toHaveClass('overflow-x-auto', 'lg:flex-col')
     expect(navigation).toHaveAttribute('data-mobile-selection-track')
     expect(within(navigation).getByRole('button', { name: /Engenharia & Ferramentas/ }))
@@ -335,7 +335,7 @@ describe('Developer Portfolio', () => {
     await user.click(within(navigation).getByRole('button', { name: /Cloud & DevOps/ }))
     const cloudGrid = screen.getByRole('button', { name: 'Azure' }).parentElement
     expect(cloudGrid).toHaveClass('sm:grid-cols-4')
-    expect(cloudGrid?.children).toHaveLength(8)
+    expect(cloudGrid?.children).toHaveLength(12)
 
     await user.click(screen.getByRole('button', { name: 'Azure' }))
     expect(screen.getByRole('region', { name: /Azure — Detalhes da tecnologia/ }))
@@ -344,11 +344,11 @@ describe('Developer Portfolio', () => {
     expect(screen.getByRole('button', { name: 'Azure' })).toHaveAttribute('aria-pressed', 'false')
 
     await user.click(within(navigation).getByRole('button', { name: /Inteligência Artificial/ }))
-    expect(screen.getByRole('button', { name: 'IA Generativa' }).parentElement?.children).toHaveLength(5)
+    expect(screen.getByRole('button', { name: 'IA Generativa' }).parentElement?.children).toHaveLength(11)
     expect(screen.getByRole('button', { name: 'LLMs' }).querySelector('svg.technology-icon')).toBeInTheDocument()
 
     await user.click(within(navigation).getByRole('button', { name: /Qualidade & Testes/ }))
-    expect(screen.getByRole('button', { name: 'QA' }).parentElement?.children).toHaveLength(11)
+    expect(screen.getByRole('button', { name: 'QA' }).parentElement?.children).toHaveLength(12)
     expect(screen.getByRole('button', { name: 'Vitest' }).querySelector('svg path')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Playwright' }).querySelector('svg')).toBeInTheDocument()
 
@@ -356,7 +356,7 @@ describe('Developer Portfolio', () => {
     expect(screen.getByRole('button', { name: 'Git' }).parentElement?.children).toHaveLength(8)
 
     await user.click(within(navigation).getByRole('button', { name: /Back-End & Dados/ }))
-    expect(screen.getByRole('button', { name: 'Node.js' }).parentElement?.children).toHaveLength(13)
+    expect(screen.getByRole('button', { name: 'Node.js' }).parentElement?.children).toHaveLength(16)
     expect(screen.getByRole('button', { name: 'Supabase' }).querySelector('svg path')).toBeInTheDocument()
     const restApiCard = screen.getByRole('button', { name: 'APIs REST' })
     expect(restApiCard.querySelector('svg.technology-icon')).toBeInTheDocument()
@@ -468,6 +468,32 @@ describe('Developer Portfolio', () => {
     await user.click(screen.getByRole('button', { name: 'Jira' }))
     await user.click(screen.getByRole('button', { name: 'EN' }))
     expect(screen.getByRole('region', { name: /Jira — Technology details/ })).toHaveTextContent('Implemented')
+  })
+
+  it('distinguishes AMI-108 laboratory evidence from production in both languages', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const navigation = screen.getByRole('navigation', { name: 'Áreas de tecnologia' })
+    for (const [category, names] of [
+      [/Back-End & Dados/, ['SQL Profiling', 'Redis']],
+      [/Inteligência Artificial/, ['Embeddings', 'pgvector', 'RAG', 'LangChain', 'LLM Evaluation', 'LangGraph']],
+      [/Cloud & DevOps/, ['Linux', 'Bash', 'AWS IAM', 'Terraform', 'Kubernetes']],
+      [/Qualidade & Testes/, ['k6']],
+      [/Observabilidade/, ['OpenTelemetry', 'Prometheus', 'Grafana', 'Grafana Tempo']],
+    ] as const) {
+      await user.click(within(navigation).getByRole('button', { name: category }))
+      for (const name of names) {
+        const card = screen.getByRole('button', { name, exact: true })
+        await user.click(card)
+        expect(screen.getByRole('region', { name: `${name} — Detalhes da tecnologia` })).toHaveTextContent('Laboratório validado')
+      }
+    }
+    await user.click(screen.getByRole('button', { name: 'Structured Logging' }))
+    expect(screen.getByRole('region', { name: /Structured Logging — Detalhes da tecnologia/ })).toHaveTextContent('Implementei')
+    await user.click(screen.getByRole('button', { name: 'OpenTelemetry' }))
+    await user.click(screen.getByRole('button', { name: 'EN' }))
+    expect(screen.getByRole('region', { name: /OpenTelemetry — Technology details/ })).toHaveTextContent('Validated lab')
+    expect(screen.getByRole('region', { name: /OpenTelemetry — Technology details/ })).toHaveTextContent('disabled on Vercel')
   })
 
   it('labels practical work, coursework, ongoing study, and future plans accurately', async () => {

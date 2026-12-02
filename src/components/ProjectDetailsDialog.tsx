@@ -16,6 +16,7 @@ const translations = {
     architecture: 'Arquitetura',
     challenge: 'Desafio',
     practices: 'Desenvolvimento',
+    labs: 'Laboratórios de engenharia',
     visual: 'Referências visuais',
     inspiration: 'Inspirações de linguagem visual, sem vínculo com as obras citadas.',
   },
@@ -26,6 +27,7 @@ const translations = {
     architecture: 'Architecture',
     challenge: 'Challenge',
     practices: 'Development',
+    labs: 'Engineering labs',
     visual: 'Visual references',
     inspiration: 'Visual inspirations only; no affiliation with the referenced works.',
   },
@@ -120,6 +122,19 @@ export default function ProjectDetailsDialog({ project, language }: ProjectDetai
               <p className="text-[13px] leading-6 text-(--color-text-muted) sm:text-sm">{project.details.practices[language]}</p>
             </section>
           </div>
+
+          {project.details.engineeringLabs && (
+            <section className="min-w-0 border-t border-(--color-border) pt-4 sm:col-span-2">
+              <h4 className="font-display mb-3 text-sm font-semibold text-(--color-primary)">{text.labs}</h4>
+              <ul className="grid min-w-0 gap-2 sm:grid-cols-2">
+                {project.details.engineeringLabs.map((lab) => (
+                  <li key={lab.pt} className="min-w-0 rounded-xl border border-(--color-border) bg-(--color-background) p-3 text-[13px] leading-6 text-(--color-text-muted) sm:text-sm">
+                    {lab[language]}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {project.details.visualReferences && (
             <section className="min-w-0 border-t border-(--color-border) pt-4 sm:col-span-2">

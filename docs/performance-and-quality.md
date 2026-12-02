@@ -98,6 +98,8 @@ The project charts in the portfolio use `stackFileCounts` entries from [src/data
 
 The chart for the featured Adventure Files project was refreshed on **2026-11-12** from an identified snapshot of that project's source tree; other displayed project charts retained an earlier **2026-11-07** inventory. This statement explains **portfolio display data only**. The November 29 showcase refresh preserves the Adventure Files chart snapshot and presents later verified skills in the catalog and project details, not as new chart slices. See its [accepted delivery evidence](https://github.com/AlexandroLeao/rpg-character-creator/blob/1c14a6df5c52806c721b61db940c862d90e8cd32/docs/quality-engineering.md). The referenced application's test plan, infrastructure, maintenance and release history belong to its own repository.
 
+The AMI-108 core chart preserves its 2026-11-23 snapshot (`05acde1`) and now displays that date. The 2026-12-02 content refresh adds verified engineering labs to the bilingual catalog and project details rather than inventing new chart weights. Source: [AMI-108 verified README](https://github.com/AlexandroLeao/ami-108/blob/4cff7e7878393a263f0c905c4fc168086c03fabf/README.md). The new `lab` evidence label distinguishes validated experiments from production adoption; AMI-108 application test counts are not Developer Portfolio test counts. The experimental AWS deployment remains deferred, and generation in LangChain/LangGraph is simulated.
+
 ## Manual QA and New Measurement Procedure
 
 1. Identify the exact portfolio commit/deployment and environment under review.

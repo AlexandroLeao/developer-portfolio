@@ -133,10 +133,16 @@ describe('ProjectCard', () => {
     await user.click(screen.getByRole('button', { name: 'Detalhes' }))
     const dialog = screen.getByRole('dialog', { name: 'AMI-108' })
     expect(within(dialog).getByText(amiProject.details.features[0].pt)).toBeInTheDocument()
+    expect(within(dialog).getByRole('heading', { name: 'Laboratórios de engenharia' })).toBeInTheDocument()
+    expect(within(dialog).getByText(/Implantação AWS adiada/)).toBeInTheDocument()
+    expect(screen.getByText('Stack principal · 23/11/2026')).toBeInTheDocument()
 
     rerender(<ProjectCard project={amiProject} language="en" />)
     expect(screen.getByText(amiProject.description.en)).toBeInTheDocument()
     expect(within(dialog).getByText(amiProject.details.architecture.en)).toBeInTheDocument()
+    expect(within(dialog).getByRole('heading', { name: 'Engineering labs' })).toBeInTheDocument()
+    expect(within(dialog).getByText(/No game integration/)).toBeInTheDocument()
+    expect(screen.getByText('Core stack · Nov 23, 2026')).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Close details' }))
   })
 

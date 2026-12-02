@@ -15,6 +15,7 @@ export type Project = {
   technologies: string[]
   stackFileCounts: Record<string, number>
   stackUsage: Record<string, TranslatedText>
+  stackSnapshot?: TranslatedText
   githubUrl: string
   liveUrl?: string
   details: {
@@ -23,6 +24,7 @@ export type Project = {
     challenges: TranslatedText
     practices: TranslatedText
     visualReferences?: TranslatedText[]
+    engineeringLabs?: TranslatedText[]
   }
 }
 
@@ -67,6 +69,7 @@ export const projects: Project[] = [
       Groq: 3,
       Docker: 3,
     },
+    stackSnapshot: { pt: 'Stack principal · 23/11/2026', en: 'Core stack · Nov 23, 2026' },
     stackUsage: {
       'Next.js': { pt: 'Interface do jogo e rotas de mesmo domínio.', en: 'Game interface and same-origin routes.' },
       React: { pt: 'Cenas e componentes interativos.', en: 'Interactive scenes and components.' },
@@ -101,17 +104,35 @@ export const projects: Project[] = [
         },
       ],
       architecture: {
-        pt: 'Front-end em Next.js, React e TypeScript. API REST com NestJS, Prisma e PostgreSQL (Neon). Serviço de IA em FastAPI e Python, integrado ao Groq. Publicação na Vercel e Docker Compose apenas no desenvolvimento local.',
-        en: 'Frontend built with Next.js, React, and TypeScript. NestJS REST API with Prisma and PostgreSQL (Neon). AI service using FastAPI and Python, integrated with Groq. Hosted on Vercel, with Docker Compose used only for local development.',
+        pt: 'Next.js, React e TypeScript na fachada pública. API REST privada NestJS com autoridade sobre o jogo, Prisma e PostgreSQL (Neon). FastAPI/Python com inferência Groq e fallback determinístico. Vercel em produção e Docker Compose no desenvolvimento local.',
+        en: 'Next.js, React, and TypeScript as the public facade. Private authoritative NestJS REST API, Prisma, and PostgreSQL (Neon). FastAPI/Python with Groq inference and deterministic fallback. Vercel in production and Docker Compose for local development.',
       },
       challenges: {
         pt: 'Manter as escolhas e memórias coerentes ao longo da campanha, com regras determinísticas e IA restrita sem perder a experiência narrativa.',
         en: 'Keep decisions and memories consistent across the campaign, using deterministic rules and constrained AI without losing the narrative experience.',
       },
       practices: {
-        pt: 'Testes automatizados e integração contínua, com comandos idempotentes, checkpoints persistidos, validação de respostas de IA e limites diários de uso público.',
-        en: 'Automated tests and continuous integration, with idempotent commands, persisted checkpoints, AI-response validation, and daily public usage limits.',
+        pt: '352 testes automatizados da aplicação (Jest, Vitest e Pytest, 02/12/2026), integração contínua com GitHub Actions, idempotência, persistência transacional, logs estruturados, IDs de correlação, documentação técnica e ADRs.',
+        en: '352 automated application tests (Jest, Vitest, and Pytest, Dec 2, 2026), GitHub Actions CI, idempotency, transactional persistence, structured logging, correlation IDs, technical documentation, and ADRs.',
       },
+      engineeringLabs: [
+        {
+          pt: 'Observabilidade: OpenTelemetry, Prometheus, Grafana e Tempo validados localmente, com instrumentação opcional desativada na Vercel.',
+          en: 'Observability: OpenTelemetry, Prometheus, Grafana, and Tempo validated locally, with optional instrumentation disabled on Vercel.',
+        },
+        {
+          pt: 'Desempenho e dados: k6, SQL profiling (99 planos) e Redis (1.920 leituras). Os índices existentes foram mantidos e Redis não foi adotado no runtime.',
+          en: 'Performance and data: k6, SQL profiling (99 plans), and Redis (1,920 reads). Existing indexes were retained and Redis was not adopted at runtime.',
+        },
+        {
+          pt: 'Infraestrutura: Linux, Bash, IAM offline, Terraform com mocks e cluster kind real descartável. Implantação AWS adiada.',
+          en: 'Infrastructure: Linux, Bash, offline IAM, mocked Terraform, and a real disposable kind cluster. AWS deployment deferred.',
+        },
+        {
+          pt: 'IA: embeddings MiniLM em CPU, pgvector e RAG com recuperação real; LangChain, avaliação de LLMs e LangGraph com geração simulada. Sem integração ao jogo.',
+          en: 'AI: CPU MiniLM embeddings, pgvector, and RAG with real retrieval; LangChain, LLM evaluation, and LangGraph with simulated generation. No game integration.',
+        },
+      ],
     },
   },
   {

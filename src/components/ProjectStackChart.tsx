@@ -120,7 +120,12 @@ export default function ProjectStackChart({ project, language }: ProjectStackCha
           ))}
         </ul>
       </div>
-      <figcaption className="sr-only">{text.method}</figcaption>
+      <figcaption>
+        <span className="sr-only">{text.method}</span>
+        {project.stackSnapshot && (
+          <span className="mt-2 block text-[11px] leading-snug text-(--color-text-muted)">{project.stackSnapshot[language]}</span>
+        )}
+      </figcaption>
     </figure>
   )
 }

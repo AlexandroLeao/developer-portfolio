@@ -62,6 +62,12 @@ for (const lang of languages) {
       await audit(page, lang.code + ' project details', 'dialog[open]')
     })
 
+    test('AMI-108 expanded details dialog', async ({ page }) => {
+      await page.locator('#project-ami-108').getByRole('button', { name: lang.details, exact: true }).click()
+      await expect(page.getByRole('dialog', { name: 'AMI-108' })).toBeVisible()
+      await audit(page, lang.code + ' AMI-108 engineering labs', 'dialog[open]')
+    })
+
     test('certification details dialog', async ({ page }) => {
       await page.locator('#certifications').getByRole('button', { name: lang.certificate, exact: true }).first().click()
       await expect(page.locator('#certifications dialog[open]')).toBeVisible()

@@ -115,3 +115,45 @@ test('prevents page-wide horizontal overflow at mobile, tablet and desktop width
     }
   }
 })
+
+
+test('contains the expanded AMI-108 catalog and details on mobile and desktop in both languages', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [375, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    for (const language of ['pt', 'en']) {
+      if (language === 'en') {
+        await page.getByRole('button', { name: 'EN', exact: true }).click()
+        await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+      }
+      const nav = page.getByRole('navigation', { name: language === 'pt' ? 'Áreas de tecnologia' : 'Technology areas' })
+      for (const category of [
+        language === 'pt' ? /Back-End & Dados/ : /Back-End & Data/,
+        language === 'pt' ? /Inteligência Artificial/ : /Artificial Intelligence/,
+        /Cloud & DevOps/,
+        language === 'pt' ? /Qualidade & Testes/ : /Quality & Testing/,
+        language === 'pt' ? 'Observabilidade' : 'Observability',
+      ]) {
+        await nav.getByRole('button', { name: category }).click()
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        expect(overflow).toBeLessThanOrEqual(1)
+      }
+      await page.getByRole('button', { name: 'OpenTelemetry', exact: true }).click()
+      await expect(page.locator('#technology-detail-panel')).toContainText(language === 'pt' ? 'Laboratório validado' : 'Validated lab')
+      if (width < 1024) await page.locator('#project-option-ami-108').click()
+      await page.locator('#project-ami-108').getByRole('button', { name: language === 'pt' ? 'Detalhes' : 'Details', exact: true }).click()
+      const dialog = page.getByRole('dialog', { name: 'AMI-108' })
+      await expect(dialog.getByRole('heading', { name: language === 'pt' ? 'Laboratórios de engenharia' : 'Engineering labs' })).toBeVisible()
+      await expect(dialog).toContainText('352')
+      const dimensions = await dialog.evaluate(el => ({ content: el.scrollWidth, client: el.clientWidth, width: el.getBoundingClientRect().width }))
+      expect(dimensions.content).toBeLessThanOrEqual(dimensions.client + 1)
+      expect(dimensions.width).toBeLessThanOrEqual(width)
+      await page.keyboard.press('Escape')
+      await expect(dialog).not.toBeVisible()
+    }
+    // Restore the initial theme/language for the next viewport.
+    await page.getByRole('button', { name: 'PT', exact: true }).click()
+    await page.getByRole('button', { name: 'Ativar tema claro' }).click()
+  }
+})
