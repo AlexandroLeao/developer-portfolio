@@ -26,4 +26,4 @@ Sources: [Component properties](https://developers.figma.com/docs/plugins/workin
 
 The strengthened mock checks the exact getter exception, own and inherited definitions, native property ownership, no font/image/page/undo side effects during diagnosis, intermediate libraries, incompatibilities, stale reviews, preflight PNG rejection, rollback of a partial set, rollback after receipt creation and completed reruns. Archive integrity and JavaScript syntax were checked locally.
 
-The owner subsequently ran the corrected archive successfully. The [native execution audit](native-execution.md) records the authenticated provenance supplied by the owner and the independently checked export structure. Visual rendering and prototype playback remain pending.
+The owner subsequently ran the corrected archive successfully. The [native execution audit](native-execution.md) records the authenticated provenance supplied by the owner and the independently checked export structure. The subsequent audit also records static visual comparisons and owner-reported playback. Live playback was not independently reproduced.
