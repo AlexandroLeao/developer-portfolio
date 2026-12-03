@@ -2,7 +2,7 @@
 
 ## Delivery status
 
-DP-02 has a real, editable [Figma Design file](https://www.figma.com/design/4k68pys9OqwcRLBCRYULXu). Continuation is pending an editor run of the updated offline plugin. The previous run stopped on an intermediate component inventory. The Starter MCP quota still prevents a fresh remote inventory. The file uses the owner's existing Starter plan, with a Full seat and administrator access confirmed through the official connector on 2026-12-03. [Issue #128](https://github.com/AlexandroLeao/developer-portfolio/issues/128) · [PR #129](https://github.com/AlexandroLeao/developer-portfolio/pull/129)
+DP-02 has a real, editable [Figma Design file](https://www.figma.com/design/4k68pys9OqwcRLBCRYULXu). The owner completed native continuation on 2026-12-03 in Figma Desktop for Windows. Independent evidence validation matched the exports. Visual review and playback are pending. [Native evidence and review matrix](evidence/dp-02/native-execution.md). The file uses the owner's existing Starter plan, with a Full seat and administrator access confirmed through the official connector on 2026-12-03. [Issue #128](https://github.com/AlexandroLeao/developer-portfolio/issues/128) · [PR #129](https://github.com/AlexandroLeao/developer-portfolio/pull/129)
 
 The application baseline is [`a18645ebf12c3e7c9c2a6183f7314fc8e312b377`](https://github.com/AlexandroLeao/developer-portfolio/tree/a18645ebf12c3e7c9c2a6183f7314fc8e312b377). Its tree matches DP-01 candidate `39ef4e2b54ca4d53e37362a0412231ebf5c57316`. DP-01 was accepted and integrated via squash merge. [PR #127](https://github.com/AlexandroLeao/developer-portfolio/pull/127) · [Independent acceptance](https://github.com/AlexandroLeao/developer-portfolio/pull/127#issuecomment-7360184936) · [Production deployment](https://vercel.com/alexandroleaos-projects/developer-portfolio/DVKJyRts94acBWUsiMMpDnpshscx)
 
@@ -17,10 +17,12 @@ Codex audited the file using the official MCP session, confirming page IDs and n
 | Verified page | Node ID | Native state confirmed |
 | --- | --- | --- |
 | Foundations | `0:1` | Five reference panels, 42 paint styles and 18 text styles in the file |
-| Components | `1:85` | Original audit confirmed 11 sets, 62 variants and 27 auxiliary components. A later editor observation supplied by the owner identified additional ExperienceCard, ExperienceTimeline and CertificationCard sets. Their full variant inventory and origin are pending. |
-| Responsive Layouts | `1:86` | Empty at audit |
+| Components | `1:85` | Original audit confirmed 11 sets, 62 variants and 27 auxiliary components. A later editor observation supplied by the owner identified additional ExperienceCard, ExperienceTimeline and CertificationCard sets. The diagnosis confirms seven additional sets and 84 pre-run variants. Their origin is unverified. The run reused them and added ContactModal, bringing the recorded total to 19 sets and 86 variants. |
+| Responsive Layouts | `1:86` | Empty before continuation. The native receipt records 13 frames, ten links and five flow starts. |
 
-## Run the offline continuation
+## Historical continuation procedure
+
+The native run is complete. Retain these instructions for provenance.
 
 1. Download and extract the [ready-to-import ZIP](evidence/dp-02/figma-continuation.zip). In Figma Desktop for macOS or Windows, open the **existing** private [Developer Portfolio — Design System](https://www.figma.com/design/4k68pys9OqwcRLBCRYULXu).
 2. In **Plugins → Development → Import plugin from manifest**, select the extracted `manifest.json`. Run **Developer Portfolio — DP-02 Continuation**, paste the authorized Figma Design URL and select **Diagnose document**. Review or export the JSON. Select **Continue the design system** if enabled. If it is disabled, return the diagnostic JSON for review.
@@ -48,7 +50,7 @@ Figma Auto Layout represents arrangements and text wrapping for individual frame
 
 ## Figma–React traceability
 
-The state column documents the existing and proposed design specification. Technology tile, ProjectStackChart, ProjectCard, ProjectDetailsDialog, ExperienceCard, ExperienceTimeline, CertificationCard and ContactModal are pending native execution. Compare against the [component inventory](design-system-components.md) for additional production states.
+The state column documents the existing and proposed design specification. The first seven continuation families were reused. ContactModal was created as set `37:1092`. Compare against the [component inventory](design-system-components.md) for additional production states.
 
 | Figma component | React source | Props or state | Variants | Tokens | Verification |
 | --- | --- | --- | --- | --- | --- |
@@ -79,7 +81,7 @@ The owner reproduced a native variant getter error in candidate `522d9ce`. The [
 
 Run `node docs/figma-plugin/build.mjs`, `node --check ../dp02-figma-continuation/code.js` and `node docs/figma-plugin/verify.mjs`. The mock exercised exact target guards, diagnosis without writes, partial library reuse, missing variants, layouts-only generation, duplicate and incompatible nodes, stale diagnosis, 13 viewport frames, ten prototype links, five flow starts, rerun protection, and simulated rollback. Chromium checked confirmation, the offline PNG conversion of 47 image and icon inputs, and receipt display. None of these local tests measures native geometry or prototype playback. The seven DP-01 captures were reviewed as source references. Native-to-reference visual comparison remains pending.
 
-After execution, record the private URL, editor version/date, page names, style samples in each theme, an example component set and an instance with an edited label, Auto Layout settings, and presentation playback. Compare all seven DP-01 reference states to the generated frames at their exact dimensions. Confirm 1024×768 AMI-108 fit, 375×812 Adventure Files overflow, and label wrapping in both locales. Inspect contrast against the original tokens and record representation gaps. Capture the review evidence under owner permissions. Keep private documents, credentials and verification codes outside the file.
+Use the [one-pass review](evidence/dp-02/native-execution.md#responsive-matrix-and-one-pass-review) to compare the seven DP-01 captures and validate playback, overflow and editability under the existing permissions.
 
 When changing this design representation, update the mapping and recheck the affected states against the current application SHA. A successful continuation keeps a receipt and groups the write in undo history. To reverse it immediately, use that undo action before further manual edits. After intervening edits, use the receipt and review the eight added sets, 13 frame IDs and new prototype flow entries before removing the run's additions. Close the draft PR before integration if rejected. After integration, revert the documentation/tooling change through review.
 
