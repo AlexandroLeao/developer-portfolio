@@ -31,6 +31,8 @@ The images show public interface content in the viewport only. Certificate views
 
 ## Verification checkpoint
 
+- DP-01 was accepted on 2026-12-02 and integrated by squash merge at `a18645ebf12c3e7c9c2a6183f7314fc8e312b377`. Its integrated Git tree matches reviewed candidate `39ef4e2b54ca4d53e37362a0412231ebf5c57316`. [PR #127](https://github.com/AlexandroLeao/developer-portfolio/pull/127) · [Technical acceptance](https://github.com/AlexandroLeao/developer-portfolio/pull/127#issuecomment-7360184936) · [Closed Issue #126](https://github.com/AlexandroLeao/developer-portfolio/issues/126)
+
 - Issue [#126](https://github.com/AlexandroLeao/developer-portfolio/issues/126) and the [design system](../../design-system.md) track the scope and evidence.
 - On the captured SHA, `npm ci`, `npm run lint` and `npm run build` passed. Vitest passed 84 tests in 14 files. Playwright listed and passed 25 Chromium tests in three files, including four project details at 1024×768, 1280×720 and 1440×900 in both languages.
 - A focused check at 375×600 confirmed usable vertical scrolling and Escape focus restoration for AMI-108 and Adventure Files. The short-height CSS selector has no matching dialog elements in the baseline.

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Developer Portfolio — DP-02</title>
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 16px; }
+  input[type=text], button { font: inherit; }
+  input[type=text] { box-sizing: border-box; width: 100%; margin: 8px 0 12px; }
+  p { line-height: 1.4; }
+</style>
+<p>Open the existing private <strong>Developer Portfolio — Design System</strong> file. Confirm its link before continuing.</p>
+<form>
+  <label for="url">Figma Design URL of the open file</label>
+  <input id="url" type="text" required autocomplete="off">
+  <button id="diagnose" type="submit">Diagnose document</button>
+  <button id="continue" type="submit" disabled>Continue the design system</button>
+</form>
+<p role="status" id="status"></p>
+<label hidden id="result-label" for="result"></label>
+<textarea hidden readonly id="result" rows="8" style="box-sizing: border-box; width: 100%"></textarea>
+<button hidden id="download" type="button">Export JSON</button>
+<script>
+const { images, devicon, iconAssets, palette } = /* EMBEDDED_IMAGES */;
+const form = document.querySelector('form');
+const diagnose = document.querySelector('#diagnose');
+const proceed = document.querySelector('#continue');
+const urlInput = document.querySelector('#url');
+const result = document.querySelector('#result');
+const resultLabel = document.querySelector('#result-label');
+const download = document.querySelector('#download');
+let resultFile;
+urlInput.addEventListener('input', () => { proceed.disabled = true; });
+download.addEventListener('click', () => {
+  const objectUrl = URL.createObjectURL(new Blob([result.value], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = resultFile;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+});
+const status = document.querySelector('#status');
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const url = urlInput.value.trim();
+  if (!/^https:\/\/www\.figma\.com\/design\/4k68pys9OqwcRLBCRYULXu(?:[/?#]|$)/.test(url)) {
+    status.textContent = 'Enter the link of the authorized Figma file.';
+    return;
+  }
+  const create = event.submitter === proceed;
+  diagnose.disabled = proceed.disabled = true;
+  if (!create) {
+    status.textContent = 'Reading the checkpoint and component inventory…';
+    parent.postMessage({ pluginMessage: { type: 'diagnose', url } }, '*');
+    return;
+  }
+  status.textContent = 'Preparing application assets…';
+  try {
+    const entries = await Promise.all(Object.entries(images).map(async ([path, source]) => {
+      const image = new Image();
+      image.src = 'data:image/webp;base64,' + source;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      canvas.getContext('2d').drawImage(image, 0, 0);
+      return [path, canvas.toDataURL('image/png').split(',')[1]];
+    }));
+    const font = new FontFace('PortfolioDevicon', 'url(data:font/woff2;base64,' + devicon + ')');
+    document.fonts.add(await font.load());
+    for (const [id, asset] of Object.entries(iconAssets)) {
+      for (const [theme, colors] of Object.entries(palette)) {
+        for (const role of ['primary', 'text-muted']) {
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 84;
+          const ctx = canvas.getContext('2d');
+          if (asset.glyph) {
+            ctx.font = '82px PortfolioDevicon';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = colors[role];
+            ctx.fillText(asset.glyph, 42, 42);
+          } else {
+            const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="' +
+              colors[role] + '" d="' + asset.path + '"/></svg>';
+            const image = new Image();
+            image.src = 'data:image/svg+xml,' + encodeURIComponent(svg);
+            await image.decode();
+            ctx.drawImage(image, 0, 0, 84, 84);
+          }
+          entries.push([id + '/' + theme + '/' + role, canvas.toDataURL('image/png').split(',')[1]]);
+        }
+      }
+    }
+    parent.postMessage({ pluginMessage: { type: 'create', url, images: Object.fromEntries(entries) } }, '*');
+    status.textContent = 'Creating editable nodes in the open file…';
+  } catch (error) {
+    status.textContent = String(error);
+    diagnose.disabled = false;
+  }
+});
+window.addEventListener('message', ({ data }) => {
+  if (!data.pluginMessage?.message) return;
+  status.textContent = data.pluginMessage.message;
+  const { receipt, diagnosis, canContinue } = data.pluginMessage;
+  if (receipt || diagnosis) {
+    result.value = receipt ?? diagnosis;
+    resultFile = receipt ? 'dp02-receipt.json' : 'dp02-diagnosis.json';
+    resultLabel.textContent = receipt ? 'Execution receipt' : 'Document diagnosis';
+    result.hidden = resultLabel.hidden = download.hidden = false;
+  }
+  diagnose.disabled = false;
+  proceed.disabled = !canContinue;
+});
+</script>
+</html>

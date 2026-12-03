@@ -1,9 +1,9 @@
 # Developer Portfolio — Engineering Roadmap
 
 **Scope:** `AlexandroLeao/developer-portfolio` only  
-**Reviewed against:** portfolio source and workflow configuration at `d24c4491` on 2026-12-02
+**Reviewed against:** portfolio source and workflow configuration at `a18645e` on 2026-12-02
 
-**Status:** Initial stable release and historical quality milestones recorded. DP-01 is submitted for independent review and maintainer acceptance.
+**Status:** Initial stable release and historical quality milestones recorded. DP-01 is accepted and integrated. DP-02 native execution is complete. Structural and static visual review passed. The owner reports successful prototype playback. DP-02 is recommended for acceptance review.
 
 This roadmap tracks **work on the portfolio application and its supporting tooling**. Descriptions of other applications showcased in portfolio cards are content references, **not tasks or milestones for those repositories**.
 
@@ -48,8 +48,8 @@ Use a dedicated Issue, branch and PR for each DP stage. Obtain independent techn
 
 | ID | Scope | State and prerequisite |
 | --- | --- | --- |
-| DP-01 | Design system inventory, tokens, components and reference captures | In review. [Issue #126](https://github.com/AlexandroLeao/developer-portfolio/issues/126) and [inventory](design-system.md) |
-| DP-02 | Figma foundations and representative component variants | Planned. Requires DP-01 acceptance and approved mapping for theme roles, fixed colors and component states |
+| DP-01 | Design system inventory, tokens, components and reference captures | Complete via squash merge `a18645e`. [PR #127](https://github.com/AlexandroLeao/developer-portfolio/pull/127), [acceptance](https://github.com/AlexandroLeao/developer-portfolio/pull/127#issuecomment-7360184936), [closed Issue #126](https://github.com/AlexandroLeao/developer-portfolio/issues/126) and [evidence](evidence/dp-01/README.md) |
+| DP-02 | Figma foundations and representative component variants | Native execution complete with 19 sets and 13 frames. Structural evidence verified. Static visual QA passed with minor findings. Playback is owner-reported. GO for owner and independent acceptance review. [Issue #128](https://github.com/AlexandroLeao/developer-portfolio/issues/128) and [Figma design system](figma-design-system.md) |
 | DP-03 | Storybook stories for existing UI and interaction states | Planned. Requires reviewed inventory, representative fixtures and locale/theme setup |
 | DP-04 | Playwright cross-browser coverage | Planned. Extend existing Chromium evidence and agree the Firefox/WebKit matrix and runtime budget |
 | DP-05 | Automated visual regression | Planned. Requires repeatable rendering, baseline review and tolerance/retention decisions |
