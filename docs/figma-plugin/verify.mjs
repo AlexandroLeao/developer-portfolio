@@ -36,6 +36,8 @@ class Node {
     this.width = width
     this.height = height
   }
+  resizeWithoutConstraints(width, height) { this.resize(width, height) }
+  async getMainComponentAsync() { return this.main ?? null }
   findOne(predicate) { return descend(this).find(predicate) }
   async setFillStyleIdAsync(id) { assert.ok(id); this.fillStyleId = id }
   async setTextStyleIdAsync(id) { assert.ok(id); this.textStyleId = id }
@@ -57,7 +59,11 @@ class Node {
     for (const child of this.children) clone.appendChild(child.clone())
     return clone
   }
-  createInstance() { return this.clone('INSTANCE') }
+  createInstance() {
+    const instance = this.clone('INSTANCE')
+    instance.main = this
+    return instance
+  }
 }
 const descend = (node) => node.children.flatMap((child) => [child, ...descend(child)])
 
@@ -128,6 +134,7 @@ function host({ occupied = false, changedPaint = false, missingVariant = false, 
         if (name === 'Header') {
           const toggle = create('INSTANCE', component)
           toggle.name = 'Icon button'
+          toggle.main = page.children.find((node) => node.name === 'Icon button')?.children[0]
         }
       }
     }
@@ -150,7 +157,12 @@ function host({ occupied = false, changedPaint = false, missingVariant = false, 
   const images = Object.fromEntries(['/images/hero-illustration-1024.webp', ...data.projects.map((p) => p.image),
     ...data.technologies.flatMap(({ icon }) => ['Light', 'Dark'].flatMap((theme) =>
       ['primary', 'text-muted'].map((role) => icon + '/' + theme + '/' + role)))].map((key) => [key, 'test-png']))
-  return { root, initial, components, layouts, messages, run: (url) => figma.ui.onmessage({ type: 'create', url, images }) }
+  return { root, initial, components, layouts, messages,
+    action: (type, url = target) => figma.ui.onmessage({ type, url, images }),
+    run: async (url = target) => {
+      await figma.ui.onmessage({ type: 'diagnose', url })
+      if (messages.at(-1).canContinue) await figma.ui.onmessage({ type: 'create', url, images })
+    } }
 }
 
 const target = 'https://www.figma.com/design/4k68pys9OqwcRLBCRYULXu'
@@ -161,10 +173,10 @@ await file.run('https://www.figma.com/design/other')
 assert.match(file.messages.at(-1).message, /authorized file/)
 assert.deepEqual(signature(file), before)
 await file.run(target)
-assert.match(file.messages.at(-1).message, /Created 8 component sets and 13 viewport frames/)
+assert.match(file.messages.at(-1).message, /Created 8 new sets and 13 viewport frames/)
 const receipt = JSON.parse(file.messages.at(-1).receipt)
-assert.equal(receipt.components.length, 8)
-assert.equal(receipt.frames.length, 13)
+assert.equal(receipt.created.families.length, 8)
+assert.equal(receipt.created.frames.length, 13)
 assert.deepEqual(signature(file).filter(([id]) => before.some(([existing]) => existing === id)), before)
 assert.equal(file.components.children.filter((node) => node.type === 'COMPONENT_SET').length, 19)
 assert.equal(file.layouts.flowStartingPoints.length, 5)
@@ -177,7 +189,7 @@ for (const node of nodes.filter((node) => node.reactions)) {
 }
 const complete = signature(file)
 await file.run(target)
-assert.match(file.messages.at(-1).message, /continuation record/)
+assert.match(file.messages.at(-1).message, /receipt is already recorded/)
 assert.deepEqual(signature(file), complete)
 for (const [options, message] of [
   [{ activeFileKey: 'other' }, /authorized file/], [{ occupied: true }, /already has content/],
@@ -187,8 +199,75 @@ for (const [options, message] of [
   const test = host(options)
   const prior = signature(test)
   await test.run(target)
-  assert.match(test.messages.at(-1).message, message)
+  assert.match(test.messages.at(-1).diagnosis ?? test.messages.at(-1).message, message)
   assert.deepEqual(signature(test), prior)
   assert.equal(test.layouts.flowStartingPoints.length, 0)
 }
-console.log('Continuation mock: target guards, 8 sets, 13 frames, 10 links, 5 flows, preservation, idempotence and rollback passed')
+const getSet = (file, name) => file.components.children.find((node) => node.name === name)
+const add = (test, ...names) => {
+  for (const name of names) test.components.appendChild(getSet(file, name).clone())
+}
+const intermediate = host()
+add(intermediate, 'ExperienceCard', 'ExperienceTimeline', 'CertificationCard')
+const timeline = getSet(intermediate, 'ExperienceTimeline')
+timeline.children[1].remove()
+const intermediateBefore = signature(intermediate)
+await intermediate.action('create')
+assert.match(intermediate.messages.at(-1).message, /Run the diagnosis again/)
+await intermediate.action('diagnose')
+const audit = JSON.parse(intermediate.messages.at(-1).diagnosis)
+assert.equal(intermediate.messages.at(-1).canContinue, true)
+assert.deepEqual(signature(intermediate), intermediateBefore)
+assert.equal(audit.families.length, 14)
+assert.deepEqual(audit.missing.filter((item) => item.family === 'ExperienceTimeline').map((item) => item.variant),
+  ['Theme=Dark, Locale=EN, State=Selected'])
+await intermediate.action('create')
+const resumed = JSON.parse(intermediate.messages.at(-1).receipt)
+assert.equal(resumed.created.families.length, 5)
+assert.equal(resumed.created.frames.length, 13)
+assert.equal(resumed.created.connections.length, 10)
+assert.equal(resumed.created.variants.filter((item) => item.family === 'ExperienceTimeline').length, 1)
+assert.deepEqual(signature(intermediate).filter(([id]) => intermediateBefore.some(([old]) => old === id)), intermediateBefore)
+
+const completeLibrary = host()
+add(completeLibrary, ...receipt.created.families.map(({ name }) => name))
+await completeLibrary.run()
+const layoutsOnly = JSON.parse(completeLibrary.messages.at(-1).receipt)
+assert.equal(layoutsOnly.created.families.length, 0)
+assert.equal(layoutsOnly.created.variants.length, 0)
+assert.equal(layoutsOnly.created.frames.length, 13)
+
+for (const [change, expected] of [
+  [(test) => { add(test, 'ExperienceCard'); getSet(test, 'ExperienceCard').children[0].findOne((node) => node.type === 'TEXT' &&
+    node.characters.includes('Supervisor')).characters = 'Wrong fixture' }, /missing expected localized source fixture/],
+  [(test) => add(test, 'CertificationCard', 'CertificationCard'), /Duplicate or incompatible family identity/],
+  [(test) => { add(test, 'ExperienceTimeline'); const set = getSet(test, 'ExperienceTimeline'); set.appendChild(set.children[0].clone()) },
+    /Duplicate or incompatible variant/],
+]) {
+  const test = host()
+  change(test)
+  const prior = signature(test)
+  await test.action('diagnose')
+  assert.equal(test.messages.at(-1).canContinue, false)
+  assert.match(JSON.parse(test.messages.at(-1).diagnosis).conflicts.join(' '), expected)
+  assert.deepEqual(signature(test), prior)
+}
+const changed = host()
+await changed.action('diagnose')
+add(changed, 'ExperienceCard')
+await changed.action('create')
+assert.match(changed.messages.at(-1).message, /active document changed/)
+assert.equal(changed.layouts.children.length, 0)
+
+const partialFailure = host({ failBinding: true })
+add(partialFailure, 'Technology tile')
+const tile = getSet(partialFailure, 'Technology tile')
+tile.children[0].remove()
+const originalSize = [tile.width, tile.height]
+const prior = signature(partialFailure)
+await partialFailure.run()
+assert.match(partialFailure.messages.at(-1).message, /simulated style failure/)
+assert.deepEqual(signature(partialFailure), prior)
+assert.deepEqual([tile.width, tile.height], originalSize)
+assert.equal(partialFailure.layouts.flowStartingPoints.length, 0)
+console.log('Continuation mock: read-only inventory, intermediate states, reuse, conflicts, duplication, stale review, partial rollback and rerun passed')

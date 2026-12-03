@@ -56,7 +56,8 @@ function solid(hex, opacity = 1) {
   } }
 }
 
-function buildDesign(components, layouts, styles, images, bindings, library, created, log) {
+function buildDesign({ components, layouts, styles, images, bindings, library, created, log, additions,
+  resized, planned }) {
   function own(node) {
     created.push(node)
     return node
@@ -183,34 +184,49 @@ function buildDesign(components, layouts, styles, images, bindings, library, cre
       labelProperties.set(node, property)
     }
   }
+  const newSetsX = planned ? 0 : Math.max(2960, ...components.children.map((node) => node.x + node.width + 96))
+  let newSetsY = 0
   function family(name, variants, width, draw) {
+    const names = variants.map(variantName)
+    if (planned) {
+      planned.set(name, variants)
+      return
+    }
+    const existing = additions.get(name)
+    const lookup = library.get(name) ?? new Map()
     const nodes = []
-    const lookup = new Map()
-    const index = library.size
-    let y = 0
-    for (const entry of variants) {
+    let y = existing ? Math.max(existing.height, ...existing.children.map((node) => node.y + node.height)) + 20 : 0
+    for (const [index, entry] of variants.entries()) {
+      const key = canonicalVariant(names[index])
+      if (lookup.has(key)) continue
       const node = own(figma.createComponent())
-      components.appendChild(node)
-      node.name = Object.entries(entry).map(([key, value]) => key + '=' + value).join(', ')
+      ;(existing ?? components).appendChild(node)
+      node.name = names[index]
       node.resize(typeof width === 'function' ? width(entry) : width, 52)
       node.fills = []
       node.clipsContent = false
       draw(node, entry)
       at(node, 0, y)
       y += node.height + 20
-      lookup.set(node.name, node)
+      lookup.set(key, node)
       nodes.push(node)
     }
-    const set = own(figma.combineAsVariants(nodes, components))
-    set.name = name
-    set.description = 'Developer Portfolio source baseline ' + data.source
-    const column = index - expectedSets.length
-    at(set, 2960 + (column % 4) * 1120, Math.floor(column / 4) * 2850)
-    log.components.push({ id: set.id, name: set.name, variants: nodes.length })
+    if (!existing) {
+      const set = own(figma.combineAsVariants(nodes, components))
+      set.name = name
+      set.description = 'Developer Portfolio source baseline ' + data.source
+      at(set, newSetsX, newSetsY)
+      newSetsY += set.height + 72
+      log.created.families.push({ id: set.id, name })
+    } else if (nodes.length) {
+      resized.push({ node: existing, width: existing.width, height: existing.height })
+      existing.resizeWithoutConstraints(Math.max(existing.width, ...nodes.map((node) => node.width)), Math.max(existing.height, y))
+    }
+    for (const node of nodes) log.created.variants.push({ id: node.id, family: name, name: node.name })
     library.set(name, lookup)
   }
   function instance(parent, name, entry, value) {
-    const key = Object.entries(entry).map(([property, state]) => property + '=' + state).join(', ')
+    const key = canonicalVariant(variantName(entry))
     const main = library.get(name).get(key)
     if (!main) throw new Error('Missing variant: ' + name + ' / ' + key)
     const node = own(main.createInstance())
@@ -398,10 +414,12 @@ function buildDesign(components, layouts, styles, images, bindings, library, cre
     }
   })
 
+  if (planned) return
+
   // The prototype links only these static frames. React owns keyboard and focus behavior.
   function viewport(name, width, height, theme, x, y) {
     const node = at(frame(layouts, name, width, height, theme, 'background'), x, y)
-    log.frames.push({ id: node.id, name, width, height })
+    log.created.frames.push({ id: node.id, name, width, height })
     node.clipsContent = true
     return node
   }
@@ -539,6 +557,7 @@ function buildDesign(components, layouts, styles, images, bindings, library, cre
     const y = node.absoluteTransform[1][2] - sourceFrame.absoluteTransform[1][2]
     const hotspot = at(frame(sourceFrame, action, node.width, node.height), x, y)
     hotspot.fills = [solid(fixed.white, 0)]
+    log.created.connections.push({ id: hotspot.id, action, sourceId: sourceFrame.id, destinationId: destination.id })
     bindings.push(hotspot.setReactionsAsync([{
       trigger: { type: 'ON_CLICK' },
       actions: [{ type: 'NODE', destinationId: destination.id, navigation: 'NAVIGATE', transition: null, preserveScrollPosition: false }],
@@ -567,14 +586,22 @@ function buildDesign(components, layouts, styles, images, bindings, library, cre
 const expectedPages = data.checkpoint.pages
 const checkpointComponents = expectedPages[1]
 const expectedSets = checkpointComponents.sets
+const variantName = (entry) => Object.entries(entry).map(([key, value]) => key + '=' + value).join(', ')
+const canonicalVariant = (name) => {
+  const items = name.split(',').map((part) => part.trim().split('=').map((value) => value.trim()))
+  if (items.some(([key, value, ...extra]) => !key || !value || extra.length) ||
+      new Set(items.map(([key]) => key)).size !== items.length) return null
+  return items.sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => key + '=' + value).join(', ')
+}
+const planned = new Map()
+buildDesign({ planned })
 const authorizedUrl = 'https://www.figma.com/design/' + fileKey
 
-async function preflight(message) {
+async function identify(message) {
   const url = /^https:\/\/www\.figma\.com\/design\/([^/?#]+)(?:[/?#]|$)/.exec(message.url ?? '')
   if (figma.editorType !== 'figma' || url?.[1] !== fileKey || (figma.fileKey && figma.fileKey !== fileKey)) {
     throw new Error('Open the authorized file and paste its Figma Design URL: ' + authorizedUrl)
   }
-  if (figma.root.getPluginData(marker)) throw new Error('This file already has a DP-02 continuation record. No changes made.')
   const pages = figma.root.children
   if (pages.length !== expectedPages.length || expectedPages.some(({ id, name }) => !pages.some((p) => p.id === id && p.name === name))) {
     throw new Error('The three checkpoint pages do not match the authorized document.')
@@ -582,27 +609,163 @@ async function preflight(message) {
   const [foundation, components, layouts] = expectedPages.map(({ id }) => pages.find((page) => page.id === id))
   await Promise.all([foundation, components, layouts].map((page) => page.loadAsync()))
   if ([foundation, components].some((page, index) => expectedPages[index].top.some(([id, name, type]) =>
-    !page.children.some((node) => node.id === id && node.name === name && node.type === type)))) {
+    type !== 'COMPONENT_SET' && !page.children.some((node) => node.id === id && node.name === name && node.type === type)))) {
     throw new Error('The foundation and review anchors do not match the checkpoint.')
   }
-  if (layouts.children.length || layouts.flowStartingPoints.length) {
-    throw new Error('Responsive Layouts already has content or prototype flows. Existing content was preserved.')
+  return { foundation, components, layouts }
+}
+
+function descendants(node) {
+  return (node.children ?? []).flatMap((child) => [child, ...descendants(child)])
+}
+
+async function dependency(node) {
+  if (node.type !== 'INSTANCE') return null
+  const main = await node.getMainComponentAsync()
+  return { instanceId: node.id, mainId: main?.id ?? null, name: main?.name ?? null,
+    family: main?.parent?.type === 'COMPONENT_SET' ? main.parent.name : null }
+}
+
+async function describeComponent(node) {
+  const layers = descendants(node)
+  return { id: node.id, name: node.name, type: node.type, width: node.width, height: node.height,
+    layoutMode: node.layoutMode, variantProperties: node.variantProperties ?? null,
+    properties: node.componentPropertyDefinitions ?? {},
+    textBindings: layers.filter((layer) => layer.type === 'TEXT' && layer.componentPropertyReferences?.characters)
+      .map((layer) => ({ id: layer.id, name: layer.name, property: layer.componentPropertyReferences.characters })),
+    dependencies: await Promise.all(layers.filter((layer) => layer.type === 'INSTANCE').map(dependency)),
   }
-  const library = new Map()
-  for (const [id, name, variants] of expectedSets) {
-    const set = components.children.find((node) => node.id === id)
-    if (set?.type !== 'COMPONENT_SET' || set.name !== name || set.children.length !== variants.length ||
-        variants.some(([variantId, variantName]) => !set.children.some((node) => node.id === variantId && node.name === variantName))) {
-      throw new Error('Incompatible checkpoint component: ' + name)
+}
+
+function fixtureIssues(family, node, entry, dependencies) {
+  const list = descendants(node)
+  const text = list.filter((layer) => layer.type === 'TEXT').map((layer) => layer.characters.trim())
+  const canonicalText = (value) => value.trim().replace(/^•\s*/, '')
+  const has = (value) => text.some((candidate) => canonicalText(candidate) === canonicalText(value))
+  const issues = []
+  if (node.layoutMode === 'NONE' || !node.layoutMode || !text.length) issues.push('missing editable text or Auto Layout')
+  if (dependencies.some((dep) => !dep.mainId)) issues.push('unresolved component dependency')
+  const lang = entry.Locale?.toLowerCase() ?? (entry.Theme === 'Light' ? 'pt' : 'en')
+  const project = data.projects[lang === 'pt' ? 0 : 1]
+  if (family === 'Technology tile') {
+    const icon = list.find((layer) => layer.name === 'Technology icon')
+    if (!icon || icon.type !== 'RECTANGLE' || icon.width !== 28 || icon.height !== 28) issues.push('missing replaceable 28px Technology icon slot')
+    if (!list.some((layer) => layer.type === 'TEXT' && layer.componentPropertyReferences?.characters)) issues.push('missing editable tile label')
+  } else if (family === 'ProjectStackChart') {
+    const total = project.technologies.reduce((count, key) => count + project.stackFileCounts[key], 0)
+    if (project.technologies.some((key) => {
+      const arc = list.find((layer) => layer.type === 'ELLIPSE' && layer.name === key + ' · ' + project.stackFileCounts[key])
+      const angle = arc && ((arc.arcData.endingAngle - arc.arcData.startingAngle + 2 * Math.PI) % (2 * Math.PI))
+      return !arc || Math.abs(angle - 2 * Math.PI * project.stackFileCounts[key] / total) > 0.01 || !has(key)
+    })) issues.push('stack arcs or legend do not match source file counts')
+  } else if (family === 'ProjectCard') {
+    if (!has(project.name) || !has(project.description[lang]) || !list.some((layer) => layer.type === 'FRAME' && layer.name === copy[lang].details) ||
+        !dependencies.some((dep) => dep.family === 'ProjectStackChart')) issues.push('wrong project fixture, details action or chart dependency')
+  } else if (family === 'ProjectDetailsDialog') {
+    if (entry.State === 'Closed') {
+      if (!has(copy[lang].details)) issues.push('missing details trigger')
+    } else {
+      const body = list.find((layer) => layer.type === 'FRAME' && layer.name === 'Dialog content')
+      if (!has(project.name) || !body || !dependencies.some((dep) => dep.family === 'Icon button') ||
+          !list.some((layer) => layer.type === 'INSTANCE' && layer.name === 'Icon button')) issues.push('missing matching dialog, content or close control')
+      if (lang === 'pt') {
+        if (node.width > 976 || node.height > 752 || project.details.engineeringLabs.some((item) => !has(item.pt))) issues.push('desktop frame exceeds its bounds or omits AMI-108 labs')
+      } else if (node.width > 351 || node.height > 796 || body?.overflowDirection !== 'VERTICAL' || !body.clipsContent) {
+        issues.push('mobile dialog lacks bounded vertical overflow')
+      }
     }
-    library.set(name, new Map(set.children.map((variant) => [variant.name, variant])))
+  } else {
+    const sample = family === 'ExperienceCard' ? data.experience.role[lang] :
+      family === 'ExperienceTimeline' ? data.experience.company :
+      family === 'CertificationCard' ? data.certification.title[lang] : copy[lang].contactTitle
+    if (!has(sample)) issues.push('missing expected localized source fixture')
   }
-  if (components.children.some((node) => node.type === 'COMPONENT_SET' && !library.has(node.name))) {
-    throw new Error('The component page has additional sets. Review them before attempting continuation.')
+  return issues
+}
+
+async function inspect(message) {
+  const pages = await identify(message)
+  const { components, layouts } = pages
+  const report = { file: authorizedUrl, pages: expectedPages.map(({ id, name }) => ({ id, name })),
+    styles: {}, families: [], supplementary: [], conflicts: [], missing: [], reused: [],
+    layouts: layouts.children.map(({ id, name, type }) => ({ id, name, type })),
+    flows: layouts.flowStartingPoints, completed: null }
+  const library = new Map()
+  const additions = new Map()
+  const allNodes = descendants(components)
+  const sets = allNodes.filter((node) => node.type === 'COMPONENT_SET')
+  const standaloneComponents = allNodes.filter((node) => node.type === 'COMPONENT' && node.parent.type !== 'COMPONENT_SET')
+  for (const node of standaloneComponents) {
+    report.supplementary.push(await describeComponent(node))
   }
+  for (const set of sets) {
+    report.families.push({ id: set.id, name: set.name, properties: set.componentPropertyDefinitions ?? {},
+      variants: await Promise.all(set.children.map(describeComponent)) })
+  }
+  const receipt = figma.root.getPluginData(marker)
+  if (receipt) {
+    report.completed = JSON.parse(receipt)
+    return { ...pages, library, additions, report }
+  }
+  if (report.layouts.length || report.flows.length) report.conflicts.push('Responsive Layouts already has content or prototype flows. Existing content was preserved.')
+  const names = [...expectedSets.map(([, name]) => name), ...planned.keys()]
+  const familyKey = (name) => name.trim().toLowerCase()
+  for (const name of names) {
+    const candidates = sets.filter((node) => familyKey(node.name) === familyKey(name))
+    const standalone = standaloneComponents.some((node) => familyKey(node.name) === familyKey(name))
+    if (candidates.length > 1 || standalone || candidates.some((node) => node.name !== name || node.parent !== components)) {
+      report.conflicts.push('Duplicate or incompatible family identity: ' + name)
+      continue
+    }
+    const [set] = candidates
+    const checkpoint = expectedSets.find(([, key]) => key === name)
+    if (checkpoint && (set?.id !== checkpoint[0] || set.children.length !== checkpoint[2].length ||
+        checkpoint[2].some(([id, key]) => !set.children.some((node) => node.id === id && node.name === key)))) {
+      report.conflicts.push('Incompatible checkpoint component: ' + name)
+      continue
+    }
+    if (checkpoint) {
+      library.set(name, new Map(set.children.map((node) => [canonicalVariant(node.name), node])))
+      report.reused.push({ family: name, id: set.id, variantIds: set.children.map((node) => node.id) })
+      continue
+    }
+    const variants = planned.get(name)
+    const wanted = new Map(variants.map((entry) => [canonicalVariant(variantName(entry)), entry]))
+    const lookup = new Map()
+    if (set) {
+      additions.set(name, set)
+      const keys = new Set()
+      for (const node of set.children) {
+        const key = canonicalVariant(node.name)
+        if (!key || keys.has(key) || node.type !== 'COMPONENT' ||
+            key.split(', ').map((part) => part.split('=')[0]).join(',') !== Object.keys(variants[0]).sort().join(',')) {
+          report.conflicts.push('Duplicate or incompatible variant in ' + name + ': ' + node.name)
+          continue
+        }
+        keys.add(key)
+        const entry = wanted.get(key)
+        if (!entry) continue
+        const variant = report.families.find((item) => item.id === set.id).variants.find((item) => item.id === node.id)
+        const issues = fixtureIssues(name, node, entry, variant.dependencies)
+        if (issues.length) report.conflicts.push(name + ' / ' + node.name + ': ' + issues.join('; '))
+        else lookup.set(key, node)
+      }
+      report.reused.push({ family: name, id: set.id, variantIds: [...lookup.values()].map((node) => node.id) })
+    }
+    library.set(name, lookup)
+    for (const [key, entry] of wanted) {
+      if (!lookup.has(key)) report.missing.push({ family: name, variant: variantName(entry), blocked: Boolean(set && set.children.some((node) => canonicalVariant(node.name) === key)) })
+    }
+  }
+  return { ...pages, library, additions, report }
+}
+
+async function validateStyles(report, loadFonts) {
   const [paintStyles, textStyles, available] = await Promise.all([
     figma.getLocalPaintStylesAsync(), figma.getLocalTextStylesAsync(), figma.listAvailableFontsAsync(),
   ])
+  report.styles = { paint: paintStyles.map(({ id, name }) => ({ id, name })),
+    text: textStyles.map(({ id, name }) => ({ id, name })) }
   if (paintStyles.length !== 42 || textStyles.length !== 18) throw new Error('Style counts do not match the checkpoint.')
   const paintByName = new Map(paintStyles.map((style) => [style.name, style]))
   function verifyPaint(name, hex, opacity = 1) {
@@ -638,14 +801,14 @@ async function preflight(message) {
     const match = available.find(({ fontName }) => fontName.family === requested.family &&
       normalized(fontName.style) === normalized(requested.style))
     if (!match) throw new Error('Required font unavailable: ' + requested.family + ' ' + requested.style)
-    await figma.loadFontAsync(match.fontName)
+    if (loadFonts) await figma.loadFontAsync(match.fontName)
     fonts[key] = match.fontName
   }
-  return { components, layouts, library, styles: { colors, fixed: fixedStyles, chart, text } }
+  return { colors, fixed: fixedStyles, chart, text }
 }
 
-async function generate(message) {
-  const { components, layouts, library, styles } = await preflight(message)
+async function generate(message, context, styles) {
+  const { components, layouts, library, additions, report } = context
   const imagePaths = ['/images/hero-illustration-1024.webp', ...data.projects.map((project) => project.image),
     ...data.technologies.flatMap(({ icon }) => Object.keys(data.palette).flatMap((theme) =>
       ['primary', 'text-muted'].map((role) => icon + '/' + theme + '/' + role)))]
@@ -654,17 +817,31 @@ async function generate(message) {
   const originalFlows = layouts.flowStartingPoints
   const created = []
   const bindings = []
-  const log = { source: data.source, components: [], frames: [] }
+  const resized = []
+  const log = { source: data.source, status: 'completed', file: authorizedUrl, pages: report.pages,
+    preserved: { styles: report.styles, families: report.families.map(({ id, name, variants }) => ({ id, name,
+      variantIds: variants.map((variant) => variant.id) })), supplementary: report.supplementary.map(({ id, name }) => ({ id, name })) },
+    reused: report.reused, created: { families: [], variants: [], frames: [], connections: [] }, conflicts: [] }
   let wroteFlows = false
   let wroteMarker = false
   try {
     await figma.setCurrentPageAsync(components)
-    const result = buildDesign(components, layouts, styles, images, bindings, library, created, log)
+    const result = buildDesign({ components, layouts, styles, images, bindings, library, created, log, additions, resized })
     await Promise.all(bindings)
     if (result.desktopDialogHeight > 752) throw new Error('AMI-108 details exceed the desktop viewport height cap.')
-    if (log.components.length !== 8 || log.frames.length !== 13) throw new Error('Incomplete continuation structure.')
+    if (log.created.variants.length !== report.missing.length || log.created.frames.length !== 13 || log.created.connections.length !== 10) throw new Error('Incomplete continuation structure.')
+    const hotspots = new Map(created.filter((node) => node.type === 'FRAME').map((node) => [node.id, node]))
+    if (log.created.connections.some(({ id, destinationId }) =>
+      !hotspots.get(id)?.reactions?.some((reaction) => reaction.trigger?.type === 'ON_CLICK' &&
+        (reaction.actions ?? [reaction.action]).some((action) => action?.destinationId === destinationId)))) {
+      throw new Error('The editor did not persist all ten prototype connections.')
+    }
     layouts.flowStartingPoints = result.flows
     wroteFlows = true
+    if (layouts.flowStartingPoints.length !== 5 || result.flows.some(({ nodeId, name }) =>
+      !layouts.flowStartingPoints.some((flow) => flow.nodeId === nodeId && flow.name === name))) {
+      throw new Error('The editor did not persist all five prototype flow starts.')
+    }
     Object.assign(log, result)
     figma.root.setPluginData(marker, JSON.stringify(log))
     wroteMarker = true
@@ -679,25 +856,59 @@ async function generate(message) {
     for (const node of created.reverse()) {
       if (!node.removed) node.remove()
     }
+    for (const { node, width, height } of resized) node.resizeWithoutConstraints(width, height)
     await figma.setCurrentPageAsync(originalPage)
     throw error
   }
 }
 
-figma.showUI(__html__, { width: 420, height: 350, title: 'Developer Portfolio — DP-02 continuation' })
+figma.showUI(__html__, { width: 460, height: 430, title: 'Developer Portfolio — DP-02 continuation' })
 let running = false
+let reviewedSignature
+function fingerprint(report) {
+  return JSON.stringify({ pages: report.pages, styles: report.styles, families: report.families,
+    supplementary: report.supplementary, layouts: report.layouts, flows: report.flows, missing: report.missing })
+}
 figma.ui.onmessage = async (message) => {
-  if (message.type !== 'create' || running) return
+  if (!['diagnose', 'create'].includes(message.type) || running) return
   running = true
+  let report
   try {
-    const result = await generate(message)
+    if (message.type === 'diagnose') reviewedSignature = undefined
+    const context = await inspect(message)
+    report = context.report
+    let styles
+    try {
+      styles = await validateStyles(report, message.type === 'create' && !report.conflicts.length && !report.completed)
+    } catch (error) {
+      report.conflicts.push(error.message)
+    }
+    const signature = fingerprint(report)
+    if (report.completed) {
+      figma.ui.postMessage({ message: 'A continuation receipt is already recorded. No changes made.',
+        receipt: JSON.stringify(report.completed, null, 2), diagnosis: JSON.stringify(report, null, 2) })
+      return
+    }
+    if (message.type === 'diagnose') {
+      reviewedSignature = report.conflicts.length ? undefined : signature
+      figma.ui.postMessage({ message: report.conflicts.length ? 'Diagnosis found conflicts. No changes made.' :
+        'Diagnosis ready. Review the inventory and continue to add the missing elements.',
+      canContinue: Boolean(reviewedSignature), diagnosis: JSON.stringify(report, null, 2) })
+      return
+    }
+    if (report.conflicts.length) throw new Error(report.conflicts.join('\n'))
+    if (reviewedSignature !== signature) throw new Error('Run the diagnosis again. The active document changed or was not reviewed.')
+    const result = await generate(message, context, styles)
+    reviewedSignature = undefined
     figma.ui.postMessage({
-      message: 'Created ' + result.components.length + ' component sets and ' + result.frames.length +
+      message: 'Created ' + result.created.families.length + ' new sets and ' + result.created.frames.length +
         ' viewport frames. AMI-108 height: ' + Math.round(result.desktopDialogHeight) + ' px. Review the canvas before sharing.',
       receipt: JSON.stringify(result, null, 2),
     })
   } catch (error) {
-    figma.ui.postMessage({ message: error instanceof Error ? error.message : String(error) })
+    const message = error instanceof Error ? error.message : String(error)
+    if (report && !report.conflicts.includes(message)) report.conflicts.push(message)
+    figma.ui.postMessage({ message, ...(report ? { diagnosis: JSON.stringify(report, null, 2) } : {}) })
   } finally {
     running = false
   }

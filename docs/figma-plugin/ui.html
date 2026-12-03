@@ -12,23 +12,47 @@
 <form>
   <label for="url">Figma Design URL of the open file</label>
   <input id="url" type="text" required autocomplete="off">
-  <button>Continue the design system</button>
+  <button id="diagnose" type="submit">Diagnose document</button>
+  <button id="continue" type="submit" disabled>Continue the design system</button>
 </form>
 <p role="status" id="status"></p>
-<textarea hidden readonly id="receipt" aria-label="Continuation receipt" rows="6" style="width: 100%"></textarea>
+<label hidden id="result-label" for="result"></label>
+<textarea hidden readonly id="result" rows="8" style="box-sizing: border-box; width: 100%"></textarea>
+<button hidden id="download" type="button">Export JSON</button>
 <script>
 const { images, devicon, iconAssets, palette } = /* EMBEDDED_IMAGES */;
 const form = document.querySelector('form');
-const button = form.querySelector('button');
+const diagnose = document.querySelector('#diagnose');
+const proceed = document.querySelector('#continue');
+const urlInput = document.querySelector('#url');
+const result = document.querySelector('#result');
+const resultLabel = document.querySelector('#result-label');
+const download = document.querySelector('#download');
+let resultFile;
+urlInput.addEventListener('input', () => { proceed.disabled = true; });
+download.addEventListener('click', () => {
+  const objectUrl = URL.createObjectURL(new Blob([result.value], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = resultFile;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+});
 const status = document.querySelector('#status');
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const url = document.querySelector('#url').value.trim();
+  const url = urlInput.value.trim();
   if (!/^https:\/\/www\.figma\.com\/design\/4k68pys9OqwcRLBCRYULXu(?:[/?#]|$)/.test(url)) {
     status.textContent = 'Enter the link of the authorized Figma file.';
     return;
   }
-  button.disabled = true;
+  const create = event.submitter === proceed;
+  diagnose.disabled = proceed.disabled = true;
+  if (!create) {
+    status.textContent = 'Reading the checkpoint and component inventory…';
+    parent.postMessage({ pluginMessage: { type: 'diagnose', url } }, '*');
+    return;
+  }
   status.textContent = 'Preparing application assets…';
   try {
     const entries = await Promise.all(Object.entries(images).map(async ([path, source]) => {
@@ -71,19 +95,21 @@ form.addEventListener('submit', async (event) => {
     status.textContent = 'Creating editable nodes in the open file…';
   } catch (error) {
     status.textContent = String(error);
-    button.disabled = false;
+    diagnose.disabled = false;
   }
 });
 window.addEventListener('message', ({ data }) => {
   if (!data.pluginMessage?.message) return;
   status.textContent = data.pluginMessage.message;
-  if (data.pluginMessage.receipt) {
-    const receipt = document.querySelector('#receipt');
-    receipt.value = data.pluginMessage.receipt;
-    receipt.hidden = false;
-    return;
+  const { receipt, diagnosis, canContinue } = data.pluginMessage;
+  if (receipt || diagnosis) {
+    result.value = receipt ?? diagnosis;
+    resultFile = receipt ? 'dp02-receipt.json' : 'dp02-diagnosis.json';
+    resultLabel.textContent = receipt ? 'Execution receipt' : 'Document diagnosis';
+    result.hidden = resultLabel.hidden = download.hidden = false;
   }
-  button.disabled = false;
+  diagnose.disabled = false;
+  proceed.disabled = !canContinue;
 });
 </script>
 </html>
