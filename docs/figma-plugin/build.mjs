@@ -7,7 +7,7 @@ import { experiences } from '../../src/data/experiences.ts'
 import { certifications } from '../../src/data/certifications.ts'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
-const output = resolve(process.argv[2] ?? '../dp02-figma-local')
+const output = resolve(process.argv[2] ?? '../dp02-figma-continuation')
 const read = (path) => readFile(resolve(root, path), 'utf8')
 const css = await read('src/index.css')
 const palette = {}
@@ -56,9 +56,9 @@ const paths = ['/images/hero-illustration-1024.webp', ...fixtures.map(({ image }
 const images = Object.fromEntries(await Promise.all(paths.map(async (path) => [
   path, (await readFile(resolve(root, 'public' + path))).toString('base64'),
 ])))
-const lucide = JSON.parse(await read('docs/figma-plugin/lucide-icons.json'))
+const checkpoint = JSON.parse(await read('docs/figma-plugin/checkpoint.json'))
 const data = {
-  lucide,
+  checkpoint,
   palette, chart, categoryList, technologies, react: { pt: reactPT, en: reactEN }, projects: fixtures, experience: { company, role, period, summary, contributions, skills },
   certification: { title, issuer, summary: certificationSummary },
   source: 'a18645ebf12c3e7c9c2a6183f7314fc8e312b377',

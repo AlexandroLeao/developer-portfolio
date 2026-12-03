@@ -8,13 +8,14 @@
   input[type=text] { box-sizing: border-box; width: 100%; margin: 8px 0 12px; }
   p { line-height: 1.4; }
 </style>
-<p>Open a new private, blank Figma Design file and name it <strong>Developer Portfolio — Design System</strong>.</p>
+<p>Open the existing private <strong>Developer Portfolio — Design System</strong> file. Confirm its link before continuing.</p>
 <form>
-  <label for="name">Confirm the name of the open file</label>
-  <input id="name" type="text" required autocomplete="off">
-  <button>Create the design system</button>
+  <label for="url">Figma Design URL of the open file</label>
+  <input id="url" type="text" required autocomplete="off">
+  <button>Continue the design system</button>
 </form>
 <p role="status" id="status"></p>
+<textarea hidden readonly id="receipt" aria-label="Continuation receipt" rows="6" style="width: 100%"></textarea>
 <script>
 const { images, devicon, iconAssets, palette } = /* EMBEDDED_IMAGES */;
 const form = document.querySelector('form');
@@ -22,9 +23,9 @@ const button = form.querySelector('button');
 const status = document.querySelector('#status');
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const name = document.querySelector('#name').value.trim();
-  if (name !== 'Developer Portfolio — Design System') {
-    status.textContent = 'Enter the exact name of the intended blank file.';
+  const url = document.querySelector('#url').value.trim();
+  if (!/^https:\/\/www\.figma\.com\/design\/4k68pys9OqwcRLBCRYULXu(?:[/?#]|$)/.test(url)) {
+    status.textContent = 'Enter the link of the authorized Figma file.';
     return;
   }
   button.disabled = true;
@@ -66,7 +67,7 @@ form.addEventListener('submit', async (event) => {
         }
       }
     }
-    parent.postMessage({ pluginMessage: { type: 'create', name, images: Object.fromEntries(entries) } }, '*');
+    parent.postMessage({ pluginMessage: { type: 'create', url, images: Object.fromEntries(entries) } }, '*');
     status.textContent = 'Creating editable nodes in the open file…';
   } catch (error) {
     status.textContent = String(error);
@@ -76,6 +77,12 @@ form.addEventListener('submit', async (event) => {
 window.addEventListener('message', ({ data }) => {
   if (!data.pluginMessage?.message) return;
   status.textContent = data.pluginMessage.message;
+  if (data.pluginMessage.receipt) {
+    const receipt = document.querySelector('#receipt');
+    receipt.value = data.pluginMessage.receipt;
+    receipt.hidden = false;
+    return;
+  }
   button.disabled = false;
 });
 </script>

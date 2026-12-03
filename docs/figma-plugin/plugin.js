@@ -1,6 +1,6 @@
 // 'data' is prepended by build.mjs from the application's published sources.
-const target = 'Developer Portfolio — Design System'
-const marker = 'developer-portfolio-dp02'
+const fileKey = '4k68pys9OqwcRLBCRYULXu'
+const marker = 'dp02-continuation-v1'
 const fonts = {
   regular: { family: 'Inter', style: 'Regular' },
   medium: { family: 'Inter', style: 'Medium' },
@@ -56,16 +56,18 @@ function solid(hex, opacity = 1) {
   } }
 }
 
-function buildDesign(pages, styles, images, bindings) {
-  const [foundation, components, layouts] = pages
-  const library = new Map()
+function buildDesign(components, layouts, styles, images, bindings, library, created, log) {
+  function own(node) {
+    created.push(node)
+    return node
+  }
   const labelProperties = new WeakMap()
   function paint(node, theme, role) {
     node.fills = [solid(data.palette[theme][role])]
     bindings.push(node.setFillStyleIdAsync(styles.colors[theme][role].id))
   }
   function frame(parent, name, width, height, theme, role) {
-    const node = figma.createFrame()
+    const node = own(figma.createFrame())
     parent.appendChild(node)
     node.name = name
     node.resize(width, height)
@@ -85,14 +87,12 @@ function buildDesign(pages, styles, images, bindings) {
     return node
   }
   function lucide(parent, name, size, hex) {
-    const shapes = data.lucide[name].map(([tag, attributes]) => '<' + tag + ' ' +
-      Object.entries(attributes).map(([key, value]) => key + '="' + value + '"').join(' ') + '/>').join('')
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size +
-      '" viewBox="0 0 24 24" fill="none" stroke="' + hex +
-      '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + shapes + '</svg>'
-    const node = figma.createNodeFromSvg(svg)
+    const theme = hex === fixed.white ? 'White' : hex === data.palette.Light.text ? 'Light' : 'Dark'
+    const main = components.children.find((node) => node.type === 'COMPONENT' && node.name === 'Icon/' + name + '/' + theme)
+    if (!main) throw new Error('Missing local icon: ' + name + '/' + theme)
+    const node = own(main.createInstance())
     parent.appendChild(node)
-    node.name = name
+    node.resize(size, size)
     return node
   }
   function styledPaint(node, hex, style, opacity = 1) {
@@ -105,7 +105,7 @@ function buildDesign(pages, styles, images, bindings) {
     node.strokeAlign = 'INSIDE'
   }
   function label(parent, value, spec, theme, role = 'text', width, centered = false) {
-    const node = figma.createText()
+    const node = own(figma.createText())
     parent.appendChild(node)
     const [font, size, line, tracking] = type[spec]
     node.fontName = fonts[font]
@@ -125,7 +125,7 @@ function buildDesign(pages, styles, images, bindings) {
     return node
   }
   function image(parent, path, width, height, scaleMode) {
-    const node = figma.createRectangle()
+    const node = own(figma.createRectangle())
     parent.appendChild(node)
     node.name = path.split('/').at(-1)
     node.resize(width, height)
@@ -189,7 +189,7 @@ function buildDesign(pages, styles, images, bindings) {
     const index = library.size
     let y = 0
     for (const entry of variants) {
-      const node = figma.createComponent()
+      const node = own(figma.createComponent())
       components.appendChild(node)
       node.name = Object.entries(entry).map(([key, value]) => key + '=' + value).join(', ')
       node.resize(typeof width === 'function' ? width(entry) : width, 52)
@@ -201,21 +201,24 @@ function buildDesign(pages, styles, images, bindings) {
       lookup.set(node.name, node)
       nodes.push(node)
     }
-    const set = figma.combineAsVariants(nodes, components)
+    const set = own(figma.combineAsVariants(nodes, components))
     set.name = name
     set.description = 'Developer Portfolio source baseline ' + data.source
-    at(set, (index % 4) * 1330, Math.floor(index / 4) * 2450)
+    const column = index - expectedSets.length
+    at(set, 2960 + (column % 4) * 1120, Math.floor(column / 4) * 2850)
+    log.components.push({ id: set.id, name: set.name, variants: nodes.length })
     library.set(name, lookup)
   }
   function instance(parent, name, entry, value) {
     const key = Object.entries(entry).map(([property, state]) => property + '=' + state).join(', ')
     const main = library.get(name).get(key)
     if (!main) throw new Error('Missing variant: ' + name + ' / ' + key)
-    const node = main.createInstance()
+    const node = own(main.createInstance())
     parent.appendChild(node)
     node.name = name
     if (value) {
-      const property = labelProperties.get(main)
+      const property = labelProperties.get(main) ?? main.findOne((child) =>
+        child.type === 'TEXT' && Boolean(child.componentPropertyReferences?.characters))?.componentPropertyReferences.characters
       if (!property) throw new Error('This component has no text property: ' + name)
       node.setProperties({ [property]: value })
     }
@@ -228,96 +231,8 @@ function buildDesign(pages, styles, images, bindings) {
     ...values.map((State) => ({ Theme: 'Light', Locale: 'PT', State })),
     ...values.map((State) => ({ Theme: 'Dark', Locale: 'EN', State })),
   ]
-  for (const [name, width, values, value] of [
-    ['Primary button', 206, ['Default', 'Hover', 'Focus-visible'], 'Entrar em contato'],
-    ['Secondary button', 198, ['Default', 'Hover', 'Focus-visible'], 'Baixar currículo'],
-    ['Theme selector', 40, ['Default', 'Focus-visible'], null],
-    ['Technology category', 170, ['Default', 'Hover', 'Focus-visible', 'Selected'], 'Front-End'],
-    ['Technology tile', 142, ['Default', 'Hover', 'Focus-visible', 'Selected'], 'React'],
-  ]) {
-    family(name, states(values), width, (node, { Theme, State }) =>
-      control(node, name, Theme, State, value, undefined,
-        name === 'Theme selector' ? (Theme === 'Light' ? 'Moon' : 'Sun') :
-          name === 'Primary button' ? 'Mail' : name === 'Secondary button' ? 'Download' : undefined))
-  }
-
-  family('Icon button', states(['Default', 'Hover', 'Focus-visible']).flatMap((entry) =>
-    ['Menu', 'Close'].map((Icon) => ({ ...entry, Icon }))), 40, (node, { Theme, State, Icon }) =>
-    control(node, 'Icon button', Theme, State, '', undefined, Icon === 'Close' ? 'X' : 'Menu'))
-
-  family('Language selector', states(['PT', 'EN']), 86, (node, { Theme, State }) => {
-    auto(node, 'HORIZONTAL', 0, 4)
-    panel(node, Theme, 999)
-    for (const code of ['PT', 'EN']) {
-      const pill = frame(node, code + ' pill', 38, 28)
-      pill.cornerRadius = 999
-      auto(pill, 'HORIZONTAL', 0, 0, false)
-      pill.primaryAxisAlignItems = pill.counterAxisAlignItems = 'CENTER'
-      if (code === State) styledPaint(pill, fixed.cta, styles.fixed.cta)
-      label(pill, code, 'small', Theme, code === State ? 'white' : 'text-muted')
-    }
-  })
-  family('Desktop navigation', localized(['Default', 'Selected']), 510, (node, { Theme, Locale, State }) => {
-    auto(node, 'HORIZONTAL', 20, [6, 0])
-    const lang = Locale.toLowerCase()
-    for (const [index, text] of copy[lang].nav.entries()) {
-      const active = State === 'Selected' && index === 1
-      const item = frame(node, text, 90, 24)
-      item.layoutMode = 'VERTICAL'
-      item.primaryAxisSizingMode = item.counterAxisSizingMode = 'AUTO'
-      label(item, text, 'label', Theme, active ? 'primary' : 'text-muted')
-      if (active) {
-        const underline = frame(item, 'Current location indicator', 80, 2, Theme, 'primary')
-        underline.layoutSizingHorizontal = 'FILL'
-      }
-    }
-  })
-  family('Mobile menu', localized(['Collapsed', 'Expanded']), 343, (node, { Theme, Locale, State }) => {
-    if (State === 'Collapsed') {
-      node.resize(343, 1)
-      return
-    }
-    auto(node, 'VERTICAL', 0, 12)
-    panel(node, Theme)
-    for (const text of copy[Locale.toLowerCase()].nav) {
-      const link = frame(node, text, 319, 44)
-      auto(link, 'HORIZONTAL', 0, [12, 16], false)
-      label(link, text, 'label', Theme)
-    }
-  })
-  family('ScrollProgress', states(['At top', 'Scrolled']), 343, (node, { Theme, State }) => {
-    node.resize(343, 3)
-    paint(node, Theme, 'border')
-    if (State === 'Scrolled') frame(node, 'Illustrative reading progress', 171.5, 3, Theme, 'primary')
-  })
-  family('Header', localized(['Wide', 'Compact', 'Menu open']), 900, (node, { Theme, Locale, State }) => {
-    const wide = State === 'Wide'
-    node.resize(wide ? 1232 : 343, 88)
-    drawHeader(node, Theme, Locale, wide, State === 'Menu open')
-  })
-
-  function drawHeader(node, theme, locale, wide, expanded) {
-    auto(node, 'HORIZONTAL', 12, [24, 0], false)
-    node.primaryAxisAlignItems = 'SPACE_BETWEEN'
-    node.counterAxisAlignItems = 'CENTER'
-    label(node, 'AL.', 'brand', theme)
-    if (wide) instance(node, 'Desktop navigation', { Theme: theme, Locale: locale, State: 'Default' })
-    const actions = auto(frame(node, 'Header controls', wide ? 138 : 182, 40), 'HORIZONTAL', 8, 0, false)
-    instance(actions, 'Language selector', { Theme: theme, State: locale })
-    instance(actions, 'Theme selector', { Theme: theme, State: 'Default' })
-    if (!wide) instance(actions, 'Icon button', { Theme: theme, State: 'Default', Icon: expanded ? 'Close' : 'Menu' })
-  }
-
-  family('Technology details panel', localized(['Default', 'Selected']), 620, (node, { Theme, Locale, State }) => {
-    auto(node, 'VERTICAL', 6, [12, 16])
-    outline(node, Theme)
-    const lang = Locale.toLowerCase()
-    if (State === 'Default') label(node, copy[lang].select, 'compact', Theme, 'text-muted', 580)
-    else {
-      label(node, lang === 'pt' ? 'React · Implementado' : 'React · Implemented', 'subsection', Theme)
-      label(node, data.react[lang], 'compact', Theme, 'text-muted', 580)
-    }
-  })
+  family('Technology tile', states(['Default', 'Hover', 'Focus-visible', 'Selected']), 142,
+    (node, { Theme, State }) => control(node, 'Technology tile', Theme, State, 'React'))
 
   function chart(node, project, theme, lang) {
     auto(node, 'VERTICAL', 6, [12, 0])
@@ -327,7 +242,7 @@ function buildDesign(pages, styles, images, bindings) {
     let offset = 0
     for (const technology of project.technologies) {
       const count = project.stackFileCounts[technology]
-      const shape = figma.createEllipse()
+      const shape = own(figma.createEllipse())
       donut.appendChild(shape)
       shape.name = technology + ' · ' + count
       shape.resize(88, 88)
@@ -349,8 +264,8 @@ function buildDesign(pages, styles, images, bindings) {
     }
     if (project.stackSnapshot) label(node, project.stackSnapshot[lang], 'eyebrow', theme, 'text-muted', node.width)
   }
-  family('ProjectStackChart', localized(), 308, (node, { Theme, Locale }) =>
-    chart(node, data.projects[0], Theme, Locale.toLowerCase()))
+  family('ProjectStackChart', localized(), ({ Locale }) => Locale === 'PT' ? 308 : 287, (node, { Theme, Locale }) =>
+    chart(node, data.projects[Locale === 'PT' ? 0 : 1], Theme, Locale.toLowerCase()))
 
   family('ProjectCard', localized(), ({ Locale }) => Locale === 'PT' ? 348 : 327, (node, { Theme, Locale }) => {
     const lang = Locale.toLowerCase()
@@ -365,8 +280,8 @@ function buildDesign(pages, styles, images, bindings) {
     label(content, String(project.year), 'label', Theme, 'primary')
     label(content, project.name, 'titleSmall', Theme, 'text', inner)
     label(content, project.description[lang], 'compact', Theme, 'text-muted', inner)
-    if (Locale === 'PT') instance(content, 'ProjectStackChart', { Theme, Locale, State: 'Default' })
-    else chart(frame(content, 'ProjectStackChart', inner, 88), project, Theme, lang)
+    const stack = instance(content, 'ProjectStackChart', { Theme, Locale, State: 'Default' })
+    stack.resize(inner, stack.height)
     const actions = auto(frame(content, 'Project actions', inner, 40), 'HORIZONTAL', 6, 0)
     for (const [value, primary] of [['GitHub', false], [copy[lang].details, false], ...(project.hasDemo ? [[lang === 'pt' ? 'Visitar' : 'Visit', true]] : [])]) {
       control(frame(actions, value, project.hasDemo ? (inner - 12) / 3 : (inner - 6) / 2, 40), primary ? 'Primary button' : 'Secondary button', Theme, 'Default', value, 40,
@@ -483,36 +398,10 @@ function buildDesign(pages, styles, images, bindings) {
     }
   })
 
-  // Foundations and reusable styles.
-  const foundations = auto(frame(foundation, 'Portfolio foundations', 1080, 800, 'Light', 'background'), 'VERTICAL', 24, 32)
-  label(foundations, 'Developer Portfolio', 'sectionDesktop', 'Light')
-  label(foundations, 'Application source · ' + data.source, 'compact', 'Light', 'text-muted')
-  for (const theme of themes) {
-    const section = auto(frame(foundations, theme + ' semantic colors', 1016, 160, theme, 'surface'), 'VERTICAL', 14, 16)
-    label(section, theme, 'titleSmall', theme)
-    const row = auto(frame(section, 'Semantic colors', 984, 100), 'HORIZONTAL', 12, 0)
-    for (const [role, hex] of Object.entries(data.palette[theme])) {
-      const chip = auto(frame(row, role, 128, 96), 'VERTICAL', 4, 0)
-      const color = frame(chip, role, 124, 42, theme, role)
-      outline(color, theme)
-      color.cornerRadius = 8
-      label(chip, role, 'label', theme)
-      label(chip, hex, 'small', theme, 'text-muted')
-    }
-    label(section, 'Secondary is declared without a current consumer.', 'compact', theme, 'text-muted')
-  }
-  label(foundations, 'Typography · Inter and Outfit', 'title', 'Light')
-  for (const spec of Object.keys(type)) {
-    const [font, size, line, tracking] = type[spec]
-    label(foundations, spec + ' · ' + fonts[font].family + ' ' + size + '/' + line + ' · ' + tracking + '%', spec, 'Light', 'text', 1000)
-  }
-  label(foundations, 'Geometry', 'title', 'Light')
-  label(foundations, 'Spacing unit 4px · radii 8/12/16/24px · gutters 24px · container 1280px · breakpoints 640/768/1024/1280px', 'body', 'Light', 'text', 1000)
-  label(foundations, 'Fixed CTA #0b3d3e / hover #082e2f · black backdrop 70% · fixed series colors in the chart key', 'body', 'Light', 'text', 1000)
-
   // The prototype links only these static frames. React owns keyboard and focus behavior.
   function viewport(name, width, height, theme, x, y) {
     const node = at(frame(layouts, name, width, height, theme, 'background'), x, y)
+    log.frames.push({ id: node.id, name, width, height })
     node.clipsContent = true
     return node
   }
@@ -522,8 +411,12 @@ function buildDesign(pages, styles, images, bindings) {
     const bar = instance(page, 'Header', { Theme: theme, Locale: locale, State: wide ? 'Wide' : expanded ? 'Menu open' : 'Compact' })
     bar.resize(width, 88)
     const row = at(bar, (page.width - width) / 2, 0)
-    const toggle = wide ? undefined : row.findOne((node) => node.type === 'INSTANCE' && node.name === 'Icon button')
-    return toggle
+    if (wide) return undefined
+    const toggle = row.findOne((node) => node.type === 'INSTANCE' &&
+      (node.name === 'Icon button' || Object.keys(node.componentProperties ?? {}).some((key) => key === 'Icon')))
+    // Use the known rightmost 40px control hit area if the reviewed component has a custom layer name.
+    const [x, y] = row.absoluteTransform.map((values) => values[2])
+    return toggle ?? { width: 40, height: 40, absoluteTransform: [[1, 0, x + row.width - 40], [0, 1, y + (row.height - 40) / 2]] }
   }
   function hero(name, width, height, theme, locale, x, y, expanded = false) {
     const page = viewport(name, width, height, theme, x, y)
@@ -545,7 +438,7 @@ function buildDesign(pages, styles, images, bindings) {
     const cta = instance(buttons, 'Primary button', { Theme: theme, State: 'Default' }, content.contact)
     instance(buttons, 'Secondary button', { Theme: theme, State: 'Default' }, content.resume)
     if (theme === 'Dark') {
-      const glow = figma.createEllipse()
+      const glow = own(figma.createEllipse())
       page.appendChild(glow)
       glow.name = 'Dark mascot glow'
       glow.resize(artWidth * 0.74, artWidth * 0.55)
@@ -663,112 +556,146 @@ function buildDesign(pages, styles, images, bindings) {
   link(narrowDialog, closeControl(adventure), narrowProjects, 'Close Adventure Files details')
   link(desktop.page, desktop.cta, contact.page, 'Open contact')
   link(contact.page, contactClose, desktop.page, 'Close contact')
-  layouts.flowStartingPoints = [
+  const flows = [
     [desktop.page, 'Desktop and contact'], [mobile.page, 'Mobile menu'],
     [catalogDefault.page, 'Technology selection'], [projects, 'Desktop project details'],
     [narrowProjects, 'Mobile project details'],
   ].map(([node, name]) => ({ nodeId: node.id, name }))
-  return { components: library.size, frames: layouts.children.length, desktopDialogHeight: ami.height }
+  return { flows, desktopDialogHeight: ami.height, mobileBodyId: narrowContent.id, prototypeLinks: 10 }
 }
 
-async function generate(message) {
-  if (figma.editorType !== 'figma' || message.name !== target) throw new Error('Open the intended Figma Design file.')
-  if (figma.root.getPluginData(marker)) throw new Error('This file already contains the generated design. No changes made.')
-  await figma.loadAllPagesAsync()
-  const [initial] = figma.root.children
-  const [paints, textStyles, effects, grids, variables] = await Promise.all([
-    figma.getLocalPaintStylesAsync(), figma.getLocalTextStylesAsync(), figma.getLocalEffectStylesAsync(),
-    figma.getLocalGridStylesAsync(), figma.variables.getLocalVariableCollectionsAsync(),
-  ])
-  if (figma.root.children.length !== 1 || initial.children.length || paints.length || textStyles.length ||
-      effects.length || grids.length || variables.length) {
-    throw new Error('The open file must have exactly one empty page and no local styles or variables.')
+const expectedPages = data.checkpoint.pages
+const checkpointComponents = expectedPages[1]
+const expectedSets = checkpointComponents.sets
+const authorizedUrl = 'https://www.figma.com/design/' + fileKey
+
+async function preflight(message) {
+  const url = /^https:\/\/www\.figma\.com\/design\/([^/?#]+)(?:[/?#]|$)/.exec(message.url ?? '')
+  if (figma.editorType !== 'figma' || url?.[1] !== fileKey || (figma.fileKey && figma.fileKey !== fileKey)) {
+    throw new Error('Open the authorized file and paste its Figma Design URL: ' + authorizedUrl)
   }
-  const available = await figma.listAvailableFontsAsync()
+  if (figma.root.getPluginData(marker)) throw new Error('This file already has a DP-02 continuation record. No changes made.')
+  const pages = figma.root.children
+  if (pages.length !== expectedPages.length || expectedPages.some(({ id, name }) => !pages.some((p) => p.id === id && p.name === name))) {
+    throw new Error('The three checkpoint pages do not match the authorized document.')
+  }
+  const [foundation, components, layouts] = expectedPages.map(({ id }) => pages.find((page) => page.id === id))
+  await Promise.all([foundation, components, layouts].map((page) => page.loadAsync()))
+  if ([foundation, components].some((page, index) => expectedPages[index].top.some(([id, name, type]) =>
+    !page.children.some((node) => node.id === id && node.name === name && node.type === type)))) {
+    throw new Error('The foundation and review anchors do not match the checkpoint.')
+  }
+  if (layouts.children.length || layouts.flowStartingPoints.length) {
+    throw new Error('Responsive Layouts already has content or prototype flows. Existing content was preserved.')
+  }
+  const library = new Map()
+  for (const [id, name, variants] of expectedSets) {
+    const set = components.children.find((node) => node.id === id)
+    if (set?.type !== 'COMPONENT_SET' || set.name !== name || set.children.length !== variants.length ||
+        variants.some(([variantId, variantName]) => !set.children.some((node) => node.id === variantId && node.name === variantName))) {
+      throw new Error('Incompatible checkpoint component: ' + name)
+    }
+    library.set(name, new Map(set.children.map((variant) => [variant.name, variant])))
+  }
+  if (components.children.some((node) => node.type === 'COMPONENT_SET' && !library.has(node.name))) {
+    throw new Error('The component page has additional sets. Review them before attempting continuation.')
+  }
+  const [paintStyles, textStyles, available] = await Promise.all([
+    figma.getLocalPaintStylesAsync(), figma.getLocalTextStylesAsync(), figma.listAvailableFontsAsync(),
+  ])
+  if (paintStyles.length !== 42 || textStyles.length !== 18) throw new Error('Style counts do not match the checkpoint.')
+  const paintByName = new Map(paintStyles.map((style) => [style.name, style]))
+  function verifyPaint(name, hex, opacity = 1) {
+    const style = paintByName.get(name)
+    const actual = style?.paints?.[0]
+    const expected = solid(hex, opacity)
+    if (style?.paints.length !== 1 || actual?.type !== 'SOLID' ||
+        Math.abs((actual.opacity ?? 1) - opacity) > 0.001 ||
+        ['r', 'g', 'b'].some((channel) => Math.abs(actual.color[channel] - expected.color[channel]) > 0.002)) {
+      throw new Error('Incompatible local paint style: ' + name)
+    }
+    return style
+  }
+  const colors = Object.fromEntries(Object.entries(data.palette).map(([theme, roles]) => [theme,
+    Object.fromEntries(Object.entries(roles).map(([role, value]) => [role, verifyPaint(theme + '/' + role, value)])),
+  ]))
+  const fixedStyles = Object.fromEntries(Object.entries(fixed).map(([key, hex]) => [key, verifyPaint('Fixed/' + key, hex)]))
+  fixedStyles.backdrop = verifyPaint('Fixed/backdrop', fixed.black, 0.7)
+  const chart = Object.fromEntries([...Object.entries(data.chart), ['fallback', '#668d83']].map(([key, hex]) =>
+    [key, verifyPaint('Chart/' + key, hex)]))
   const normalized = (value) => value.toLowerCase().replace(/[ -]/g, '')
+  const text = Object.fromEntries(Object.entries(type).map(([key, [font, size, line, tracking]]) => {
+    const style = textStyles.find((entry) => entry.name === 'Type/' + key)
+    if (!style || style.fontSize !== size || style.fontName.family !== fonts[font].family ||
+        normalized(style.fontName.style) !== normalized(fonts[font].style) ||
+        style.lineHeight.unit !== 'PIXELS' || Math.abs(style.lineHeight.value - line) > 0.02 ||
+        style.letterSpacing.unit !== 'PERCENT' || Math.abs(style.letterSpacing.value - tracking) > 0.02) {
+      throw new Error('Incompatible local text style: Type/' + key)
+    }
+    return [key, style]
+  }))
   for (const [key, requested] of Object.entries(fonts)) {
     const match = available.find(({ fontName }) => fontName.family === requested.family &&
       normalized(fontName.style) === normalized(requested.style))
-    if (!match) throw new Error('Required editor font unavailable: ' + requested.family + ' ' + requested.style)
+    if (!match) throw new Error('Required font unavailable: ' + requested.family + ' ' + requested.style)
     await figma.loadFontAsync(match.fontName)
     fonts[key] = match.fontName
   }
+  return { components, layouts, library, styles: { colors, fixed: fixedStyles, chart, text } }
+}
+
+async function generate(message) {
+  const { components, layouts, library, styles } = await preflight(message)
   const imagePaths = ['/images/hero-illustration-1024.webp', ...data.projects.map((project) => project.image),
     ...data.technologies.flatMap(({ icon }) => Object.keys(data.palette).flatMap((theme) =>
       ['primary', 'text-muted'].map((role) => icon + '/' + theme + '/' + role)))]
   const images = Object.fromEntries(imagePaths.map((path) => [path, figma.createImage(figma.base64Decode(message.images[path]))]))
-  const originalName = initial.name
-  const createdStyles = []
-  const createdPages = []
+  const originalPage = figma.currentPage
+  const originalFlows = layouts.flowStartingPoints
+  const created = []
   const bindings = []
+  const log = { source: data.source, components: [], frames: [] }
+  let wroteFlows = false
+  let wroteMarker = false
   try {
-    const colors = {}
-    for (const [theme, roles] of Object.entries(data.palette)) {
-      colors[theme] = {}
-      for (const [role, hex] of Object.entries(roles)) {
-        const style = figma.createPaintStyle()
-        createdStyles.push(style)
-        style.name = theme + '/' + role
-        style.paints = [solid(hex)]
-        if (role === 'secondary') style.description = 'Declared in CSS without a current consumer.'
-        colors[theme][role] = style
-      }
-    }
-    const additional = { Fixed: {}, Chart: {} }
-    for (const [name, hex] of [...Object.entries(fixed).map(([name, hex]) => ['Fixed/' + name, hex]),
-      ...Object.entries(data.chart).map(([name, hex]) => ['Chart/' + name, hex]), ['Chart/fallback', '#668d83'], ['Fixed/backdrop', fixed.black]]) {
-      const style = figma.createPaintStyle()
-      createdStyles.push(style)
-      style.name = name
-      const [group, key] = name.split('/')
-      style.paints = [solid(hex, key === 'backdrop' ? 0.7 : 1)]
-      additional[group][key] = style
-    }
-    const typography = {}
-    for (const [name, [font, size, line, tracking]] of Object.entries(type)) {
-      const style = figma.createTextStyle()
-      createdStyles.push(style)
-      style.name = 'Type/' + name
-      style.fontName = fonts[font]
-      style.fontSize = size
-      style.lineHeight = { unit: 'PIXELS', value: line }
-      style.letterSpacing = { unit: 'PERCENT', value: tracking }
-      typography[name] = style
-    }
-    initial.name = '01 — Foundations'
-    for (const name of ['02 — Components', '03 — Responsive Layouts']) {
-      const page = figma.createPage()
-      createdPages.push(page)
-      page.name = name
-    }
-    const result = buildDesign([initial, ...createdPages], { colors, fixed: additional.Fixed, chart: additional.Chart, text: typography }, images, bindings)
+    await figma.setCurrentPageAsync(components)
+    const result = buildDesign(components, layouts, styles, images, bindings, library, created, log)
     await Promise.all(bindings)
     if (result.desktopDialogHeight > 752) throw new Error('AMI-108 details exceed the desktop viewport height cap.')
-    await figma.setCurrentPageAsync(initial)
-    figma.viewport.scrollAndZoomIntoView(initial.children)
-    figma.root.setPluginData(marker, data.source)
+    if (log.components.length !== 8 || log.frames.length !== 13) throw new Error('Incomplete continuation structure.')
+    layouts.flowStartingPoints = result.flows
+    wroteFlows = true
+    Object.assign(log, result)
+    figma.root.setPluginData(marker, JSON.stringify(log))
+    wroteMarker = true
+    await figma.setCurrentPageAsync(layouts)
+    figma.viewport.scrollAndZoomIntoView(layouts.children)
     figma.commitUndo()
-    return result
+    return log
   } catch (error) {
     await Promise.allSettled(bindings)
-    await figma.setCurrentPageAsync(initial)
-    for (const page of createdPages.reverse()) page.remove()
-    for (const node of [...initial.children]) node.remove()
-    initial.name = originalName
-    for (const style of createdStyles.reverse()) style.remove()
+    if (wroteMarker) figma.root.setPluginData(marker, '')
+    if (wroteFlows) layouts.flowStartingPoints = originalFlows
+    for (const node of created.reverse()) {
+      if (!node.removed) node.remove()
+    }
+    await figma.setCurrentPageAsync(originalPage)
     throw error
   }
 }
 
-figma.showUI(__html__, { width: 390, height: 240, title: 'Developer Portfolio — DP-02' })
+figma.showUI(__html__, { width: 420, height: 350, title: 'Developer Portfolio — DP-02 continuation' })
 let running = false
 figma.ui.onmessage = async (message) => {
   if (message.type !== 'create' || running) return
   running = true
   try {
     const result = await generate(message)
-    figma.ui.postMessage({ message: 'Created 3 pages, ' + result.components + ' component sets and ' + result.frames +
-      ' viewport frames. AMI-108 panel height: ' + Math.round(result.desktopDialogHeight) + ' px. Review the canvas before sharing.' })
+    figma.ui.postMessage({
+      message: 'Created ' + result.components.length + ' component sets and ' + result.frames.length +
+        ' viewport frames. AMI-108 height: ' + Math.round(result.desktopDialogHeight) + ' px. Review the canvas before sharing.',
+      receipt: JSON.stringify(result, null, 2),
+    })
   } catch (error) {
     figma.ui.postMessage({ message: error instanceof Error ? error.message : String(error) })
   } finally {
