@@ -5,6 +5,8 @@ import { runInNewContext } from 'node:vm'
 
 const script = await readFile(resolve(process.argv[2] ?? '../dp02-figma-continuation', 'code.js'), 'utf8')
 let id = 0
+const definitionError = 'in get_componentPropertyDefinitions: Can only get component property definitions of a component set or non-variant component'
+const pngHeader = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10])
 class Node {
   constructor(type) {
     this.type = type
@@ -14,6 +16,8 @@ class Node {
     this.width = this.height = 100
     this.x = this.y = 0
     this.pluginData = new Map()
+    this.definitions = {}
+    this.ownReferences = null
   }
   setPluginData(key, value) { this.pluginData.set(key, value) }
   getPluginData(key) { return this.pluginData.get(key) ?? '' }
@@ -37,18 +41,60 @@ class Node {
     this.height = height
   }
   resizeWithoutConstraints(width, height) { this.resize(width, height) }
-  async getMainComponentAsync() { return this.main ?? null }
+  async getMainComponentAsync() {
+    assert.equal(this.type, 'INSTANCE')
+    return this.main ?? null
+  }
+  get componentPropertyDefinitions() {
+    if (this.type !== 'COMPONENT_SET' && (this.type !== 'COMPONENT' || this.parent?.type === 'COMPONENT_SET')) {
+      throw new Error(definitionError)
+    }
+    return this.definitions
+  }
+  get variantProperties() {
+    assert.equal(this.type, 'COMPONENT')
+    if (this.parent?.type !== 'COMPONENT_SET') return null
+    return Object.fromEntries(this.name.split(', ').map((part) => part.split('=')))
+  }
+  get componentProperties() {
+    assert.equal(this.type, 'INSTANCE')
+    const owner = this.main.parent?.type === 'COMPONENT_SET' ? this.main.parent : this.main
+    return Object.fromEntries(Object.entries(owner.componentPropertyDefinitions).map(([key, { type, defaultValue }]) =>
+      [key, { type, value: defaultValue }]))
+  }
+  get componentPropertyReferences() { return this.ownReferences }
+  set componentPropertyReferences(references) {
+    const key = references.characters
+    if (key) {
+      assert.equal(this.type, 'TEXT')
+      let component = this.parent
+      while (component && component.type !== 'COMPONENT') component = component.parent
+      assert.ok(component, 'label is inside a component')
+      const owner = component.parent?.type === 'COMPONENT_SET' ? component.parent : component
+      assert.equal(owner.componentPropertyDefinitions[key]?.type, 'TEXT')
+    }
+    this.ownReferences = references
+  }
+  getRangeAllFontNames(start, end) {
+    assert.equal(this.type, 'TEXT')
+    assert.ok(start >= 0 && end <= this.characters.length && end > start)
+    return [this.fontName]
+  }
   findOne(predicate) { return descend(this).find(predicate) }
   async setFillStyleIdAsync(id) { assert.ok(id); this.fillStyleId = id }
-  async setTextStyleIdAsync(id) { assert.ok(id); this.textStyleId = id }
-  async setReactionsAsync(reactions) { this.reactions = reactions }
+  async setTextStyleIdAsync(id) { assert.equal(this.type, 'TEXT'); assert.ok(id); this.textStyleId = id }
+  async setReactionsAsync(reactions) { assert.equal(this.type, 'FRAME'); this.reactions = reactions }
   addComponentProperty(name, type, value) {
     assert.equal(type, 'TEXT')
     assert.equal(typeof value, 'string')
-    return name + '#' + this.id
+    const key = name + '#' + this.id
+    this.componentPropertyDefinitions[key] = { type, defaultValue: value }
+    return key
   }
   setProperties(properties) {
+    assert.equal(this.type, 'INSTANCE')
     for (const [key, value] of Object.entries(properties)) {
+      assert.equal(this.componentProperties[key]?.type, 'TEXT')
       const text = this.findOne((child) => child.componentPropertyReferences?.characters === key)
       assert.ok(text, key)
       text.characters = value
@@ -60,6 +106,7 @@ class Node {
     return clone
   }
   createInstance() {
+    assert.equal(this.type, 'COMPONENT')
     const instance = this.clone('INSTANCE')
     instance.main = this
     return instance
@@ -68,9 +115,10 @@ class Node {
 const descend = (node) => node.children.flatMap((child) => [child, ...descend(child)])
 
 function host({ occupied = false, changedPaint = false, missingVariant = false, failBinding = false,
-  failFont = false, activeFileKey } = {}) {
+  failFont = false, badImage = false, failAfterReceipt = false, activeFileKey } = {}) {
   const root = new Node('DOCUMENT')
   const messages = []
+  const api = { fontsLoaded: 0, imagesCreated: 0, pageChanges: 0, undoCommits: 0 }
   let currentPage
   let paints
   let texts
@@ -90,17 +138,17 @@ function host({ occupied = false, changedPaint = false, missingVariant = false, 
       ['Inter', 'Regular'], ['Inter', 'Medium'], ['Inter', 'SemiBold'],
       ['Outfit', 'Bold'], ['Outfit', 'SemiBold'],
     ].map(([family, style]) => ({ fontName: { family, style } })),
-    loadFontAsync: async () => { if (failFont) throw new Error('missing font') },
-    base64Decode: (value) => { assert.equal(value, 'test-png'); return value },
-    createImage: () => ({ hash: 'image' }),
+    loadFontAsync: async () => { api.fontsLoaded++; if (failFont) throw new Error('missing font') },
+    base64Decode: (value) => { assert.equal(value, 'test-png'); return badImage ? new Uint8Array(8) : pngHeader },
+    createImage: (bytes) => { api.imagesCreated++; assert.deepEqual(bytes, pngHeader); return { hash: 'image' } },
     createFrame: () => create('FRAME'),
     createComponent: () => create('COMPONENT'),
     createText: () => create('TEXT'),
     createRectangle: () => create('RECTANGLE'),
     createEllipse: () => create('ELLIPSE'),
-    setCurrentPageAsync: async (page) => { currentPage = page },
-    viewport: { scrollAndZoomIntoView: () => {} },
-    commitUndo: () => {},
+    setCurrentPageAsync: async (page) => { api.pageChanges++; currentPage = page },
+    viewport: { scrollAndZoomIntoView: () => { if (failAfterReceipt) throw new Error('simulated failure after receipt') } },
+    commitUndo: () => { api.undoCommits++ },
     combineAsVariants: (nodes, parent) => {
       const set = create('COMPONENT_SET', parent)
       for (const node of nodes) set.appendChild(node)
@@ -129,7 +177,11 @@ function host({ occupied = false, changedPaint = false, missingVariant = false, 
         component.name = variantName
         if (['Primary button', 'Secondary button', 'Technology category'].includes(name)) {
           const label = create('TEXT', component)
-          label.componentPropertyReferences = { characters: 'Label#' + variantId }
+          const key = 'Label#' + id
+          set.definitions[key] = { type: 'TEXT', defaultValue: 'Sample' }
+          label.characters = 'Sample'
+          label.fontName = { family: 'Inter', style: 'Regular' }
+          label.componentPropertyReferences = { characters: key }
         }
         if (name === 'Header') {
           const toggle = create('INSTANCE', component)
@@ -157,7 +209,7 @@ function host({ occupied = false, changedPaint = false, missingVariant = false, 
   const images = Object.fromEntries(['/images/hero-illustration-1024.webp', ...data.projects.map((p) => p.image),
     ...data.technologies.flatMap(({ icon }) => ['Light', 'Dark'].flatMap((theme) =>
       ['primary', 'text-muted'].map((role) => icon + '/' + theme + '/' + role)))].map((key) => [key, 'test-png']))
-  return { root, initial, components, layouts, messages,
+  return { root, initial, components, layouts, messages, api,
     action: (type, url = target) => figma.ui.onmessage({ type, url, images }),
     run: async (url = target) => {
       await figma.ui.onmessage({ type: 'diagnose', url })
@@ -169,6 +221,20 @@ const target = 'https://www.figma.com/design/4k68pys9OqwcRLBCRYULXu'
 const signature = (file) => descend(file.root).map((node) => [node.id, node.name, node.parent.id])
 const file = host()
 const before = signature(file)
+const originalSet = file.components.children.find((node) => node.name === 'Primary button')
+const originalVariant = originalSet.children[0]
+assert.throws(() => originalVariant.componentPropertyDefinitions, { message: definitionError })
+await file.action('diagnose')
+assert.equal(file.messages.at(-1).canContinue, true, file.messages.at(-1).message)
+const nativeGetterRegression = JSON.parse(file.messages.at(-1).diagnosis)
+const inspectedSet = nativeGetterRegression.families.find((node) => node.id === originalSet.id)
+const inspectedVariant = inspectedSet.variants.find((node) => node.id === originalVariant.id)
+assert.equal(inspectedSet.ownProperties['Label#' + originalSet.id].type, 'TEXT')
+assert.deepEqual(inspectedVariant.ownProperties, {})
+assert.equal(inspectedVariant.inheritedFrom.id, originalSet.id)
+assert.deepEqual(inspectedVariant.variantProperties, { Theme: 'Light', State: 'Default' })
+assert.deepEqual(file.api, { fontsLoaded: 0, imagesCreated: 0, pageChanges: 0, undoCommits: 0 })
+assert.deepEqual(signature(file), before)
 await file.run('https://www.figma.com/design/other')
 assert.match(file.messages.at(-1).message, /authorized file/)
 assert.deepEqual(signature(file), before)
@@ -195,6 +261,7 @@ for (const [options, message] of [
   [{ activeFileKey: 'other' }, /authorized file/], [{ occupied: true }, /already has content/],
   [{ changedPaint: true }, /Incompatible local paint style/], [{ missingVariant: true }, /Incompatible checkpoint component/],
   [{ failFont: true }, /missing font/], [{ failBinding: true }, /simulated style failure/],
+  [{ badImage: true }, /Invalid PNG signature/], [{ failAfterReceipt: true }, /simulated failure after receipt/],
 ]) {
   const test = host(options)
   const prior = signature(test)
@@ -202,6 +269,7 @@ for (const [options, message] of [
   assert.match(test.messages.at(-1).diagnosis ?? test.messages.at(-1).message, message)
   assert.deepEqual(signature(test), prior)
   assert.equal(test.layouts.flowStartingPoints.length, 0)
+  assert.equal(test.root.getPluginData('dp02-continuation-v1'), '')
 }
 const getSet = (file, name) => file.components.children.find((node) => node.name === name)
 const add = (test, ...names) => {

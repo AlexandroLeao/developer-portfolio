@@ -32,7 +32,7 @@ The first plugin release rejected every additional component set. The revised re
 
 A successful run records preserved, reused and created IDs, created connections and flow starts. It verifies that the editor retained all ten prototype connections and five flow starts before saving the receipt. Reruns return the stored receipt with no writes. A managed failure removes the run's nodes and restores any resized set bounds and flow list changed by the run.
 
-Maintainers can reproduce the ZIP contents with `node docs/figma-plugin/build.mjs` using Node.js 24. The package at this checkpoint has SHA-256 `4ff9eb6d6b89050cea35a39c319910b46ae7e05fa27481ae8037e17aef7fceb8`. The blank-file generator remains in candidate `57a93c50b47f4f99f7ae1e622a7e17f489917bc8`. The earlier continuation package remains in candidate `09b60e4653c25f5faa6c6349d6aa19503f8e0f06`.
+Maintainers can reproduce the ZIP contents with `node docs/figma-plugin/build.mjs` using Node.js 24. The package at this checkpoint has SHA-256 `34e641c7e4b8b1ef845e67d35a9de840d783b51408ad1521064f8e8697fd746a`. The blank-file generator remains in candidate `57a93c50b47f4f99f7ae1e622a7e17f489917bc8`. The earlier continuation package remains in candidate `09b60e4653c25f5faa6c6349d6aa19503f8e0f06`.
 
 ## Foundations and responsive frames
 
@@ -74,6 +74,8 @@ The state column documents the existing and proposed design specification. Techn
 | Hero frame | [App](../src/App.tsx), [HeroMascot](../src/components/HeroMascot.tsx) | App composition, mascot `language` and `alt` | Reference layouts | Type, canvas, CTA | Compare baseline captures |
 
 ## Validation and maintenance
+
+The owner reproduced a native variant getter error in candidate `522d9ce`. The [native API audit](evidence/dp-02/native-api-audit.md) records the cause, the preventive review and the regression that fails against the earlier ZIP.
 
 Run `node docs/figma-plugin/build.mjs`, `node --check ../dp02-figma-continuation/code.js` and `node docs/figma-plugin/verify.mjs`. The mock exercised exact target guards, diagnosis without writes, partial library reuse, missing variants, layouts-only generation, duplicate and incompatible nodes, stale diagnosis, 13 viewport frames, ten prototype links, five flow starts, rerun protection, and simulated rollback. Chromium checked confirmation, the offline PNG conversion of 47 image and icon inputs, and receipt display. None of these local tests measures native geometry or prototype playback. The seven DP-01 captures were reviewed as source references. Native-to-reference visual comparison remains pending.
 

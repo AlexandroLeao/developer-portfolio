@@ -62,10 +62,16 @@ function buildDesign({ components, layouts, styles, images, bindings, library, c
     created.push(node)
     return node
   }
-  const labelProperties = new WeakMap()
+  const newTileLabels = new WeakMap()
+  function track(promise) {
+    // A setter can reject while the remaining synchronous nodes are still being built.
+    // Attach a handler immediately and keep the original rejection for the transaction.
+    promise.catch(() => {})
+    bindings.push(promise)
+  }
   function paint(node, theme, role) {
     node.fills = [solid(data.palette[theme][role])]
-    bindings.push(node.setFillStyleIdAsync(styles.colors[theme][role].id))
+    track(node.setFillStyleIdAsync(styles.colors[theme][role].id))
   }
   function frame(parent, name, width, height, theme, role) {
     const node = own(figma.createFrame())
@@ -98,7 +104,7 @@ function buildDesign({ components, layouts, styles, images, bindings, library, c
   }
   function styledPaint(node, hex, style, opacity = 1) {
     node.fills = [solid(hex, opacity)]
-    bindings.push(node.setFillStyleIdAsync(style.id))
+    track(node.setFillStyleIdAsync(style.id))
   }
   function outline(node, theme, role = 'border', weight = 1) {
     node.strokes = [solid(data.palette[theme][role])]
@@ -120,7 +126,7 @@ function buildDesign({ components, layouts, styles, images, bindings, library, c
       node.textAutoResize = 'HEIGHT'
     }
     if (centered) node.textAlignHorizontal = 'CENTER'
-    bindings.push(node.setTextStyleIdAsync(styles.text[spec].id))
+    track(node.setTextStyleIdAsync(styles.text[spec].id))
     if (role === 'white') styledPaint(node, fixed.white, styles.fixed.white)
     else paint(node, theme, role)
     return node
@@ -178,11 +184,7 @@ function buildDesign({ components, layouts, styles, images, bindings, library, c
     if (icon) return
     const text = label(node, value, height === 40 ? 'small' : technology ? 'small' : icon ? 'label' : primary || kind === 'Secondary button' ? 'button' : 'label',
       theme, primary ? 'white' : category && state === 'Default' ? 'text-muted' : state === 'Selected' && !category ? 'primary' : 'text')
-    if (node.type === 'COMPONENT') {
-      const property = node.addComponentProperty('Label', 'TEXT', value)
-      text.componentPropertyReferences = { characters: property }
-      labelProperties.set(node, property)
-    }
+    if (technology) newTileLabels.set(node, text)
   }
   const newSetsX = planned ? 0 : Math.max(2960, ...components.children.map((node) => node.x + node.width + 96))
   let newSetsY = 0
@@ -195,6 +197,9 @@ function buildDesign({ components, layouts, styles, images, bindings, library, c
     const existing = additions.get(name)
     const lookup = library.get(name) ?? new Map()
     const nodes = []
+    if (existing && names.some((variant) => !lookup.has(canonicalVariant(variant)))) {
+      resized.push({ node: existing, width: existing.width, height: existing.height })
+    }
     let y = existing ? Math.max(existing.height, ...existing.children.map((node) => node.y + node.height)) + 20 : 0
     for (const [index, entry] of variants.entries()) {
       const key = canonicalVariant(names[index])
@@ -211,16 +216,21 @@ function buildDesign({ components, layouts, styles, images, bindings, library, c
       lookup.set(key, node)
       nodes.push(node)
     }
+    let set = existing
     if (!existing) {
-      const set = own(figma.combineAsVariants(nodes, components))
+      set = own(figma.combineAsVariants(nodes, components))
       set.name = name
       set.description = 'Developer Portfolio source baseline ' + data.source
       at(set, newSetsX, newSetsY)
       newSetsY += set.height + 72
       log.created.families.push({ id: set.id, name })
     } else if (nodes.length) {
-      resized.push({ node: existing, width: existing.width, height: existing.height })
       existing.resizeWithoutConstraints(Math.max(existing.width, ...nodes.map((node) => node.width)), Math.max(existing.height, y))
+    }
+    if (name === 'Technology tile' && nodes.length) {
+      const property = existing ? tileLabelKey(set) : set.addComponentProperty('Label', 'TEXT', 'React')
+      if (!property) throw new Error('Technology tile set lacks an unambiguous Label text property.')
+      for (const node of nodes) newTileLabels.get(node).componentPropertyReferences = { characters: property }
     }
     for (const node of nodes) log.created.variants.push({ id: node.id, family: name, name: node.name })
     library.set(name, lookup)
@@ -233,9 +243,10 @@ function buildDesign({ components, layouts, styles, images, bindings, library, c
     parent.appendChild(node)
     node.name = name
     if (value) {
-      const property = labelProperties.get(main) ?? main.findOne((child) =>
-        child.type === 'TEXT' && Boolean(child.componentPropertyReferences?.characters))?.componentPropertyReferences.characters
-      if (!property) throw new Error('This component has no text property: ' + name)
+      const property = labelBinding(main)
+      if (!property || node.componentProperties[property]?.type !== 'TEXT') {
+        throw new Error('This instance has no bound Label text property: ' + name)
+      }
       node.setProperties({ [property]: value })
     }
     return node
@@ -558,7 +569,7 @@ function buildDesign({ components, layouts, styles, images, bindings, library, c
     const hotspot = at(frame(sourceFrame, action, node.width, node.height), x, y)
     hotspot.fills = [solid(fixed.white, 0)]
     log.created.connections.push({ id: hotspot.id, action, sourceId: sourceFrame.id, destinationId: destination.id })
-    bindings.push(hotspot.setReactionsAsync([{
+    track(hotspot.setReactionsAsync([{
       trigger: { type: 'ON_CLICK' },
       actions: [{ type: 'NODE', destinationId: destination.id, navigation: 'NAVIGATE', transition: null, preserveScrollPosition: false }],
     }]))
@@ -626,11 +637,30 @@ async function dependency(node) {
     family: main?.parent?.type === 'COMPONENT_SET' ? main.parent.name : null }
 }
 
+function tileLabelKey(set) {
+  const keys = Object.entries(set.componentPropertyDefinitions)
+    .filter(([key, definition]) => key.split('#')[0] === 'Label' && definition.type === 'TEXT')
+    .map(([key]) => key)
+  return keys.length === 1 ? keys[0] : null
+}
+
+function labelBinding(component) {
+  const owner = component.parent?.type === 'COMPONENT_SET' ? component.parent : component
+  const definitions = owner.componentPropertyDefinitions
+  return component.findOne((child) => {
+    const key = child.type === 'TEXT' && child.componentPropertyReferences?.characters
+    return key && key.split('#')[0] === 'Label' && definitions[key]?.type === 'TEXT'
+  })?.componentPropertyReferences?.characters
+}
+
 async function describeComponent(node) {
   const layers = descendants(node)
+  const isVariant = node.type === 'COMPONENT' && node.parent?.type === 'COMPONENT_SET'
+  const ownProperties = node.type === 'COMPONENT_SET' || (node.type === 'COMPONENT' && !isVariant)
+    ? node.componentPropertyDefinitions : {}
   return { id: node.id, name: node.name, type: node.type, width: node.width, height: node.height,
-    layoutMode: node.layoutMode, variantProperties: node.variantProperties ?? null,
-    properties: node.componentPropertyDefinitions ?? {},
+    layoutMode: node.layoutMode, variantProperties: isVariant ? node.variantProperties : null,
+    ownProperties, inheritedFrom: isVariant ? { id: node.parent.id, name: node.parent.name } : null,
     textBindings: layers.filter((layer) => layer.type === 'TEXT' && layer.componentPropertyReferences?.characters)
       .map((layer) => ({ id: layer.id, name: layer.name, property: layer.componentPropertyReferences.characters })),
     dependencies: await Promise.all(layers.filter((layer) => layer.type === 'INSTANCE').map(dependency)),
@@ -650,7 +680,7 @@ function fixtureIssues(family, node, entry, dependencies) {
   if (family === 'Technology tile') {
     const icon = list.find((layer) => layer.name === 'Technology icon')
     if (!icon || icon.type !== 'RECTANGLE' || icon.width !== 28 || icon.height !== 28) issues.push('missing replaceable 28px Technology icon slot')
-    if (!list.some((layer) => layer.type === 'TEXT' && layer.componentPropertyReferences?.characters)) issues.push('missing editable tile label')
+    if (!labelBinding(node)) issues.push('missing editable tile label')
   } else if (family === 'ProjectStackChart') {
     const total = project.technologies.reduce((count, key) => count + project.stackFileCounts[key], 0)
     if (project.technologies.some((key) => {
@@ -699,7 +729,7 @@ async function inspect(message) {
     report.supplementary.push(await describeComponent(node))
   }
   for (const set of sets) {
-    report.families.push({ id: set.id, name: set.name, properties: set.componentPropertyDefinitions ?? {},
+    report.families.push({ id: set.id, name: set.name, ownProperties: set.componentPropertyDefinitions,
       variants: await Promise.all(set.children.map(describeComponent)) })
   }
   const receipt = figma.root.getPluginData(marker)
@@ -725,6 +755,8 @@ async function inspect(message) {
       continue
     }
     if (checkpoint) {
+      if (['Primary button', 'Secondary button', 'Technology category'].includes(name) &&
+          set.children.some((node) => !labelBinding(node))) report.conflicts.push('Missing Label binding in checkpoint family: ' + name)
       library.set(name, new Map(set.children.map((node) => [canonicalVariant(node.name), node])))
       report.reused.push({ family: name, id: set.id, variantIds: set.children.map((node) => node.id) })
       continue
@@ -735,6 +767,10 @@ async function inspect(message) {
     if (set) {
       additions.set(name, set)
       const keys = new Set()
+      if (name === 'Technology tile' && [...wanted.keys()].some((key) =>
+        !set.children.some((node) => canonicalVariant(node.name) === key)) && !tileLabelKey(set)) {
+        report.conflicts.push('Technology tile requires one existing Label definition before adding variants.')
+      }
       for (const node of set.children) {
         const key = canonicalVariant(node.name)
         if (!key || keys.has(key) || node.type !== 'COMPONENT' ||
@@ -760,7 +796,7 @@ async function inspect(message) {
   return { ...pages, library, additions, report }
 }
 
-async function validateStyles(report, loadFonts) {
+async function validateStyles(report, loadFonts, library) {
   const [paintStyles, textStyles, available] = await Promise.all([
     figma.getLocalPaintStylesAsync(), figma.getLocalTextStylesAsync(), figma.listAvailableFontsAsync(),
   ])
@@ -804,6 +840,27 @@ async function validateStyles(report, loadFonts) {
     if (loadFonts) await figma.loadFontAsync(match.fontName)
     fonts[key] = match.fontName
   }
+  const labels = ['Primary button', 'Secondary button', 'Technology category', 'Technology tile']
+  const knownFonts = new Map(available.map(({ fontName }) => [fontName.family + '\0' + fontName.style, fontName]))
+  const overrideFonts = new Map()
+  for (const family of labels) {
+    for (const node of library.get(family)?.values() ?? []) {
+      const binding = labelBinding(node)
+      const textLayer = binding && node.findOne((layer) => layer.type === 'TEXT' &&
+        layer.componentPropertyReferences?.characters === binding)
+      if (!textLayer) continue
+      if (textLayer.hasMissingFont) throw new Error('Missing editor font on existing Label in ' + family + ': ' + node.name)
+      const fontNames = textLayer.characters.length
+        ? textLayer.getRangeAllFontNames(0, textLayer.characters.length)
+        : textLayer.fontName && typeof textLayer.fontName === 'object' ? [textLayer.fontName] : []
+      for (const font of fontNames) {
+        const key = font.family + '\0' + font.style
+        if (!knownFonts.has(key)) throw new Error('Label font unavailable: ' + font.family + ' ' + font.style)
+        overrideFonts.set(key, font)
+      }
+    }
+  }
+  if (loadFonts) await Promise.all([...overrideFonts.values()].map((font) => figma.loadFontAsync(font)))
   return { colors, fixed: fixedStyles, chart, text }
 }
 
@@ -812,9 +869,16 @@ async function generate(message, context, styles) {
   const imagePaths = ['/images/hero-illustration-1024.webp', ...data.projects.map((project) => project.image),
     ...data.technologies.flatMap(({ icon }) => Object.keys(data.palette).flatMap((theme) =>
       ['primary', 'text-muted'].map((role) => icon + '/' + theme + '/' + role)))]
-  const images = Object.fromEntries(imagePaths.map((path) => [path, figma.createImage(figma.base64Decode(message.images[path]))]))
+  const png = [137, 80, 78, 71, 13, 10, 26, 10]
+  const imageBytes = imagePaths.map((path) => {
+    if (typeof message.images?.[path] !== 'string') throw new Error('Missing image payload: ' + path)
+    const bytes = figma.base64Decode(message.images[path])
+    if (!png.every((value, index) => bytes[index] === value)) throw new Error('Invalid PNG signature: ' + path)
+    return [path, bytes]
+  })
+  const images = Object.fromEntries(imageBytes.map(([path, bytes]) => [path, figma.createImage(bytes)]))
   const originalPage = figma.currentPage
-  const originalFlows = layouts.flowStartingPoints
+  const originalFlows = layouts.flowStartingPoints.map((flow) => ({ ...flow }))
   const created = []
   const bindings = []
   const resized = []
@@ -851,13 +915,26 @@ async function generate(message, context, styles) {
     return log
   } catch (error) {
     await Promise.allSettled(bindings)
-    if (wroteMarker) figma.root.setPluginData(marker, '')
-    if (wroteFlows) layouts.flowStartingPoints = originalFlows
-    for (const node of created.reverse()) {
-      if (!node.removed) node.remove()
+    const rollbackErrors = []
+    async function restore(description, operation) {
+      try {
+        await operation()
+      } catch (failure) {
+        rollbackErrors.push(description + ': ' + (failure instanceof Error ? failure.message : String(failure)))
+      }
     }
-    for (const { node, width, height } of resized) node.resizeWithoutConstraints(width, height)
-    await figma.setCurrentPageAsync(originalPage)
+    if (wroteMarker) await restore('receipt', () => figma.root.setPluginData(marker, ''))
+    if (wroteFlows) await restore('prototype flows', () => { layouts.flowStartingPoints = originalFlows })
+    for (const node of created.reverse()) {
+      if (!node.removed) await restore('remove created node ' + node.id, () => node.remove())
+    }
+    for (const { node, width, height } of resized) {
+      await restore('restore family bounds ' + node.id, () => node.resizeWithoutConstraints(width, height))
+    }
+    await restore('restore active page', () => figma.setCurrentPageAsync(originalPage))
+    if (rollbackErrors.length) {
+      throw new Error(String(error) + '\nRollback needs manual review: ' + rollbackErrors.join('; '))
+    }
     throw error
   }
 }
@@ -879,7 +956,7 @@ figma.ui.onmessage = async (message) => {
     report = context.report
     let styles
     try {
-      styles = await validateStyles(report, message.type === 'create' && !report.conflicts.length && !report.completed)
+      styles = await validateStyles(report, message.type === 'create' && !report.conflicts.length && !report.completed, context.library)
     } catch (error) {
       report.conflicts.push(error.message)
     }
