@@ -6,6 +6,8 @@ Notable changes to **Developer Portfolio** are recorded here. The file follows t
 
 ### Security
 
+- Migrate the three pinned Storybook development packages to 11.0.2, removing the affected glob/minimatch chain without changing production dependencies. Preserve the workshop navigation assertions; see [maintenance #133](docs/evidence/maintenance-133/README.md) for audit checkpoints and validation limits.
+
 - Resolve patched `cross-spawn` and `minimatch` versions for lint tooling. Record the remaining Storybook build-tooling advisories in the [DP-03 dependency review](docs/evidence/dp-03/README.md#dependency-hardening--2026-12-04).
 
 ### Added
@@ -25,6 +27,7 @@ Notable changes to **Developer Portfolio** are recorded here. The file follows t
 
 ### Documentation
 
+- Preserve the bounded visual reliability investigation in [PR #152](https://github.com/AlexandroLeao/developer-portfolio/pull/152). The cause remains unverified; no runtime, baseline or tolerance change. [Maintenance evidence](docs/evidence/maintenance-143/README.md)
 - Reconcile the DP-06 and DP-07 closeouts. DP-08 integrated a reviewed engineering case study, competency matrix and maintenance runbook, completing the scoped eight-stage roadmap. Visual reliability and time-bound dependency risk remain separately tracked. These records accompany the existing v1.0.0 release history. [DP-08 evidence](docs/evidence/dp-08/README.md)
 
 - Add the DP-01 design system and component inventory with SHA-linked Chromium reference captures. Record DP-01 through DP-08 in the engineering roadmap.
