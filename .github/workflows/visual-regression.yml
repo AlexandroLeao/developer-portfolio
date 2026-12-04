@@ -49,3 +49,54 @@ jobs:
           path: test-results/visual-proof.json
           retention-days: 7
           if-no-files-found: error
+
+  reliability-probe:
+    # Temporary bounded reproduction. Remove this job before integration.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.3'
+          cache: npm
+      - run: npm ci --strict-peer-deps
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Record canonical environment
+        run: |
+          cat /etc/os-release
+          uname -m
+          node --version
+          npm --version
+          npx playwright --version
+          git rev-parse HEAD HEAD^{tree}
+          node --input-type=module -e "import { chromium } from 'playwright'; const b = await chromium.launch(); console.log(b.version()); await b.close()"
+          lscpu | grep -E '^(Architecture|Model name|CPU\(s\)):' || true
+          fc-list | sort | sha256sum
+          node visual-tests/snapshot-manifest.mjs
+      - run: npm run build
+      - name: Repeat unchanged mobile comparison five times
+        id: mobile
+        run: |
+          npm run test:visual -- --grep 'home-375-light-pt' --repeat-each=5
+      - name: Mobile numerical diagnostics
+        if: always() && steps.mobile.outcome == 'failure'
+        run: node visual-tests/diagnose-diff.mjs
+      - name: Compare compact and desktop controls
+        id: controls
+        if: "!cancelled()"
+        run: npm run test:visual -- --grep 'home-(1024|1440)-light-pt'
+      - name: Control numerical diagnostics
+        if: always() && steps.controls.outcome == 'failure'
+        run: node visual-tests/diagnose-diff.mjs
+      - name: Verify committed baselines remain intact
+        if: "!cancelled()"
+        run: |
+          node visual-tests/snapshot-manifest.mjs
+          git diff --exit-code -- visual-tests/snapshots
