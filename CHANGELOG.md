@@ -25,7 +25,7 @@ Notable changes to **Developer Portfolio** are recorded here. The file follows t
 
 ### Documentation
 
-- Reconcile the DP-06 and DP-07 closeouts. The DP-08 candidate adds an engineering case study, a competency matrix and a maintenance runbook for independent review. These records accompany the existing v1.0.0 release history. [DP-08 evidence](docs/evidence/dp-08/README.md)
+- Reconcile the DP-06 and DP-07 closeouts. DP-08 integrated a reviewed engineering case study, competency matrix and maintenance runbook, completing the scoped eight-stage roadmap. Visual reliability and time-bound dependency risk remain separately tracked. These records accompany the existing v1.0.0 release history. [DP-08 evidence](docs/evidence/dp-08/README.md)
 
 - Add the DP-01 design system and component inventory with SHA-linked Chromium reference captures. Record DP-01 through DP-08 in the engineering roadmap.
 - Complete and integrate the representative editable Figma design system (DP-02), with [native execution and acceptance evidence](docs/evidence/dp-02/native-execution.md), via [PR #129](https://github.com/AlexandroLeao/developer-portfolio/pull/129). Prototype playback is owner-reported; residual evidence limitations remain documented.

@@ -6,15 +6,15 @@ Use Node.js 24 and npm with the committed lockfile. CI, Lighthouse and canonical
 
 ```bash
 npm ci --strict-peer-deps
-npm run dev
 npm run lint
 npm run test
 npm run build
 npm run test:performance
-npm run preview
 ```
 
-Install the Playwright browsers with `npx playwright install chromium firefox webkit`. List application cases with `npx playwright test --list` and run them with `npm run test:e2e`. For the workshop, run `npm run typecheck:storybook`, `npm run build-storybook` and `npm run test:storybook`. `npm run storybook` starts the local component workshop. For optional container verification, run `bash docker/smoke.sh`.
+Start `npm run dev` in a separate terminal for development, or `npm run preview` after building to inspect the production build. Stop each server when finished; these are long-running commands, not sequential quality checks.
+
+Install the Playwright browsers with `npx playwright install chromium firefox webkit`. On Linux, use `npx playwright install --with-deps chromium firefox webkit` if system dependencies are missing (requires appropriate permissions). List application cases with `npx playwright test --list` and run them with `npm run test:e2e`. For the workshop, run `npm run typecheck:storybook`, `npm run build-storybook` and `npm run test:storybook`. `npm run storybook` starts the local component workshop. For optional container verification, run `bash docker/smoke.sh`.
 
 ## Select evidence by change type
 
@@ -57,5 +57,5 @@ Raw and gzip categories include all matching chunks under `dist/assets`. Gzip is
 2. Separate author verification, independent review and maintainer acceptance. Note retries and limits. Check active GitHub rules before integration and use a reviewed squash merge for the stage.
 3. Match production deployment to the integrated revision. Validate the canonical URL and affected paths. Keep raw traces and sensitive assets out of evidence. Store only necessary, sanitized summaries and retain relevant approved artifact links.
 4. For rollback, revert the affected squash through a reviewed PR. For coupled changes, revert runtime, snapshots and manifest together. Rerun checks and verify production deployment after integration. For DP-08, the revert restores documentation only.
-5. Review [#133](https://github.com/AlexandroLeao/developer-portfolio/issues/133) by **2027-01-03**, or sooner when build inputs, docgen enablement or advisories change. The maintainer owns the decision. The scoped risk is development-only `glob@13.0.7` and `minimatch@10.2.6` through Storybook docgen. Keep `reactDocgen: false`, reviewed build inputs, readonly CI credentials and job limits. Close after verified remediation or a newly approved, time-bound decision. Renewal needs explicit acceptance.
+5. Review [#133](https://github.com/AlexandroLeao/developer-portfolio/issues/133) by **2027-01-03**, or sooner when build inputs, docgen enablement or advisories change. The maintainer owns the decision. The scoped risk is development-only `glob@13.0.7` and `minimatch@10.2.6` through Storybook docgen. Keep `reactDocgen: false`, reviewed build inputs, readonly CI credentials and job limits. Close only after verified remediation or an explicitly approved final disposition that resolves the tracked risk. A renewal requires explicit time-bound acceptance and continued tracking.
 6. Track [#143](https://github.com/AlexandroLeao/developer-portfolio/issues/143) for reproducibility, retaining the first failure and subsequent pass. Keep [#124](https://github.com/AlexandroLeao/developer-portfolio/issues/124) in its separate Adventure Files content scope. Periodically recheck dependency evidence and review that public claims still resolve to the original project and measurement.
