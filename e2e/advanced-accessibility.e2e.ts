@@ -96,6 +96,7 @@ for (const locale of ['pt', 'en'] as const) {
     await page.setViewportSize({ width: 375, height: 812 })
     await start(page, locale, 'dark')
     const trigger = page.locator('[aria-labelledby="hero-title"]').getByRole('button', { name: contact })
+    const triggerElement = await trigger.elementHandle()
     await trigger.focus()
     await page.keyboard.press('Enter')
     const dialog = page.getByRole('dialog')
@@ -103,8 +104,8 @@ for (const locale of ['pt', 'en'] as const) {
     await expect(dialog.getByRole('button', { name: closeContact })).toBeFocused()
     await audit(page, locale + ' dark mobile contact dialog', '[role="dialog"]')
     // Modal must prevent programmatic focus of the inactive background as well as Tab escape.
-    await trigger.evaluate(el => el.focus())
-    expect(await trigger.evaluate(el => Boolean(el.closest('[inert]')))).toBe(true)
+    await triggerElement.evaluate(el => el.focus())
+    expect(await triggerElement.evaluate(el => Boolean(el.closest('[inert]')))).toBe(true)
     expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true)
     await page.keyboard.press('Escape')
     await expect(dialog).not.toBeVisible()
