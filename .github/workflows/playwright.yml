@@ -70,17 +70,18 @@ jobs:
           const reportPath = process.env.PLAYWRIGHT_JSON_OUTPUT_FILE
           if (!existsSync(reportPath)) process.exit(0)
           const report = JSON.parse(readFileSync(reportPath, 'utf8'))
-          function collect(suite) {
+          function collect(suite, parents = []) {
+            const path = [...parents, suite.title]
             const cases = (suite.specs ?? []).flatMap(spec => spec.tests.map(test => ({
               file: spec.file,
-              name: spec.title,
+              name: [...path, spec.title].join(' › '),
               status: test.status,
               attempts: test.results.map(({ retry, status, duration }) => ({ retry, status, duration })),
             })))
-            return cases.concat((suite.suites ?? []).flatMap(collect))
+            return cases.concat((suite.suites ?? []).flatMap(child => collect(child, path)))
           }
           const summary = { sha: process.env.TESTED_SHA, browser: process.env.E2E_BROWSER,
-            stats: report.stats, cases: report.suites.flatMap(collect) }
+            stats: report.stats, cases: report.suites.flatMap(suite => collect(suite)) }
           writeFileSync(`${reportPath}.summary`, JSON.stringify(summary, null, 2) + '\n')
           NODE
         env:
