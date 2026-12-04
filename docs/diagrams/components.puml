@@ -7,8 +7,9 @@ left to right direction
 package "Application" {
   component "main.tsx" as Main
   component "App.tsx" as App
-  component "Header" as Header
+  component "Header" as SiteHeader
   component "ProjectCard" as ProjectCard
+  component "ExperienceTimeline" as ExperienceTimeline
   component "ExperienceCard" as ExperienceCard
   component "CertificationCard" as CertificationCard
   component "ContactModal" as ContactModal
@@ -34,15 +35,16 @@ cloud "External Contact and Project Links" as External
 Main --> App : renders
 Main --> Styles : imports
 
-App --> Header : renders
+App --> SiteHeader : renders
 App --> ProjectCard : renders
-App --> ExperienceCard : renders
+App --> ExperienceTimeline : renders
+ExperienceTimeline --> ExperienceCard : renders
 App --> CertificationCard : renders
 App --> ContactModal : renders
 App --> Footer : renders
 
 App ..> Projects : imports
-App ..> Experiences : imports
+ExperienceTimeline ..> Experiences : imports
 App ..> Certifications : imports
 
 ProjectCard ..> Projects : types and content
@@ -55,7 +57,7 @@ ContactModal ..> Contacts : uses
 Footer ..> Contacts : uses
 
 App ..> Storage : language preference
-Header ..> Storage : theme preference
+SiteHeader ..> Storage : theme preference
 
 App ..> Assets : hero image
 ProjectCard ..> Assets : project images

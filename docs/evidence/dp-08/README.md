@@ -18,14 +18,14 @@ The PRs record integration, the linked evidence records test or design scope, an
 
 ## Reconciliation and acceptance
 
-Reviewed the project entry points, component state, typed data and catalog tests, stack and lockfile, design and ADR records, workflow triggers and artifacts, Storybook checks, visual policy, performance scripts and dated DP-01–DP-07 reports. The local inspection used Node 24.22.3 and npm 11.19.1. The lock resolves React 19.3.1, TypeScript 6.0.3, Vite 8.3.4, Tailwind 4.3.3, Vitest 5.0.5, Playwright 1.65.0, Storybook 10.6.10 and axe-core 4.14.0. The component and use-case diagrams describe selected runtime relationships and remain valid at their stated scope.
+Reviewed the project entry points, component state, typed data and catalog tests, stack and lockfile, design and ADR records, workflow triggers and artifacts, Storybook checks, visual policy, performance scripts and dated DP-01–DP-07 reports. The local inspection used Node 24.22.3 and npm 11.19.1. The lock resolves React 19.3.1, TypeScript 6.0.3, Vite 8.3.4, Tailwind 4.3.3, Vitest 5.0.5, Playwright 1.65.0, Storybook 10.6.10 and axe-core 4.14.0. The use-case diagram remains valid at its stated scope. The component diagram now routes experience rendering and content through ExperienceTimeline and uses a non-reserved alias for Header so its storage dependency is rendered. Its PlantUML source and SVG were updated together using PlantUML 1.2026.8.
 
 The architecture now lists six workflows. P5 entries point to their integrated successors. The README, index and contributing guide expose current checks and operational guidance. The design checkpoint records DP-06 separately from original reference captures. The [competency matrix](../../engineering-competencies.md) binds claims to evidence. The [case study](../../engineering-case-study.md) records decisions, collaboration and limitations. The [runbook](../../maintenance-runbook.md) describes maintenance, acceptance and rollback. Catalog source and tests retain distinctions between implementation and study. Showcase content remains separately attributed.
 
 | Acceptance area | Status and evidence |
 | --- | --- |
 | Roadmap, competencies and handover | PASS for documented scope. See ledger, matrix, case study and runbook. |
-| Source alignment and privacy | PASS for reviewed claims. Candidate changes only Markdown. No new private records, full traces or external design access were added. |
+| Source alignment and privacy | PASS for reviewed claims. Candidate changes Markdown and one PlantUML/SVG pair. No new private records, full traces or external design access were added. |
 | Artifact and runtime integrity | PASS by protected-path Git comparison. Source, assets, commands, dependencies, workflow files, baselines and historical captures are unchanged. |
 | Final candidate gates | Track exact-head CI, E2E, Storybook, Visual, Lighthouse, Docker and Vercel in the draft PR. Historical DP-07 outcomes above are attributed to DP-07. |
 | Specialized evidence | See [case study limits](../../engineering-case-study.md#evidence-limits-and-maintenance). Independent review and acceptance of the DP-08 candidate remain pending. |
