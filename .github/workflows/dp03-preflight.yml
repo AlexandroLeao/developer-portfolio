@@ -1,17 +1,19 @@
 name: DP-03 dependency preflight (temporary)
 
 on:
-  push:
-    branches: [feat/dp-03-storybook]
-    paths: ['.github/workflows/dp03-preflight.yml']
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
   resolve:
+    if: github.head_ref == 'feat/dp-03-storybook' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      STORYBOOK_DISABLE_TELEMETRY: '1'
     steps:
       - uses: actions/checkout@v6
         with:
@@ -40,3 +42,20 @@ jobs:
           retention-days: 3
       - name: Record public lockfile for connector review
         run: node -e "const fs=require('fs');for(const line of fs.readFileSync('package-lock.json','utf8').trimEnd().split('\n')) console.log('DP03_LOCK '+line)"
+      - name: Install resolved dependencies
+        run: npm ci
+      - name: Type check Storybook
+        run: npm exec -- tsc --project tsconfig.storybook.json
+      - name: Build Storybook
+        run: npm exec -- storybook build --output-dir storybook-static
+      - name: Install Chromium headless
+        run: npm exec -- playwright install --with-deps --only-shell chromium
+      - name: Run isolated browser smoke tests
+        run: npm exec -- playwright test --config storybook-tests/playwright.config.ts
+      - name: Retain static build
+        if: success()
+        uses: actions/upload-artifact@v5
+        with:
+          name: dp03-storybook-preflight
+          path: storybook-static/
+          retention-days: 3
