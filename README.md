@@ -87,7 +87,7 @@ Install Chromium with `npx playwright install chromium` before local browser tes
 
 ## Quality & Delivery
 
-The repository uses five independent GitHub Actions workflows for pull requests to `main`: [CI](.github/workflows/ci.yml), [Playwright](.github/workflows/playwright.yml), [Lighthouse](.github/workflows/lighthouse.yml) [Docker](.github/workflows/docker.yml) and [Storybook](.github/workflows/storybook.yml). Vercel provides separate preview and production deployment checks.
+The repository uses five independent GitHub Actions workflows for pull requests to `main`: [CI](.github/workflows/ci.yml), [Playwright](.github/workflows/playwright.yml), [Lighthouse](.github/workflows/lighthouse.yml), [Docker](.github/workflows/docker.yml) and [Storybook](.github/workflows/storybook.yml). Vercel provides separate preview and production deployment checks.
 
 Lighthouse results are laboratory measurements; automated accessibility checks do not certify WCAG conformance. See [Performance and Quality](docs/performance-and-quality.md) for methodology and dated results, and [Contributing](CONTRIBUTING.md) for workflow triggers and integration rules.
 
