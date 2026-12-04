@@ -3,7 +3,7 @@
 **Scope:** `AlexandroLeao/developer-portfolio` only  
 **Reviewed against:** portfolio source and workflow configuration at `a18645e` on 2026-12-02
 
-**Status:** Initial stable release and historical quality milestones recorded. DP-01 through DP-06 are accepted and integrated. DP-07 is tracked in Issue #144.
+**Status:** Initial stable release and historical quality milestones recorded. DP-01 through DP-07 are accepted and integrated. DP-08 is tracked in Issue #147.
 
 This roadmap tracks **work on the portfolio application and its supporting tooling**. Descriptions of other applications showcased in portfolio cards are content references, **not tasks or milestones for those repositories**.
 
@@ -54,8 +54,8 @@ Use a dedicated Issue, branch and PR for each DP stage. Obtain independent techn
 | DP-04 | Playwright cross-browser coverage | Complete via [PR #136](https://github.com/AlexandroLeao/developer-portfolio/pull/136), squash [`1fcf351`](https://github.com/AlexandroLeao/developer-portfolio/commit/1fcf351394c0773068919223863d405953c05067). [Technical review](https://github.com/AlexandroLeao/developer-portfolio/pull/136#issuecomment-7414375067), [closed Issue #134](https://github.com/AlexandroLeao/developer-portfolio/issues/134) and [evidence](evidence/dp-04/README.md). |
 | DP-05 | Automated visual regression | Complete via [PR #139](https://github.com/AlexandroLeao/developer-portfolio/pull/139), squash [`7adb157`](https://github.com/AlexandroLeao/developer-portfolio/commit/7adb1572601f7ccf60ca272c85805817b5f021a4); [maintainer acceptance](https://github.com/AlexandroLeao/developer-portfolio/pull/139#issuecomment-7415556065), [evidence](evidence/dp-05/README.md). One-time author-review exception only. |
 | DP-06 | Advanced accessibility | Complete via [PR #142](https://github.com/AlexandroLeao/developer-portfolio/pull/142), squash [`46ee827`](https://github.com/AlexandroLeao/developer-portfolio/commit/46ee82730455b9837f438a96a24d6164ac77f9fb); [maintainer acceptance](https://github.com/AlexandroLeao/developer-portfolio/pull/142#issuecomment-7421199005), [evidence](evidence/dp-06/README.md). Scoped evaluation, not WCAG conformance. Visual reliability tracked in #143. |
-| DP-07 | Core Web Vitals | Tracked in [Issue #144](https://github.com/AlexandroLeao/developer-portfolio/issues/144). Reproducible lab baseline, field availability, measured optimizations and calibrated budgets. |
-| DP-08 | Competency consolidation | Planned. Requires reviewed stage evidence and verified claims for portfolio documentation |
+| DP-07 | Core Web Vitals and performance budgets | Complete via [PR #146](https://github.com/AlexandroLeao/developer-portfolio/pull/146), squash [`bcf6235`](https://github.com/AlexandroLeao/developer-portfolio/commit/bcf62359cee2d807b416b4bd2351daaed5ee3959); [acceptance](https://github.com/AlexandroLeao/developer-portfolio/pull/146#issuecomment-7422076438), [evidence](evidence/dp-07/README.md). Lab and budget scope; field CWV not verified. |
+| DP-08 | Competency consolidation | Tracked in [Issue #147](https://github.com/AlexandroLeao/developer-portfolio/issues/147). Evidence-backed competency matrix, documentation reconciliation and maintenance handover. |
 
 The historical P5 entries above record earlier evidence gaps. DP-04 closes cross-browser coverage and DP-05 closes the scoped automated visual-regression milestone. [Issue #124](https://github.com/AlexandroLeao/developer-portfolio/issues/124) remains a separate portfolio content verification item.
 
