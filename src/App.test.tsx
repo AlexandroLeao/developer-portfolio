@@ -298,7 +298,7 @@ describe('Developer Portfolio', () => {
     expect(within(grid).getAllByRole('article')).toHaveLength(8)
   })
 
-  it('keeps all 76 technologies in a compact, deselectable category browser', async () => {
+  it('keeps all 86 technologies in a compact, deselectable category browser', async () => {
     const user = userEvent.setup()
     render(<App />)
 
@@ -348,12 +348,12 @@ describe('Developer Portfolio', () => {
     expect(screen.getByRole('button', { name: 'LLMs' }).querySelector('svg.technology-icon')).toBeInTheDocument()
 
     await user.click(within(navigation).getByRole('button', { name: /Qualidade & Testes/ }))
-    expect(screen.getByRole('button', { name: 'QA' }).parentElement?.children).toHaveLength(12)
+    expect(screen.getByRole('button', { name: 'QA' }).parentElement?.children).toHaveLength(17)
     expect(screen.getByRole('button', { name: 'Vitest' }).querySelector('svg path')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Playwright' }).querySelector('svg')).toBeInTheDocument()
 
     await user.click(within(navigation).getByRole('button', { name: /Engenharia & Ferramentas/ }))
-    expect(screen.getByRole('button', { name: 'Git' }).parentElement?.children).toHaveLength(8)
+    expect(screen.getByRole('button', { name: 'Git' }).parentElement?.children).toHaveLength(13)
 
     await user.click(within(navigation).getByRole('button', { name: /Back-End & Dados/ }))
     expect(screen.getByRole('button', { name: 'Node.js' }).parentElement?.children).toHaveLength(16)
@@ -497,6 +497,46 @@ describe('Developer Portfolio', () => {
     expect(screen.getByRole('region', { name: /OpenTelemetry — Technology details/ }).textContent).not.toMatch(/AMI-108|Adventure Files|;/i)
   })
 
+  it('presents implemented portfolio engineering skills with bilingual descriptions and verified local icon types', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const entries = [
+      ['React Testing Library', 'brand', 'Utilizo React Testing Library para testar componentes por meio de consultas semânticas, eventos de usuário e resultados observáveis.', 'I use React Testing Library to test components through semantic queries, user events, and observable outcomes.'],
+      ['axe-core', 'concept', 'Integro axe-core aos testes de navegador para detectar violações automatizáveis de acessibilidade em estados representativos da interface.', 'I integrate axe-core into browser tests to detect automatable accessibility violations in representative UI states.'],
+      ['Lighthouse', 'brand', 'Utilizo Lighthouse CI para avaliar builds em perfis mobile e desktop, comparar métricas de laboratório e registrar relatórios.', 'I use Lighthouse CI to assess builds in mobile and desktop profiles, compare lab metrics, and record reports.'],
+      ['Visual Regression', 'concept', 'Aplico regressão visual com capturas de referência versionadas, comparações automatizadas e verificações de integridade das baselines.', 'I apply visual regression testing with versioned reference screenshots, automated comparisons, and baseline integrity checks.'],
+      ['Performance Budgets', 'concept', 'Defino limites de tamanho para JavaScript, CSS, fontes e imagens e automatizo sua verificação no processo de build.', 'I define size budgets for JavaScript, CSS, fonts, and images and automate their verification in the build process.'],
+      ['Vite', 'brand', 'Utilizo Vite para desenvolvimento frontend, integração com TypeScript e React, e geração de builds estáticos otimizados.', 'I use Vite for frontend development, TypeScript and React integration, and optimized static builds.'],
+      ['ESLint', 'brand', 'Configuro ESLint para verificar padrões de código, regras de TypeScript e React, integrando a análise estática à CI.', 'I configure ESLint to check code conventions, TypeScript and React rules, and integrate static analysis into CI.'],
+      ['Figma', 'brand', 'Utilizo Figma para estruturar componentes, variantes, tokens visuais e protótipos de fluxos responsivos.', 'I use Figma to structure components, variants, visual tokens, and responsive flow prototypes.'],
+      ['Storybook', 'brand', 'Utilizo Storybook para documentar e validar componentes isolados, seus estados, temas, idiomas e interações.', 'I use Storybook to document and validate isolated components, their states, themes, languages, and interactions.'],
+      ['Design System', 'concept', 'Estruturo design systems com tokens semânticos, componentes reutilizáveis e documentação de estados para manter consistência entre design e implementação.', 'I structure design systems with semantic tokens, reusable components, and state documentation to keep design and implementation consistent.'],
+    ] as const
+    for (const language of ['pt', 'en'] as const) {
+      if (language === 'en') await user.click(screen.getByRole('button', { name: 'EN' }))
+      const nav = screen.getByRole('navigation', { name: language === 'pt' ? 'Áreas de tecnologia' : 'Technology areas' })
+      for (const [index, [name, iconType, pt, en]] of entries.entries()) {
+        if (index === 0 || index === 5) {
+          await user.click(within(nav).getByRole('button', { name: index === 0
+            ? (language === 'pt' ? /Qualidade & Testes/ : /Quality & Testing/)
+            : (language === 'pt' ? /Engenharia & Ferramentas/ : /Engineering & Tools/) }))
+        }
+        const card = screen.getByRole('button', { name })
+        const icon = card.querySelector('svg.technology-icon')
+        expect(icon, name).toBeInTheDocument()
+        expect(icon).toHaveAttribute('aria-hidden', 'true')
+        expect(icon).toHaveClass(iconType === 'brand' ? 'fill-current' : 'lucide')
+        await user.click(card)
+        const panel = document.getElementById('technology-detail-panel')
+        expect(panel).toHaveTextContent(language === 'pt' ? 'Implementei' : 'Implemented')
+        expect(panel).toHaveTextContent(language === 'pt' ? pt : en)
+        expect(panel?.textContent).not.toMatch(/AMI-108|Adventure Files|Developer Portfolio|;/i)
+        await user.click(card)
+        expect(card).toHaveAttribute('aria-pressed', 'false')
+      }
+    }
+  })
+
   it('renders the full catalog with local brand or concept icons and focused evidence text', async () => {
     const user = userEvent.setup()
     render(<App />)
@@ -520,7 +560,7 @@ describe('Developer Portfolio', () => {
           }
         }
       }
-      expect(count).toBe(76)
+      expect(count).toBe(86)
       await user.click(within(navigation).getByRole('button', { name: /Cloud & DevOps/ }))
       for (const name of ['AWS IAM', 'Terraform']) {
         await user.click(screen.getByRole('button', { name }))
