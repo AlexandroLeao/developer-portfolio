@@ -83,6 +83,18 @@ Additional commands:
 
 Node.js **24** is the CI baseline. The `vmThreads` Vitest pool is already configured; no additional test-runner flag is needed.
 
+### Optional local Docker deployment
+
+From the repository root, with Docker running:
+
+```bash
+docker build -t developer-portfolio:local .
+docker run --rm --name developer-portfolio-local \
+  -p 127.0.0.1:8080:8080 developer-portfolio:local
+```
+
+Open `http://127.0.0.1:8080/`. Stop the container with `docker stop developer-portfolio-local`. The image serves the compiled static site using non-root Nginx on port 8080. Run `bash docker/smoke.sh` for the optional local container smoke check when affected. This is not a replacement for Vercel hosting; see the [architecture guide](docs/architecture.md).
+
 ## Documentation-only Work Without Actions Runs
 
 The repository currently defines four GitHub Actions workflows triggered by Pull Requests targeting `main`: [CI](.github/workflows/ci.yml), [Playwright](.github/workflows/playwright.yml), [Lighthouse](.github/workflows/lighthouse.yml) and [Docker](.github/workflows/docker.yml). Docker also runs on specified changes pushed to `main`. **Creating a PR is not an Actions execution; running jobs is what uses runner resources.** The standard `ubuntu-latest` runners are free for this public repository, although unnecessary execution still wastes resources.

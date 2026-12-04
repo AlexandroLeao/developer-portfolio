@@ -7,6 +7,8 @@ Notable changes to **Developer Portfolio** are recorded here. The file follows t
 ### Documentation
 
 - Add the DP-01 design system and component inventory with SHA-linked Chromium reference captures. Record DP-01 through DP-08 in the engineering roadmap.
+- Complete and integrate the representative editable Figma design system (DP-02), with [native execution and acceptance evidence](docs/evidence/dp-02/native-execution.md), via [PR #129](https://github.com/AlexandroLeao/developer-portfolio/pull/129). Prototype playback is owner-reported; residual evidence limitations remain documented.
+- Streamline the README, surface the design system and public application capture, and consolidate maintenance instructions in the contribution guide. No application, dependency or hosting configuration changes.
 
 ## 2026-12-02 — AMI-108 showcase refresh
 

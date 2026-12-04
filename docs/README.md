@@ -10,14 +10,16 @@ The root [README](../README.md) introduces the product and local setup. The docu
 | --- | --- | --- |
 | [Root README](../README.md) | Product overview, stack, installation and entry points | Current source/configuration |
 | [Design system](design-system.md) | DP-01 tokens, components, interaction and visual references | CSS, React source and SHA-linked captures |
-| [Figma design system](figma-design-system.md) | DP-02 native Figma checkpoint, continuation package and React traceability | Figma audit, plugin sources and application baseline |
+| [Figma design system](figma-design-system.md) | Accepted DP-02 Figma representation, React traceability and historical tooling | Figma audit, plugin sources and application baseline |
+| [Component inventory](design-system-components.md) | Component responsibilities, states, tests and story candidates | React source and tests |
+| [DP-02 acceptance evidence](evidence/dp-02/native-execution.md) | Native execution, static visual review and acceptance limits | Dated diagnostic, receipt and review records |
 | [Architecture](architecture.md) | Component boundaries, state, data flow, delivery architecture | `src/`, `package.json`, workflows |
 | [Visitor use cases](use-cases.md) | Supported visitor interactions and constraints | App/components and browser tests |
 | [Performance and quality](performance-and-quality.md) | Test strategy, audit interpretation, dated baseline links | Test code, CI configuration, archived reports |
 | [Engineering roadmap](engineering-roadmap.md) | Completed and candidate **portfolio-only** work | Source, commit history and historical PRs |
 | [Architecture decisions](decisions/0001-client-side-architecture.md) | Decision rationale, constraints and consequences | Current code and historical decision context |
 | [Changelog](../CHANGELOG.md) | Dated changes to Developer Portfolio | Releases, commits and historical PRs |
-| [Contributing](../CONTRIBUTING.md) | Branch-only documentation review, integration and validation | Current branch ruleset and workflow files |
+| [Contributing](../CONTRIBUTING.md) | Contribution, integration, local tooling and validation | Current branch ruleset and workflow files |
 | [Lighthouse CI evidence — 2026-11-11](evidence/lighthouse-ci-2026-11-11.md) | Immutable historical summary with source and measurement boundaries | Inspected historical CI reports |
 
 ## Architecture Decisions
