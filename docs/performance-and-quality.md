@@ -123,3 +123,7 @@ The catalog uses local Devicon glyphs, Lucide concept icons and locally embedded
 - The optional Docker/Nginx smoke path is separate from public Vercel hosting.
 
 See the [evidence archive](evidence/lighthouse-ci-2026-11-11.md), [architecture](architecture.md), [roadmap](engineering-roadmap.md) and [documentation index](README.md).
+
+## Performance budgets
+
+Run `npm run build` followed by `npm run test:performance`. The build gate checks raw and gzip JavaScript/CSS totals and raw local font and hero asset sizes. Lighthouse retains profile-specific advisory timing and transfer limits. [DP-07 baseline, methodology and negative proof](evidence/dp-07/README.md).
