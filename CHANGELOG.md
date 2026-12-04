@@ -6,6 +6,8 @@ Notable changes to **Developer Portfolio** are recorded here. The file follows t
 
 ### Security
 
+- Migrate the three pinned Storybook development packages to 11.0.2, removing the affected glob/minimatch chain without changing production dependencies. Preserve the workshop navigation assertions; see [maintenance #133](docs/evidence/maintenance-133/README.md) for audit checkpoints and validation limits.
+
 - Resolve patched `cross-spawn` and `minimatch` versions for lint tooling. Record the remaining Storybook build-tooling advisories in the [DP-03 dependency review](docs/evidence/dp-03/README.md#dependency-hardening--2026-12-04).
 
 ### Added

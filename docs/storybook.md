@@ -47,7 +47,9 @@ The hero, catalog, project carousel and certification filters are compositions o
 
 ## Build, isolation and maintenance
 
-The three Storybook packages are pinned to 10.6.10 as development dependencies. `@storybook/react-vite` supports the installed Vite 8, React 19 and TypeScript 6. Review published peer contracts and advisories when updating the packages together, then reinstall from the lockfile and run both browser suites. [Storybook React/Vite](https://storybook.js.org/docs/get-started/frameworks/react-vite)
+The three Storybook packages are pinned to 11.0.2 as development dependencies. `@storybook/react-vite` supports the installed Vite 8, React 19 and TypeScript 6. Review published peer contracts and advisories when updating the packages together, then reinstall from the lockfile and run both browser suites. [Storybook React/Vite](https://storybook.js.org/docs/get-started/frameworks/react-vite)
+
+Both server docgen and legacy React docgen are disabled. The [maintenance record](evidence/maintenance-133/README.md) documents the version migration and its validation limits.
 
 The Storybook Vite configuration uses Tailwind without the application's Vitest settings. The preview imports the production stylesheet and adds `stories/` to its Tailwind sources. The production entry scans application sources and `index.html`. The preview hook sets and restores root theme and language, portfolio preferences, scroll position and body overflow between examples. The modal and other production components own their focus and event cleanup.
 
@@ -55,7 +57,7 @@ The workshop serves public fonts and images with their existing URLs. Both résu
 
 [Storybook CI](../.github/workflows/storybook.yml) runs on pull requests to `main` with read-only repository contents, Node 24, strict `npm ci`, type checking, static build and Chromium. Successful runs retain the static ZIP for seven days. Failed browser runs retain scoped diagnostics for seven days. The separate application checks cover the production build, browser suite, Docker, Lighthouse and Vercel. See the [DP-03 evidence](evidence/dp-03/README.md) for observed results.
 
-Before integration, roll back a specific change with a normal revert on the draft branch. After integration, revert the DP-03 merge through a reviewed pull request. That restores the prior manifests, tooling, documentation and Tailwind source setup together. Generated files are ignored and can be regenerated from the checked-out revision.
+Before integration, roll back a specific change with a normal revert on the draft branch. After integration, revert the affected squash through a reviewed pull request, keeping manifests, lockfile, configuration, test selectors and documentation consistent. Reverting the Storybook 11 migration reintroduces the previous dependency graph and requires reassessment of #133. Generated files are ignored and can be regenerated from the checked-out revision.
 
 ## Future public presentation
 

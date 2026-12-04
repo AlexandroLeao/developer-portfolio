@@ -20,6 +20,7 @@ The root [README](../README.md) introduces the product and local setup. The docu
 | [Engineering case study](engineering-case-study.md) | Decisions, verified outcomes and evidence limits | Integrated milestone records |
 | [Engineering competencies](engineering-competencies.md) | Demonstrated activities, evidence and verification scope | Source and dated validation |
 | [Maintenance runbook](maintenance-runbook.md) | Local gates, operations and rollback | Manifest, workflows and ruleset |
+| [Storybook dependency maintenance #133](evidence/maintenance-133/README.md) | Migration, audit checkpoints and compatibility evidence | Lockfile and CI runs |
 | [Visual reliability maintenance #143](evidence/maintenance-143/README.md) | Reproduced intermittency, bounded experiments and inconclusive disposition | CI logs and preserved snapshot inventory |
 | [DP-08 reconciliation](evidence/dp-08/README.md) | Milestone ledger and documentary acceptance | GitHub and repository evidence |
 | [DP-07 performance](evidence/dp-07/README.md) | Lab baseline, field availability, runtime diagnostics and regression budgets | Integrated milestone and measured build evidence |
