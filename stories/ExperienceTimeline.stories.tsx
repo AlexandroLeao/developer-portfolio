@@ -6,6 +6,7 @@ import { storyLanguage } from './locale'
 const meta = {
   title: 'Portfolio/ExperienceTimeline',
   component: ExperienceTimeline,
+  parameters: { docs: { description: { component: "Select a milestone to update the card. The mobile example uses the horizontal selector with the same experience records." } } },
   args: { language: 'pt', onRelatedProjectClick: fn() },
   argTypes: { language: { control: false } },
   render: (args, { globals }) => <div className="mx-auto max-w-7xl p-4"><ExperienceTimeline {...args} language={storyLanguage(globals.locale)} /></div>,

@@ -38,3 +38,4 @@ lighthouse-reports/
 
 # Storybook generated static workshop output
 storybook-static/
+test-results-storybook/

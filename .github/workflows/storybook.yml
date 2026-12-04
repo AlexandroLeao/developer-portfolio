@@ -1,4 +1,4 @@
-name: DP-03 Storybook checks
+name: Storybook
 
 on:
   pull_request:
@@ -10,7 +10,7 @@ permissions:
 jobs:
   storybook:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 15 # Includes npm resolution, static build and Chromium setup.
     env:
       STORYBOOK_DISABLE_TELEMETRY: '1'
     steps:
@@ -22,7 +22,7 @@ jobs:
           node-version: '24'
           cache: npm
       - name: Install committed dependencies
-        run: npm ci
+        run: npm ci --strict-peer-deps
       - name: Type check Storybook
         run: npm run typecheck:storybook
       - name: Build Storybook
@@ -43,6 +43,6 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: storybook-test-results
-          path: test-results/
+          path: test-results-storybook/
           retention-days: 7
           if-no-files-found: ignore

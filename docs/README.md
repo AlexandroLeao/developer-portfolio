@@ -11,7 +11,9 @@ The root [README](../README.md) introduces the product and local setup. The docu
 | [Root README](../README.md) | Product overview, stack, installation and entry points | Current source/configuration |
 | [Design system](design-system.md) | DP-01 tokens, components, interaction and visual references | CSS, React source and SHA-linked captures |
 | [Figma design system](figma-design-system.md) | Accepted DP-02 Figma representation, React traceability and historical tooling | Figma audit, plugin sources and application baseline |
-| [Component inventory](design-system-components.md) | Component responsibilities, states, tests and story candidates | React source and tests |
+| [Component inventory](design-system-components.md) | Component responsibilities, states and tests | React source and tests |
+| [Storybook workshop](storybook.md) | Component examples, Docs, local commands and maintenance | Storybook configuration and indexed stories |
+| [DP-03 validation evidence](evidence/dp-03/README.md) | Browser execution, dependency audit, bundle comparison and captures | CI logs and inspected local builds |
 | [DP-02 acceptance evidence](evidence/dp-02/native-execution.md) | Native execution, static visual review and acceptance limits | Dated diagnostic, receipt and review records |
 | [Architecture](architecture.md) | Component boundaries, state, data flow, delivery architecture | `src/`, `package.json`, workflows |
 | [Visitor use cases](use-cases.md) | Supported visitor interactions and constraints | App/components and browser tests |

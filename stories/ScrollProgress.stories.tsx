@@ -5,6 +5,7 @@ import { storyLanguage } from './locale'
 const meta = {
   title: 'Portfolio/ScrollProgress',
   component: ScrollProgress,
+  parameters: { docs: { description: { component: "Scroll to the end of the Canvas to check the announced 0–100 reading progress." } } },
   args: { language: 'pt' },
   argTypes: { language: { control: false } },
   render: (args, { globals }) => (

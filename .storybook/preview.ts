@@ -1,7 +1,8 @@
 import type { Preview } from '@storybook/react-vite'
-import '../src/index.css'
+import './preview.css'
 
 const preview: Preview = {
+  tags: ['autodocs'],
   globalTypes: {
     locale: { description: 'Interface language', toolbar: { title: 'Language', items: [{ value: 'pt', title: 'PT-BR' }, { value: 'en', title: 'EN' }] } },
     theme: { description: 'Portfolio theme', toolbar: { title: 'Theme', items: ['light', 'dark'] } },

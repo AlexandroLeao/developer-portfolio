@@ -5,6 +5,7 @@ import { storyLanguage } from './locale'
 const meta = {
   title: 'Portfolio/HeroMascot',
   component: HeroMascot,
+  parameters: { docs: { description: { component: "Activate the mascot to see the brief poke state. Use reduced motion to check the idle pose and localized status with the real image frames." } } },
   args: { language: 'pt', alt: 'Ilustração do personagem do portfólio' },
   argTypes: { language: { control: false }, alt: { control: false } },
   render: (_args, { globals }) => {

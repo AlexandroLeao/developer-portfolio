@@ -3,7 +3,10 @@
 
 @import "./styles/devicon-subset.css";
 
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+
+@source "./";
+@source "../index.html";
 
 @theme {
   --font-sans: "Inter", sans-serif;

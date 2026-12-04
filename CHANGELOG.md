@@ -4,6 +4,10 @@ Notable changes to **Developer Portfolio** are recorded here. The file follows t
 
 ## Unreleased
 
+### Added
+
+- Add an isolated [Storybook workshop](docs/storybook.md) for the existing portfolio components with Canvas examples, Docs, locale and theme controls, and Chromium checks.
+
 ### Documentation
 
 - Add the DP-01 design system and component inventory with SHA-linked Chromium reference captures. Record DP-01 through DP-08 in the engineering roadmap.

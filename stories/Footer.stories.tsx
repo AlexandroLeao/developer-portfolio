@@ -5,6 +5,7 @@ import { storyLanguage } from './locale'
 const meta = {
   title: 'Portfolio/Footer',
   component: Footer,
+  parameters: { docs: { description: { component: "The wide and mobile examples share the published contacts and localized link names. Switch the language from the toolbar." } } },
   args: { language: 'pt' },
   argTypes: { language: { control: false } },
   render: (args, { globals }) => <main id="home"><Footer {...args} language={storyLanguage(globals.locale)} /></main>,

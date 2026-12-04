@@ -20,6 +20,7 @@ const sample: Certification = {
 const meta = {
   title: 'Portfolio/CertificationCard',
   component: CertificationCard,
+  parameters: { docs: { description: { component: "Compare the no-link, direct-link, and manual verification paths. Every credential, URL, and code in these examples is synthetic." } } },
   args: { certification: sample, language: 'pt' },
   argTypes: { language: { control: false }, certification: { control: false } },
   render: (args, { globals }) => <div className="mx-auto max-w-md p-4"><CertificationCard {...args} language={storyLanguage(globals.locale)} /></div>,

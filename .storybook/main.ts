@@ -7,7 +7,10 @@ const config: StorybookConfig = {
     name: '@storybook/react-vite',
     options: { builder: { viteConfigPath: '.storybook/vite.config.ts' } },
   },
-  staticDirs: ['../public'],
+  staticDirs: [
+    { from: '../public/fonts', to: '/fonts' },
+    { from: '../public/images', to: '/images' },
+  ],
   core: { disableTelemetry: true },
   typescript: { reactDocgen: false },
 }

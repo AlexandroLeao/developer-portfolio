@@ -41,9 +41,10 @@ The interface is documented through its actual React components and CSS tokens, 
 
 - [Design system and tokens](docs/design-system.md) · [Component inventory](docs/design-system-components.md)
 - [Figma design system and React mapping](docs/figma-design-system.md) — includes the private design file link (authorized access required).
+- [Storybook workshop](docs/storybook.md) — run the React components in isolation and inspect their documented states.
 - [Reference captures](docs/evidence/dp-01/README.md) · [Native Figma execution and acceptance evidence](docs/evidence/dp-02/native-execution.md)
 
-The React/CSS implementation defines production behavior; Figma represents the design and prototype states. Component stories are planned in the [engineering roadmap](docs/engineering-roadmap.md), not yet part of the delivered application.
+React and CSS define production behavior. Figma represents the design and prototype states. Storybook renders the actual components in a separate development build.
 
 ## Getting Started
 

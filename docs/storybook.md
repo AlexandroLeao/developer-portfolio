@@ -1,45 +1,62 @@
-# Storybook — DP-03 development candidate
+# Storybook
 
-This isolated candidate is tracked in [Issue #130](https://github.com/AlexandroLeao/developer-portfolio/issues/130), following the accepted [design system](design-system.md) and [Figma representation](figma-design-system.md). It imports the real React components, CSS and assets. No production runtime or Figma edits are intended.
+The workshop renders the 13 exported portfolio components with React/Vite and the application's CSS, tokens, fonts and images. React and CSS define production behavior. The [Figma design system](figma-design-system.md) documents visual specifications and prototype states. [Issue #130](https://github.com/AlexandroLeao/developer-portfolio/issues/130) tracks DP-03 and [PR #132](https://github.com/AlexandroLeao/developer-portfolio/pull/132) is its integration candidate.
 
-## Dependency and configuration
+## Run the workshop
 
-Storybook 10.6.10 (React/Vite and Docs) is pinned in the candidate. The [Node 24 preflight](https://github.com/AlexandroLeao/developer-portfolio/actions/runs/47240370635) verified the published peer contracts, strict npm resolution, npm ci, lint, type checking and both builds. The generated lockfile was recovered from the public DP03_LOCK log lines (459 package entries, all 299 original entries retained at their prior versions) and committed. Browser playback remains unverified: the original run stopped at webServer readiness. Storybook 10.3 introduced Vite 8 support; the newer 11 major requires a separate compatibility assessment. See [framework documentation](https://storybook.js.org/docs/get-started/frameworks/react-vite) and [10.3 release](https://storybook.js.org/releases/10.3).
+Use Node.js 24 and npm from the repository root.
 
-`.storybook/` uses production Tailwind CSS and static assets with a separate Vite configuration, avoiding the application's jsdom settings. The preview sets theme and locale on the actual iframe document and saves/restores browser state. Stories import production components and use actual public portfolio fixtures; no external contact actions are automated. `tsconfig.storybook.json` separately checks story types. The expected static output is `storybook-static/`, not the application's `dist/`.
+```bash
+npm ci --strict-peer-deps
+npm run storybook
+```
 
-## Candidate story matrix
+The development manager runs on port 6006. Select a component in **Portfolio**, then open its Docs or a Canvas example. The toolbar defaults to Light and PT-BR. It offers Dark and EN, plus Mobile (375×812), Compact (1024×768) and Desktop (1440×900). A story can fix the viewport for a specific layout. Storybook toolbar settings carry between Canvas examples. Preferences set with the Header itself are local to that example.
 
-| Component | Candidate stories |
+| Command | Purpose |
 | --- | --- |
-| Header | Navigation, mobile; real localized menu and theme behavior in a minimal section harness |
-| ProjectCard | AMI-108 and Adventure Files |
-| ProjectDetailsDialog | Compact desktop and mobile, real native dialog and scroll behavior |
-| ContactModal | Closed and open, stateful opener for focus restoration |
-| HeroMascot | Interactive with existing image frames |
-| ProjectStackChart | AMI-108 and Adventure Files |
-| ExperienceCard | First and volunteer experience, real callback |
-| ExperienceTimeline | Desktop and mobile selection |
-| CertificationCard | Synthetic no/direct/manual verification; no actual credential codes |
-| TechnologyIcon | Concept, local font and brand vector |
-| ContactIcon | Mail, message, GitHub and LinkedIn |
-| ScrollProgress | Scrollable fixture |
-| Footer | Wide and mobile |
+| `npm run typecheck:storybook` | Check the workshop config, stories and browser test types. |
+| `npm run build-storybook` | Build the static workshop in `storybook-static/`. |
+| `npm run preview:storybook` | Serve the built workshop on `127.0.0.1:6007`. |
+| `npx playwright install --only-shell chromium` | Install the Chromium binary used by the browser tests. |
+| `npm run test:storybook` | Start and stop the preview automatically, then exercise the built workshop. |
 
-The candidate defines 28 stories for all 13 exported components in the DP-01 inventory. Locale and theme toolbar controls and the mobile/compact/desktop viewports are configured. The separate nine-test browser suite exercises the mobile menu, both project dialogs, contact focus/scroll, mascot, experience selection, synthetic certification, scroll progress and every indexed story. These are candidate implementations, not recorded passing tests. App-owned compositions (hero and technology catalog) remain separate from exported-component coverage; no duplicate production code is introduced.
+Build before running the browser suite and stop any manual preview on port 6007 first. For startup diagnostics, run `DEBUG=pw:webserver npm run test:storybook`. The runner starts the preview from the repository root and checks `/iframe.html` for readiness. To check the server directly, request `/index.html`, `/iframe.html` and `/index.json` on port 6007.
 
-## Commands
+## Stories and fixtures
 
-Use Node 24 and `npm ci` from the repository root.
+| Component | Indexed examples | What to inspect |
+| --- | --- | --- |
+| Header | Navigation, Mobile | In-page anchors, scroll state, menu disclosure and local preferences. |
+| HeroMascot | Interactive | Responsive image frames, reduced motion and timed activation. |
+| ProjectCard | Ami 108, Adventure Files | Responsive artwork, repository and demo URLs, chart and details trigger. Both current projects have demos. |
+| ProjectDetailsDialog | Ami 108, Adventure Files | Native dialog, compact height, mobile scrolling, sticky close and focus return. |
+| ProjectStackChart | Ami 108, Adventure Files | Legend and manually curated file/tool associations that can overlap. |
+| ExperienceCard | First Experience, Volunteer Experience | Public experience fixtures and the related-project callback. |
+| ExperienceTimeline | Timeline, Mobile | Milestone selection and responsive navigation. |
+| CertificationCard | No Verification, Direct Verification, Manual Verification | Synthetic credential data, dialog and copy feedback. |
+| ContactModal | Closed, Open | Focus trap, Escape and scroll lock. Open the closed example with its button to check focus restoration. |
+| ContactIcon | Mail, Message, Github, Linkedin | Icon choice and size controls. The surrounding element provides the accessible name. |
+| TechnologyIcon | Concept, Brand Vector, Local Font | Lucide, local SVG and the subset Devicon font. |
+| ScrollProgress | Scrollable | Reading progress from 0 to 100. |
+| Footer | Footer Links, Mobile | Existing public links and responsive layout. |
 
-- `npm run storybook`: local workshop on port 6006.
-- `npm run typecheck:storybook`: isolated TypeScript validation.
-- `npm run build-storybook`: static output in `storybook-static/`.
-- `npm run preview:storybook`: serve that output on loopback port 6007.
-- `npm run test:storybook`: isolated browser suite against the built workshop (install Chromium first, then build).
+Add colocated examples in `stories/<Component>.stories.tsx` using typed CSF `Meta` and `StoryObj`. Import the existing component, select a representative fixture, and document its contract or state in Docs. Wire real callbacks with `fn()` and prefer observable interactions. The browser suite compares exact index IDs, so update its matrix when adding or renaming an example. Keep the already-open ContactModal example in Canvas so its focus trap does not activate while reading Docs. Use synthetic certificates and avoid opening external contact, demo or verification destinations during tests.
 
-## Acceptance boundary
+The hero, catalog, project carousel and certification filters are compositions owned by `App.tsx`. The [application browser suite](../e2e/) exercises the integrated flow. The workshop shows the exported components inside small fixtures.
 
-The candidate now commits the npm-generated lockfile and scripts. The former temporary preflight workflow has been converted to a read-only reproducible npm ci/build/browser gate. A likely webServer working-directory issue was addressed with an explicit repository-root cwd and piped startup logs; the new candidate needs real browser verification. Before accepting DP-03, verify the complete component inventory, representative states and privacy, run all application and Storybook gates, and record actual evidence. Do not publish Storybook, alter Vercel/Docker, or treat static build success as full accessibility compliance. No new paid service is required or authorized.
+## Build, isolation and maintenance
 
-Rollback: discard the isolated candidate before integration or revert a future accepted Storybook-only change through review. Do not rerun the Figma plugin.
+The three Storybook packages are pinned to 10.6.10 as development dependencies. `@storybook/react-vite` supports the installed Vite 8, React 19 and TypeScript 6. Review published peer contracts and advisories when updating the packages together, then reinstall from the lockfile and run both browser suites. [Storybook React/Vite](https://storybook.js.org/docs/get-started/frameworks/react-vite)
+
+The Storybook Vite configuration uses Tailwind without the application's Vitest settings. The preview imports the production stylesheet and adds `stories/` to its Tailwind sources. The production entry scans application sources and `index.html`. The preview hook sets and restores root theme and language, portfolio preferences, scroll position and body overflow between examples. The modal and other production components own their focus and event cleanup.
+
+The workshop serves public fonts and images with their existing URLs. Both résumé PDFs and the application's social preview stay in the application build. The workshop uses synthetic certification fixtures and disables Storybook telemetry. The production build, Vercel and Docker continue to serve `dist/`.
+
+[Storybook CI](../.github/workflows/storybook.yml) runs on pull requests to `main` with read-only repository contents, Node 24, strict `npm ci`, type checking, static build and Chromium. Successful runs retain the static ZIP for seven days. Failed browser runs retain scoped diagnostics for seven days. The separate application checks cover the production build, browser suite, Docker, Lighthouse and Vercel. See the [DP-03 evidence](evidence/dp-03/README.md) for observed results.
+
+Before integration, roll back a specific change with a normal revert on the draft branch. After integration, revert the DP-03 merge through a reviewed pull request. That restores the prior manifests, tooling, documentation and Tailwind source setup together. Generated files are ignored and can be regenerated from the checked-out revision.
+
+## Future public presentation
+
+Keep the artifact and local workshop as review entry points until acceptance. After approval, a separately hosted static workshop can receive a short link in the Design System section of the README. Host it at an origin root so paths such as `/fonts/` and `/images/` resolve. Default GitHub project Pages paths would require an asset-base review and a browser check before use. A separate free static project at its own origin avoids changing the portfolio's domain or deployment. Prefer CI-generated builds and review the public assets before enabling publication. This candidate adds no paid service.

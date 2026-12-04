@@ -13,6 +13,7 @@ This guide explains how quality is checked **for Developer Portfolio**, what the
 | Lint and type/build | `npm run lint`, `npm run build` | ESLint, TypeScript and Vite output | Does not verify browser rendering |
 | Unit/component | `npm run test` | Vitest with React Testing Library and jsdom | Does not replicate all real browsers |
 | Browser E2E | `npm run test:e2e` | Playwright Chromium; navigation, themes, dialogs, links and downloads | Other browser engines are not configured |
+| Storybook | `npm run test:storybook` after the [static workshop build](storybook.md) | Indexed stories, manager, Docs, asset loading and isolated browser interactions | App-owned compositions are checked by the application suite |
 | Automated accessibility | Same Playwright command | axe-core WCAG A/AA rule checks on representative states | Does not certify WCAG conformance |
 | Lighthouse CI | `.github/workflows/lighthouse.yml` | Local static production build; mobile and desktop | Not the public site or field Core Web Vitals |
 | Docker smoke | `bash docker/smoke.sh` | Optional non-root Nginx static image, routes and assets | Not a production container deployment |

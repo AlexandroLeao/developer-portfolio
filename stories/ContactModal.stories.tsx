@@ -17,6 +17,7 @@ function ContactFixture({ initialOpen, language, onClose }: { initialOpen: boole
 const meta = {
   title: 'Portfolio/ContactModal',
   component: ContactModal,
+  parameters: { docs: { description: { component: "Use the opener to check initial focus, Tab wrapping, Escape, and focus return. The channel links point to the existing public portfolio contacts." } } },
   args: { isOpen: false, onClose: fn(), language: 'pt' },
   argTypes: { language: { control: false }, isOpen: { control: false } },
   render: (args, { globals }) => <ContactFixture key={String(globals.locale) + ':' + String(args.isOpen)} initialOpen={args.isOpen} language={storyLanguage(globals.locale)} onClose={args.onClose} />,
@@ -25,4 +26,5 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Closed: Story = {}
-export const Open: Story = { args: { isOpen: true } }
+// Keep the already-open modal in Canvas so it cannot trap focus on the Docs page.
+export const Open: Story = { args: { isOpen: true }, tags: ['!autodocs'] }

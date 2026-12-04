@@ -6,9 +6,16 @@ import { storyLanguage } from './locale'
 
 function HeaderFixture({ initialLanguage, onLanguageChange }: { initialLanguage: 'pt' | 'en'; onLanguageChange: (language: 'pt' | 'en') => void }) {
   const [language, setLanguage] = useState(initialLanguage)
+  function changeLanguage(next: 'pt' | 'en') {
+    setLanguage(next)
+    document.documentElement.lang = next === 'pt' ? 'pt-BR' : 'en'
+    localStorage.setItem('portfolio-language', next)
+    onLanguageChange(next)
+  }
+
   return (
     <>
-      <Header language={language} onLanguageChange={(next) => { setLanguage(next); onLanguageChange(next) }} />
+      <Header language={language} onLanguageChange={changeLanguage} />
       <main id="home" className="min-h-screen pt-28">
         {['about', 'skills', 'projects', 'experience', 'certifications', 'contact'].map((id) => (
           <section key={id} id={id} className="min-h-64 p-6"><h2 className="font-display text-xl">{id}</h2></section>
@@ -21,6 +28,7 @@ function HeaderFixture({ initialLanguage, onLanguageChange }: { initialLanguage:
 const meta = {
   title: 'Portfolio/Header',
   component: Header,
+  parameters: { docs: { description: { component: "Resize to see the desktop navigation and mobile disclosure. Scroll the fixture to change the header surface. The header controls change local preferences for this Canvas." } } },
   args: { language: 'pt', onLanguageChange: fn() },
   argTypes: { language: { control: false } },
   render: (args, { globals }) => (
