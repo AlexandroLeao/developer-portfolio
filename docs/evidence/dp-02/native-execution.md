@@ -49,3 +49,15 @@ The owner reports successful open and close for contact, mobile navigation and A
 ## Rollback
 
 The audit changed only documentation. Before integration, discard the audit commit through the existing PR review workflow. After integration, revert that documentation change through review. Leave the existing Figma file and its subsequent edits in place.
+
+## Integration checkpoint — 2026-12-03
+
+The preceding evidence and recommendation describe the pre-integration review. The maintainer subsequently accepted the representative DP-02 scope and its documented limitations. The [independent technical GO](https://github.com/AlexandroLeao/developer-portfolio/pull/129#issuecomment-7392098306) and [owner authorization and pre-merge gate](https://github.com/AlexandroLeao/developer-portfolio/pull/129#issuecomment-7392536396) precede the guarded squash merge of [PR #129](https://github.com/AlexandroLeao/developer-portfolio/pull/129).
+
+| Checkpoint | Commit |
+| --- | --- |
+| Executed plugin | [`b29aecce`](https://github.com/AlexandroLeao/developer-portfolio/commit/b29aecce6cdce20a4da76b7f326026aee91acee0) |
+| Accepted candidate | [`0b4e680`](https://github.com/AlexandroLeao/developer-portfolio/commit/0b4e68023ed5815a8307831d0fcccd0c00ff73ec) |
+| Integrated commit | [`47e7603`](https://github.com/AlexandroLeao/developer-portfolio/commit/47e7603a8728fe7417c7d5424799ca874818c096) |
+
+All 15 changed files matched the reviewed candidate by blob SHA after integration. [Issue #128](https://github.com/AlexandroLeao/developer-portfolio/issues/128) closed as completed; the [post-merge Vercel deployment](https://vercel.com/alexandroleaos-projects/developer-portfolio/E7bHUJL9rz3zKTyxdcwaWJ398uyy) reported success. No new application or Figma edits were part of this checkpoint. The owner-reported playback and unverified native layer properties remain explicitly limited evidence, not independently reproduced results. No new release tag was created. DP-03 is separately tracked in [Issue #130](https://github.com/AlexandroLeao/developer-portfolio/issues/130).
