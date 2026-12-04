@@ -97,7 +97,7 @@ jobs:
           import fs from 'node:fs'
           import { execFileSync } from 'node:child_process'
           import { createHash } from 'node:crypto'
-          const before=JSON.parse(execFileSync('git',['show','HEAD:package-lock.json'],'utf8'))
+          const before=JSON.parse(execFileSync('git',['show','HEAD:package-lock.json'],{encoding:'utf8'}))
           const bytes=fs.readFileSync('package-lock.json')
           const after=JSON.parse(bytes)
           const {packages,...header}=after
