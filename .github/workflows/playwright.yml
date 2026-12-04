@@ -20,7 +20,6 @@ jobs:
 
     env:
       E2E_BROWSER: ${{ matrix.browser }}
-      PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/playwright-results.json
 
     steps:
       - name: Checkout repository
@@ -60,6 +59,8 @@ jobs:
 
       - name: Run Playwright tests
         run: npm run test:e2e -- --project="$E2E_BROWSER" --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/playwright-results.json
 
       - name: Write shareable results
         if: ${{ !cancelled() }}
@@ -83,6 +84,7 @@ jobs:
           writeFileSync(`${reportPath}.summary`, JSON.stringify(summary, null, 2) + '\n')
           NODE
         env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/playwright-results.json
           TESTED_SHA: ${{ github.event.pull_request.head.sha }}
 
       - name: Upload browser results
