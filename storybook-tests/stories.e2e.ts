@@ -72,3 +72,52 @@ test('mascot responds and loads its real image', async ({ page }) => {
   await expect(mascot).toHaveAttribute('data-poked', 'true')
   await expect(mascot).toHaveAttribute('data-poked', 'false')
 })
+
+test('experience timeline changes the selected milestone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await openStory(page, 'portfolio-experiencetimeline--mobile', 'en')
+  const buttons = page.getByRole('navigation').getByRole('button')
+  await expect(buttons.first()).toHaveAttribute('aria-pressed', 'true')
+  await buttons.nth(1).click()
+  await expect(buttons.nth(1)).toHaveAttribute('aria-pressed', 'true')
+  await expect(buttons.first()).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('synthetic certification opens and closes without real credential data', async ({ page }) => {
+  await openStory(page, 'portfolio-certificationcard--manual-verification', 'en')
+  await page.getByRole('button', { name: 'View details' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByText('STORYBOOK-DEMO-NOT-A-CREDENTIAL', { exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).not.toBeVisible()
+})
+
+test('scroll progress responds to document scroll', async ({ page }) => {
+  await openStory(page, 'portfolio-scrollprogress--scrollable', 'en')
+  const progress = page.getByRole('progressbar')
+  await expect(progress).toHaveAttribute('aria-valuenow', '0')
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect(progress).toHaveAttribute('aria-valuenow', '100')
+})
+
+test('every indexed story renders with no local asset errors', async ({ page, request }) => {
+  test.setTimeout(120_000)
+  const response = await request.get('/index.json')
+  expect(response.ok()).toBe(true)
+  const index = await response.json() as { entries: Record<string, { type: string }> }
+  const ids = Object.entries(index.entries).filter(([, entry]) => entry.type === 'story').map(([id]) => id)
+  expect(ids.length).toBeGreaterThanOrEqual(28)
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+  page.on('response', (resource) => {
+    if (resource.url().startsWith('http://127.0.0.1:6007/') && resource.status() >= 400) errors.push(resource.status() + ' ' + resource.url())
+  })
+  for (const id of ids) {
+    await openStory(page, id, 'en', 'dark')
+    await page.evaluate(() => document.fonts.ready)
+    await expect(page.locator('.sb-errordisplay')).toHaveCount(0)
+  }
+  expect(errors).toEqual([])
+})
