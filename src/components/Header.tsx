@@ -175,6 +175,11 @@ function Header({ language, onLanguageChange }: HeaderProps) {
   return (
     <header
       ref={headerRef}
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          closeMenu()
+        }
+      }}
       className={`smart-header fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
         isScrolled
           ? 'border-(--color-border) shadow-sm backdrop-blur-md'
@@ -324,7 +329,7 @@ function Header({ language, onLanguageChange }: HeaderProps) {
         <div
           id="mobile-navigation"
           hidden={!isMenuOpen}
-          className={`mt-4 rounded-2xl border border-(--color-border) bg-(--color-surface) p-3 shadow-lg xl:hidden ${
+          className={`mt-4 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-2xl border border-(--color-border) bg-(--color-surface) p-3 shadow-lg xl:hidden ${
             isMenuOpen ? 'block' : 'hidden'
           }`}
         >

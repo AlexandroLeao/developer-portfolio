@@ -177,3 +177,26 @@ test('DP06 reverse keyboard navigation clears the fixed header', async ({ page }
 
   expect([...sampledSections]).toEqual(expect.arrayContaining(['certifications', 'skills']))
 })
+
+test('DP06 mobile disclosure keeps focused links reachable in a short viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 320 })
+  await start(page, 'pt', 'dark')
+  const toggle = page.locator('[aria-controls="mobile-navigation"]')
+  await toggle.focus()
+  await page.keyboard.press('Enter')
+  const links = await page.locator('#mobile-navigation a').all()
+  expect(links.length).toBeGreaterThan(0)
+
+  for (const link of links) {
+    await page.keyboard.press('Tab')
+    await expect(link).toBeFocused()
+    await expect(link).toBeInViewport({ ratio: 0.9 })
+  }
+
+  await page.keyboard.press('Tab')
+  const nextControl = page.locator('[aria-labelledby="hero-title"]').getByRole('button', { name: 'Entrar em contato' })
+  await expect(nextControl).toBeFocused()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await page.keyboard.press('Escape')
+  await expect(nextControl).toBeFocused()
+})
