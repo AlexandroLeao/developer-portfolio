@@ -1,0 +1,74 @@
+[
+  {
+    "name": "catalog-react.png",
+    "width": 1440,
+    "height": 900,
+    "bytes": 83970,
+    "sha256": "48e421c7f874b0f842ae37e0ed2c0d81b6d40ef38e8a9d3fa153e054afcaaf66",
+    "blob": "c1a842a6215aca0b16c08f2074d9925b4317d668"
+  },
+  {
+    "name": "dialog-adventure-files.png",
+    "width": 375,
+    "height": 812,
+    "bytes": 48809,
+    "sha256": "4a380acfb6aca8d4cba33827414f76883febee4469305df6d0c137c41b9a1283",
+    "blob": "0fd24d61d1e01f8e27860110eac8f316d3116a6d"
+  },
+  {
+    "name": "dialog-ami-108.png",
+    "width": 1024,
+    "height": 768,
+    "bytes": 119095,
+    "sha256": "393ece1ea44dbdf99d3eb9f33e6f31967ebf6882c2a375eb46bfe593fc7a8f78",
+    "blob": "89d37b333078624e2eb97ed139b35f045a05ac0d"
+  },
+  {
+    "name": "home-1024-light-pt.png",
+    "width": 1024,
+    "height": 768,
+    "bytes": 123830,
+    "sha256": "3c17b9b6c1ce432a4f115478da982bbc2fcb6913741f7f4f49eb7569bf6887ec",
+    "blob": "c3cf0a5584557c851e72f7ce5c18c890a3c6810f"
+  },
+  {
+    "name": "home-1440-dark-en.png",
+    "width": 1440,
+    "height": 900,
+    "bytes": 177880,
+    "sha256": "d90676b5e803fc7118f3d71333785b0741813e11339349748f61f0217807fe65",
+    "blob": "507750f87ba29f5c86b2678feda918946010b47a"
+  },
+  {
+    "name": "home-1440-light-pt.png",
+    "width": 1440,
+    "height": 900,
+    "bytes": 147718,
+    "sha256": "6c24b898a22c78e29c9d1b20178fddade4c3010b026b76e1726d7d1cc07614ea",
+    "blob": "9764c5dbb5d778df8f27fbc02150fd37af9cee91"
+  },
+  {
+    "name": "home-375-dark-en.png",
+    "width": 375,
+    "height": 812,
+    "bytes": 92254,
+    "sha256": "8aa199d00ea1416e9c3e99651251ef42734d68da01d18c020c10c727fec7b534",
+    "blob": "a16f14a61dc0e43e2d2d7810430dd50a09b334e0"
+  },
+  {
+    "name": "home-375-light-pt.png",
+    "width": 375,
+    "height": 812,
+    "bytes": 77872,
+    "sha256": "6e26de2b9de6f908b5cf0e6e46fa3a05d104ff7f02a418f0f0d5b351a4af5bd9",
+    "blob": "3f992cc937ff5b46df242a594e7060488ce59c26"
+  },
+  {
+    "name": "menu-375-dark-en.png",
+    "width": 375,
+    "height": 812,
+    "bytes": 88880,
+    "sha256": "7569eaaee665b285a0e0fbe48e477e022a07b39d26cb60865735008ff90f2fa9",
+    "blob": "459e7b9f9b7efb69b6f15fc1f70548d41be36449"
+  }
+]
