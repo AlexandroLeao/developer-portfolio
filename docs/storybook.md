@@ -1,6 +1,6 @@
 # Storybook
 
-The workshop renders the 13 exported portfolio components with React/Vite and the application's CSS, tokens, fonts and images. React and CSS define production behavior. The [Figma design system](figma-design-system.md) documents visual specifications and prototype states. [Issue #130](https://github.com/AlexandroLeao/developer-portfolio/issues/130) tracks DP-03 and [PR #132](https://github.com/AlexandroLeao/developer-portfolio/pull/132) is its integration candidate.
+The workshop renders the 13 exported portfolio components with React/Vite and the application's CSS, tokens, fonts and images. React and CSS define production behavior. The [Figma design system](figma-design-system.md) documents visual specifications and prototype states. [Issue #130](https://github.com/AlexandroLeao/developer-portfolio/issues/130) tracks DP-03 and [PR #132](https://github.com/AlexandroLeao/developer-portfolio/pull/132) was squash-merged on 2026-12-04. See the [integration checkpoint](evidence/dp-03/README.md#integration-checkpoint--2026-12-04).
 
 ## Run the workshop
 
@@ -59,7 +59,7 @@ Before integration, roll back a specific change with a normal revert on the draf
 
 ## Future public presentation
 
-Keep the artifact and local workshop as review entry points until acceptance. After approval, a separately hosted static workshop can receive a short link in the Design System section of the README. Host it at an origin root so paths such as `/fonts/` and `/images/` resolve. Default GitHub project Pages paths would require an asset-base review and a browser check before use. A separate free static project at its own origin avoids changing the portfolio's domain or deployment. Prefer CI-generated builds and review the public assets before enabling publication. This candidate adds no paid service.
+The integrated workshop remains available locally and via CI artifacts; public deployment has not been authorized. After separate publication approval, a separately hosted static workshop can receive a short link in the Design System section of the README. Host it at an origin root so paths such as `/fonts/` and `/images/` resolve. Default GitHub project Pages paths would require an asset-base review and a browser check before use. A separate free static project at its own origin avoids changing the portfolio's domain or deployment. Prefer CI-generated builds and review the public assets before enabling publication. This candidate adds no paid service.
 
 A separate Vercel static project supplies its own `vercel.app` origin, so the current root-relative asset paths work as built. Hobby coverage depends on personal, non-commercial use and its current deployment, bandwidth and build quotas. GitHub Pages can publish the same CI-built artifact for an eligible repository. The default project URL includes a repository path, so root-relative assets require a tested base-path change or a root-origin Pages site. Pages has published site-size, bandwidth and build limits. Compare the current quotas before choosing a host. [Vercel Hobby](https://vercel.com/docs/plans/hobby) · [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
 
