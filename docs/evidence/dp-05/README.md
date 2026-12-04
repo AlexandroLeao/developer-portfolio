@@ -35,6 +35,10 @@ The config uses a dedicated preview on loopback port 4175, one worker, no retrie
 
 For an intentional visual change, review the application diff, run the canonical build and comparison, then explicitly use `npm run test:visual:update` for a reviewed full regeneration, or run `node visual-tests/snapshot-manifest.mjs --environment`, `npx playwright test --config visual-tests/playwright.config.ts --update-snapshots=changed --grep <scenario>` and `node visual-tests/snapshot-manifest.mjs --write` for one selected scenario. Review expected/actual/diff locally before committing changes to the PNG and manifest. Do not update snapshots automatically in CI or replace historical references. Record source SHA/tree, environment and change rationale in the PR. Changes to browser/OS/fonts require separate reviewed regeneration. Do not change tolerances without measured justification.
 
+## Independent-run calibration
+
+[First clean comparison](https://github.com/AlexandroLeao/developer-portfolio/actions/runs/47357647797/job/145126354948) at `64dd9d5` verified the manifest and passed eight of nine scenarios. Desktop light/PT failed with ten Playwright-classified differing pixels; all eight other states passed at zero tolerance. Same recorded Ubuntu, Node and Chromium versions. No baseline was updated. This is observed variation, not proof of its cause. Added sanitized pixel statistics on failure, retaining zero tolerance pending further evidence; no raw images uploaded.
+
 ## Acceptance boundary
 
 Pending independent clean-run comparison, negative proofs and final candidate-specific application/workshop/visual gates. Local Windows/macOS screenshot equivalence, Firefox/WebKit visual equality, actual Safari, physical devices, WCAG and field performance are not established. Functional cross-browser matrix remains separate. The temporary bootstrap log bridge has been removed. No additional service or public deployment; [#133](https://github.com/AlexandroLeao/developer-portfolio/issues/133) remains open through 2027-01-03. Revert the isolated DP-05 PR through review if needed; preserve historical DP-01 images and DP-04 coverage.

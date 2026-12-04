@@ -29,7 +29,9 @@ try {
   const output = run('deliberate visual mutation', 1)
   if (!/toHaveScreenshot/.test(output) || !/pixel|Screenshot comparison failed/i.test(output)) throw Error('Failure was not a screenshot mismatch: ' + output)
   const files = readdirSync('test-results/visual', { recursive: true }).map(String)
-  for (const kind of ['expected', 'actual', 'diff']) {
+  // Expected is the committed baseline; Playwright reports its path.
+  if (!output.includes(snapshot) || digest(readFileSync(snapshot)) !== expectedHash) throw Error('Expected baseline not referenced or changed')
+  for (const kind of ['actual', 'diff']) {
     if (!files.some(file => file.endsWith('-' + kind + '.png'))) throw Error('Missing ' + kind + ' image')
   }
   results[results.length - 1].diagnostics = ['expected', 'actual', 'diff']
