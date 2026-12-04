@@ -58,6 +58,7 @@ Do not assume a successful Preview or Actions status proves a complete public-si
 | Documentation only | Markdown structure, internal links, technical accuracy, repository scope and terminology | Review affected diagrams and evidence provenance |
 | Content, data or components | `npm run lint`, `npm run test`, `npm run build` | Both languages/themes, relevant browser scenarios |
 | Interaction, layout or accessibility | Applicable code checks above | `npm run test:e2e`, keyboard, mobile and reduced motion |
+| Storybook config, fixtures or covered components | `npm run typecheck:storybook`, `npm run build-storybook`, `npm run test:storybook` | Manager, Docs and the relevant component states in the [workshop](docs/storybook.md) |
 | Performance-affecting UI/assets | Applicable code checks above | Built-site Lighthouse reports and visual review |
 | Docker/configuration | Relevant build/config checks | `bash docker/smoke.sh` when Docker is available |
 | CI/workflow modifications | Syntax/event/permission review and relevant local checks | Actual workflow execution when authorized |
