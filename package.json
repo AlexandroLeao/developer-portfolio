@@ -16,8 +16,9 @@
     "typecheck:storybook": "tsc --project tsconfig.storybook.json",
     "test:storybook": "playwright test --config storybook-tests/playwright.config.ts",
     "preview:storybook": "vite preview --config .storybook/vite.config.ts --outDir storybook-static --host 127.0.0.1 --port 6007 --strictPort",
-    "test:visual": "playwright test --config visual-tests/playwright.config.ts --update-snapshots=none",
-    "test:visual:update": "playwright test --config visual-tests/playwright.config.ts --update-snapshots=changed"
+    "test:visual": "node visual-tests/snapshot-manifest.mjs && playwright test --config visual-tests/playwright.config.ts --update-snapshots=none",
+    "test:visual:update": "node visual-tests/snapshot-manifest.mjs --environment && playwright test --config visual-tests/playwright.config.ts --update-snapshots=changed && node visual-tests/snapshot-manifest.mjs --write",
+    "test:visual:prove": "node visual-tests/prove-gate.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

@@ -1,4 +1,4 @@
-name: Visual regression bootstrap (temporary)
+name: Visual Regression
 
 on:
   pull_request:
@@ -8,8 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  baseline:
-    if: github.head_ref == 'test/dp-05-visual-regression' && github.event.pull_request.head.repo.full_name == github.repository
+  visual:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -22,7 +21,7 @@ jobs:
           cache: npm
       - run: npm ci --strict-peer-deps
       - run: npx playwright install --with-deps --only-shell chromium
-      - name: Record canonical environment
+      - name: Record rendering environment
         run: |
           cat /etc/os-release
           uname -m
@@ -32,17 +31,18 @@ jobs:
           git rev-parse HEAD HEAD^{tree}
           node --input-type=module -e "import { chromium } from 'playwright'; const b = await chromium.launch(); console.log(b.version()); await b.close()"
       - run: npm run build
-      - name: Generate candidate snapshots (not acceptance)
-        run: npm run test:visual:update
-      - name: Check repeatability without updating snapshots
+      - name: Compare committed baselines (no updates)
         run: npm run test:visual
-      - name: Export public candidate baselines for review
-        run: node visual-tests/export-bootstrap.mjs
-      - uses: actions/upload-artifact@v5
+      - name: Prove gate on disposable runner checkout
+        run: npm run test:visual:prove
+      - name: Verify baseline integrity after comparison and proof
+        run: |
+          node visual-tests/snapshot-manifest.mjs
+          git diff --exit-code -- visual-tests/snapshots
+      - name: Retain sanitized proof metadata
+        uses: actions/upload-artifact@v5
         with:
-          name: dp05-candidate-baselines
-          path: |
-            visual-tests/snapshots/*.png
-            visual-tests/snapshots/manifest.json
+          name: visual-regression-proof
+          path: test-results/visual-proof.json
           retention-days: 7
           if-no-files-found: error

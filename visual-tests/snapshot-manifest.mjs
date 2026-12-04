@@ -1,6 +1,12 @@
-// Temporary bootstrap bridge: only the nine reviewed public-state candidates.
+// Verify the exact inventory and hashes; write only by explicit request.
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+
+if (process.platform !== 'linux' || process.arch !== 'x64' || process.version !== 'v24.22.3' ||
+    !/^VERSION_ID="24\.04"$/m.test(readFileSync('/etc/os-release', 'utf8'))) {
+  throw Error('Use canonical Ubuntu 24.04 x64 and Node 24.22.3 for visual tests')
+}
+if (process.argv.includes('--environment')) process.exit(0)
 
 const expected = {
   'home-1440-light-pt.png': [1440, 900],
@@ -27,9 +33,8 @@ for (const name of names) {
   const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex')
   manifest.push({ name, width, height, bytes: bytes.length, sha256, blob })
 }
-writeFileSync(new URL('manifest.json', dir), JSON.stringify(manifest, null, 2) + '\n')
-console.log('DP05_MANIFEST ' + JSON.stringify(manifest))
-for (const { name } of manifest) {
-  const data = readFileSync(new URL(name, dir)).toString('base64')
-  for (let i = 0; i < data.length; i += 4096) console.log('DP05_PNG ' + name + ' ' + i + ' ' + data.slice(i, i + 4096))
-}
+const manifestPath = new URL('manifest.json', dir)
+const json = JSON.stringify(manifest, null, 2) + '\n'
+if (process.argv.includes('--write')) writeFileSync(manifestPath, json)
+else if (readFileSync(manifestPath, 'utf8') !== json) throw Error('Snapshot manifest mismatch: review and update explicitly')
+console.log('Verified snapshot inventory:', manifest.length, 'images,', manifest.reduce((total, entry) => total + entry.bytes, 0), 'bytes')

@@ -15,10 +15,11 @@ This guide explains how quality is checked **for Developer Portfolio**, what the
 | Browser E2E | `npm run test:e2e` | Playwright Chromium, Firefox and WebKit; navigation, themes, dialogs, links and downloads | Managed headless versions and representative viewports |
 | Storybook | `npm run test:storybook` after the [static workshop build](storybook.md) | Indexed stories, manager, Docs, asset loading and isolated browser interactions | App-owned compositions are checked by the application suite |
 | Automated accessibility | Same Playwright command | axe-core WCAG A/AA rule checks on representative states | Does not certify WCAG conformance |
+| Visual regression | `npm run test:visual` after `npm run build` | Nine representative production viewport snapshots, canonical Chromium Linux | See [DP-05 evidence and maintenance](evidence/dp-05/README.md); not cross-engine visual equivalence |
 | Lighthouse CI | `.github/workflows/lighthouse.yml` | Local static production build; mobile and desktop | Not the public site or field Core Web Vitals |
 | Docker smoke | `bash docker/smoke.sh` | Optional non-root Nginx static image, routes and assets | Not a production container deployment |
 
-The [four workflows](../.github/workflows/) run independently on pull requests targeting `main`; Docker also runs on configured `main` push paths. The workflows use Node.js 24 where relevant. A documentation-only edit can be reviewed with path, Markdown and consistency checks; **do not claim application tests were run unless they were executed**.
+The [six workflows](../.github/workflows/) run independently on pull requests targeting `main`; Docker also runs on configured `main` push paths. The workflows use Node.js 24 where relevant. A documentation-only edit can be reviewed with path, Markdown and consistency checks; **do not claim application tests were run unless they were executed**.
 
 ### Recommended Local Checks for Code Changes
 
