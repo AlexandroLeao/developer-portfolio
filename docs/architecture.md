@@ -73,16 +73,16 @@ The application can be built with `npm run build` and served from `dist/`. Verce
 
 ## CI/CD and Validation Boundaries
 
-| Workflow | Pull Requests to `main` | Other triggers | Validation |
-| --- | --- | --- | --- |
-| [Continuous Integration](../.github/workflows/ci.yml) | Yes | None configured | ESLint, Vitest, build |
-| [Playwright E2E Tests](../.github/workflows/playwright.yml) | Yes | None configured | Chromium, Firefox and WebKit functional and axe-core tests |
-| [Lighthouse CI](../.github/workflows/lighthouse.yml) | Yes | None configured | Local built-site mobile/desktop audits |
-| [Portfolio Docker Checks](../.github/workflows/docker.yml) | Yes | Selected `main` pushes affecting configured paths | Build and HTTP smoke-test Nginx image |
+| Workflow | Trigger | Validation and retained evidence |
+| --- | --- | --- |
+| [Continuous Integration](../.github/workflows/ci.yml) | PR to `main` | Strict install, lint, Vitest, TypeScript/Vite build and seven byte limits. Job logs. |
+| [Playwright E2E Tests](../.github/workflows/playwright.yml) | PR to `main` | Chromium, Firefox and WebKit functional and axe-core tests. Sanitized per-engine results. |
+| [Lighthouse CI](../.github/workflows/lighthouse.yml) | PR to `main` | Three local compiled-build runs per profile. Metadata gates, advisory metrics and HTML/JSON/numerical reports. |
+| [Portfolio Docker Checks](../.github/workflows/docker.yml) | PR to `main`, selected `main` pushes | Build and HTTP smoke-test the optional Nginx image. Job logs. |
+| [Storybook](../.github/workflows/storybook.yml) | PR to `main` | Typecheck, workshop build and isolated Chromium tests. Static artifact or failure diagnostics. |
+| [Visual Regression](../.github/workflows/visual-regression.yml) | PR to `main` | Canonical Chromium/Linux comparisons, integrity checks and negative proof. Sanitized proof metadata. |
 
-Each workflow is independent. Lighthouse creates **three runs per device profile**, with advisory category-score warnings and enforced metadata/collection checks; reports are uploaded to GitHub Actions artifacts for seven days. It measures the **local compiled build**, not public Vercel Production. Vercel Preview and Production deployment checks are independent of GitHub Actions.
-
-The repository's `main` branch is the integrated production branch. Earlier engineering changes generally used Issue → branch → Pull Request → checks → owner merge. The active ruleset was updated on **2026-11-23**: it continues to forbid deletion, force pushes and non-linear history, while PR and mandatory status-check requirements are disabled. This allows reviewed documentation commits directly to `main` without an Issue or PR. It also means that direct code changes do **not** automatically receive the PR-only CI checks, so maintainers must select and record appropriate validation. See [Contributing](../CONTRIBUTING.md).
+Artifacts have seven-day retention in these workflows. Lighthouse uses the local compiled site and its measurements have laboratory scope. Vercel Preview and Production are separate deployment checks. Docker provides a local static alternative. The [maintenance runbook](maintenance-runbook.md) explains evidence and rollback. See [Contributing](../CONTRIBUTING.md) for branch rules and the distinction between platform settings and documented review.
 
 ## Design Decisions and Related Documents
 
@@ -92,4 +92,4 @@ The repository's `main` branch is the integrated production branch. Earlier engi
 - [ADR 0004 — Accessible motion and mobile navigation](decisions/0004-accessible-motion-mobile-navigation.md)
 - [Use cases](use-cases.md) · [Quality and evidence](performance-and-quality.md) · [Documentation index](README.md)
 
-This document describes implemented portfolio behavior. Optional cross-browser coverage or future cloud experiments are **not** current production dependencies.
+See the [engineering case study](engineering-case-study.md) for the history of cross-browser coverage and remaining test boundaries.

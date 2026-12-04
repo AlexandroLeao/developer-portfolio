@@ -53,7 +53,7 @@ Prerequisites: Node.js **24** (CI baseline), npm and Git.
 ```bash
 git clone https://github.com/AlexandroLeao/developer-portfolio.git
 cd developer-portfolio
-npm ci
+npm ci --strict-peer-deps
 npm run dev
 ```
 
@@ -70,6 +70,7 @@ Open the local URL printed by Vite.
 | `npm run test:e2e` | Cross-browser and axe-core checks |
 | `npm run test:visual` | Production visual snapshots (canonical Linux environment; build first) |
 | `npm run build` | Type-check and build into `dist/` |
+| `npm run test:performance` | Enforce the seven byte budgets after the production build |
 | `npm run preview` | Preview the production build |
 | `npx playwright test --list` | List browser tests |
 
@@ -83,6 +84,7 @@ Install the required browsers before local tests. Run `npm run test:e2e -- --pro
 | `public/` | Static assets and résumés |
 | `e2e/` | Browser and accessibility regression tests |
 | `docs/` | Architecture, design system, decisions, roadmap and evidence |
+| `scripts/performance/` | Build budgets and numerical Lighthouse summaries |
 | `docker/`, `Dockerfile` | Optional local static container |
 | `.github/` | Workflows and issue templates |
 
@@ -94,6 +96,7 @@ Lighthouse results are laboratory measurements; automated accessibility checks d
 
 ## Documentation
 
+- [Engineering case study](docs/engineering-case-study.md), [competency matrix](docs/engineering-competencies.md) and [maintenance runbook](docs/maintenance-runbook.md).
 - [Documentation index](docs/README.md) — complete navigation.
 - [Architecture](docs/architecture.md) and [visitor use cases](docs/use-cases.md).
 - [Architecture decisions](docs/README.md#architecture-decisions) and [engineering roadmap](docs/engineering-roadmap.md).

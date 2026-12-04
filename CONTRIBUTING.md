@@ -15,7 +15,7 @@ These conventions apply to **`AlexandroLeao/developer-portfolio` only**. They su
 
 Record the objective, affected files, acceptance criteria and validation evidence in a commit message or change note. GitHub Issues are **optional tracking**, not a prerequisite for documentation or other scoped work. Use an Issue when a task needs discussion, coordination or a separate backlog.
 
-The `main` branch is the integrated production branch. On 2026-11-23, its active `Protect main branch` ruleset was verified to **block deletion, force pushes and non-linear history**; it **does not require PRs or status checks**. This allows reviewed direct commits, but removes automatic pre-merge CI enforcement for all change types, not just docs. Prefer an isolated branch for substantive code changes, validate locally and obtain review when appropriate. To create an optional working branch from a clean tree:
+The `main` branch is the integrated production branch. The 2026-11-23 checkpoint recorded deletion and force-push protection and linear history. A GitHub branch-rules API check on 2026-12-04 returned those same three active rules. That API response did not list mandatory PR or status-check rules. Stage review and acceptance still apply. Use an isolated branch and draft PR for roadmap work. To create a working branch from a clean tree:
 
 ```bash
 git status
@@ -67,10 +67,11 @@ Do not assume a successful Preview or Actions status proves a complete public-si
 ### Commands
 
 ```bash
-npm ci
+npm ci --strict-peer-deps
 npm run lint
 npm run test
 npm run build
+npm run test:performance
 ```
 
 Additional commands:
@@ -80,6 +81,8 @@ Additional commands:
 - `npx playwright test --list` — enumerate tests without launching a browser.
 - `npx playwright install --with-deps chromium firefox webkit` — install the full browser matrix.
 - `npm run test:e2e` — functional and axe-core checks on all three engines. Pass `-- --project=chromium`, `-- --project=firefox` or `-- --project=webkit` to select one.
+- `npx playwright test --list` — list the browser cases.
+- `npm run test:performance` — check build byte budgets after `npm run build`. Review any proposed limit change with measurements and negative/recovery evidence in a PR.
 - `npm run preview` — inspect the built site.
 - `bash docker/smoke.sh` — optional local container validation.
 
@@ -99,9 +102,9 @@ Open `http://127.0.0.1:8080/`. Stop the container with `docker stop developer-po
 
 ## Documentation-only Work Without Actions Runs
 
-The repository currently defines six GitHub Actions workflows triggered by Pull Requests targeting `main`: [CI](.github/workflows/ci.yml), [Playwright](.github/workflows/playwright.yml), [Lighthouse](.github/workflows/lighthouse.yml), [Docker](.github/workflows/docker.yml), [Storybook](.github/workflows/storybook.yml) and [Visual Regression](.github/workflows/visual-regression.yml). Docker also runs on specified changes pushed to `main`. **Creating a PR is not an Actions execution; running jobs is what uses runner resources.** The standard `ubuntu-latest` runners are free for this public repository, although unnecessary execution still wastes resources.
+The repository currently defines six GitHub Actions workflows triggered by Pull Requests targeting `main`: [CI](.github/workflows/ci.yml), [Playwright](.github/workflows/playwright.yml), [Lighthouse](.github/workflows/lighthouse.yml), [Docker](.github/workflows/docker.yml), [Storybook](.github/workflows/storybook.yml) and [Visual Regression](.github/workflows/visual-regression.yml). Docker also runs on specified changes pushed to `main`. **Creating a PR is not an Actions execution; running jobs is what uses runner resources.** CI, Lighthouse and visual comparison pin Node 24.22.3. Playwright E2E and Storybook select Node 24. Docker uses its own build image.
 
-To publish a strictly documentation-only change without starting these workflows:
+For a separately authorized direct documentation update, use the scoped procedure below. Roadmap milestones use a PR with the agreed checks. The [maintenance runbook](docs/maintenance-runbook.md) details validation by change type.
 
 1. Optionally work on a standalone `docs/` branch with **no open PR**; direct commits to `main` are permitted by the currently active ruleset.
 2. Confirm that only Markdown or documentation artifacts changed; do not edit application, dependencies, workflow or deployment settings as part of a docs-only correction.
@@ -111,7 +114,7 @@ To publish a strictly documentation-only change without starting these workflows
 
 ### Publishing changes to `main`
 
-**Ruleset state verified 2026-11-23:** deletion protection, linear-history requirement and force-push blocking remain enabled. The previous *Require a pull request before merging* and *Require status checks to pass* rules are disabled. This permits direct commits, but is a repository-wide policy, **not a docs-only exemption**. Re-check the ruleset before future work because it can change.
+**Historical ruleset checkpoint on 2026-11-23:** deletion protection, linear-history requirement and force-push blocking remain enabled. The previous *Require a pull request before merging* and *Require status checks to pass* rules are disabled. This permits direct commits, but is a repository-wide policy, **not a docs-only exemption**. Re-check the ruleset before future work because it can change.
 
 For changes to application code, dependencies, workflows or deployment configuration, continue to run the relevant local checks and use a review branch/PR where useful. A direct push does not automatically run `ci.yml`, `playwright.yml`, `lighthouse.yml`, `storybook.yml` or `visual-regression.yml`: those workflows are currently PR-triggered. Docker runs only for the configured paths on `main`. Do not describe such untested changes as verified.
 

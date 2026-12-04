@@ -33,3 +33,13 @@ UI components inherit the [theme roles](design-system.md#semantic-design-tokens)
 | Project selector and carousel | Four project records, mobile selected ID, desktop track with hover/focus/arrow/visibility state. | Below `lg`, pressed selector pills and single visible panel. From `lg`, two named controls and moving cards, with reduced-motion behavior and labeled cards/dialogs. | [Browser navigation](../e2e/portfolio.e2e.ts), [layout](../e2e/accessibility-and-layout.e2e.ts). Narrow track and desktop arrow interactions. |
 | Certifications controls and education/complementary cards | Featured/all view, category filters and visible result set, education summary and complementary topic cards. | Toggle button groups expose pressed state and controlled result region, wrapping filters at `sm`, cards 1/2/3 columns. Localized credential copy and theme roles. | [App unit](../src/App.test.tsx), [axe](../e2e/axe-accessibility.e2e.ts). Featured and category-filtered collections. |
 | Back-to-top and reveal | Scroll direction/position determine indicator and reveal state. | Localized anchor, hidden control removed from focus order, visible control has primary outline. Motion is reduced as described in the design system. | [App unit](../src/App.test.tsx), [reduced-motion browser](../e2e/accessibility-and-layout.e2e.ts). Scroll fixture when testing the full page. |
+
+## DP-06 component states
+
+| Component | Integrated state contract |
+| --- | --- |
+| [App](../src/App.tsx) | The first keyboard stop is the translated skip link. Activation focuses the main landmark. |
+| [Header](../src/components/Header.tsx) | Mobile navigation exposes disclosure state, scrolls at short heights and preserves reachable focus. Locale selection is visibly distinct in dark mode. |
+| [ContactModal](../src/components/ContactModal.tsx) | Opening focuses the dialog and sets background siblings inert. Closing removes only its own inert attributes and restores the opener when available. |
+
+These describe the integrated React behavior. The dated [Figma](figma-design-system.md) and [Storybook](storybook.md) checkpoints retain their own validation scope.

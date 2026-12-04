@@ -10,12 +10,22 @@ Notable changes to **Developer Portfolio** are recorded here. The file follows t
 
 ### Added
 
+- Add DP-07 deterministic build budgets and profile-specific Lighthouse warnings with numerical artifacts. The integrated build remains byte-identical to its reference. Field CWV remains unverified and public Lighthouse was blocked in the measuring environment. [DP-07 evidence](docs/evidence/dp-07/README.md)
+
+### Changed
+
+- Integrate DP-06 keyboard, landmark, dialog isolation and rendered-contrast remediations. Review covered selected flows and criteria. [DP-06 evidence](docs/evidence/dp-06/README.md)
+
+### Quality
+
 - Extend the portfolio Playwright suite to Chromium, Firefox and WebKit with independent CI jobs and per-engine results. [DP-04 evidence](docs/evidence/dp-04/README.md)
 
 - Add a dedicated [visual regression suite](docs/evidence/dp-05/README.md) for nine public production viewport states in canonical Chromium Linux; no new dependencies.
 - Add an isolated [Storybook workshop](docs/storybook.md) for the existing portfolio components with Canvas examples, Docs, locale and theme controls, and Chromium checks.
 
 ### Documentation
+
+- Reconcile the DP-06 and DP-07 closeouts. The DP-08 candidate adds an engineering case study, a competency matrix and a maintenance runbook for independent review. These records accompany the existing v1.0.0 release history. [DP-08 evidence](docs/evidence/dp-08/README.md)
 
 - Add the DP-01 design system and component inventory with SHA-linked Chromium reference captures. Record DP-01 through DP-08 in the engineering roadmap.
 - Complete and integrate the representative editable Figma design system (DP-02), with [native execution and acceptance evidence](docs/evidence/dp-02/native-execution.md), via [PR #129](https://github.com/AlexandroLeao/developer-portfolio/pull/129). Prototype playback is owner-reported; residual evidence limitations remain documented.

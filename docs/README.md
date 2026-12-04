@@ -17,8 +17,12 @@ The root [README](../README.md) introduces the product and local setup. The docu
 | [DP-02 acceptance evidence](evidence/dp-02/native-execution.md) | Native execution, static visual review and acceptance limits | Dated diagnostic, receipt and review records |
 | [Architecture](architecture.md) | Component boundaries, state, data flow, delivery architecture | `src/`, `package.json`, workflows |
 | [Visitor use cases](use-cases.md) | Supported visitor interactions and constraints | App/components and browser tests |
-| [DP-07 performance](evidence/dp-07/README.md) | Lab baseline, field availability, runtime diagnostics and regression budgets | Draft candidate and measured build evidence |
-| [DP-06 advanced accessibility](evidence/dp-06/README.md) | Review, contrast samples, keyboard findings and WCAG coverage | Draft candidate and release evidence |
+| [Engineering case study](engineering-case-study.md) | Decisions, verified outcomes and evidence limits | Integrated milestone records |
+| [Engineering competencies](engineering-competencies.md) | Demonstrated activities, evidence and verification scope | Source and dated validation |
+| [Maintenance runbook](maintenance-runbook.md) | Local gates, operations and rollback | Manifest, workflows and ruleset |
+| [DP-08 reconciliation](evidence/dp-08/README.md) | Milestone ledger and documentary acceptance | GitHub and repository evidence |
+| [DP-07 performance](evidence/dp-07/README.md) | Lab baseline, field availability, runtime diagnostics and regression budgets | Integrated milestone and measured build evidence |
+| [DP-06 advanced accessibility](evidence/dp-06/README.md) | Review, contrast samples, keyboard findings and WCAG coverage | Integrated milestone and review evidence |
 | [DP-05 visual regression](evidence/dp-05/README.md) | Snapshot provenance, comparison policy and maintenance | Versioned PNGs, manifest and visual CI |
 | [DP-04 browser matrix](evidence/dp-04/README.md) | Compatibility coverage, execution evidence and CI policy | Playwright and workflow reports |
 | [Performance and quality](performance-and-quality.md) | Test strategy, audit interpretation, dated baseline links | Test code, CI configuration, archived reports |
