@@ -12,3 +12,11 @@ Integrated baseline `a177eff9036548c4f3903b8eca6af40514a885cb`. The regular cano
 ## Hypotheses and disposition
 
 Compare repeated samples and environment metadata before changing a variable. Rounded control borders, subpixel geometry, font rasterization and compositor state are hypotheses, not findings. Preserve production rendering and existing test contracts. Remove temporary matrix before any proposed integration; do not merge diagnostic candidate. If samples do not reproduce failure, retain INCONCLUSIVE and report the denominator, not a resolved issue. No arbitrary reruns, automatic snapshots or new permanent workflow. #143 remains open.
+
+## First bounded experiment — 2026-12-04
+
+[Run 47419706691](https://github.com/AlexandroLeao/developer-portfolio/actions/runs/47419706691): each of three independent jobs passed 5/5 mobile comparisons and both compact/desktop controls (21/21 overall). Sample 1 AMD EPYC 9V74, samples 2–3 Intel Xeon 6975P-C. The unchanged ordinary nine-state gate separately failed compact Light/PT (8/9 passed), again 20 classified/50 raw, delta 1, bounds [920,24,986,26], all delta1. This reproduces the known signature, but the targeted comparisons did not reproduce it. No CPU-specific or order-specific cause established. No rerun of this failed gate. The actual baseline images show the affected region near the upper rounded borders of the theme and mobile-menu controls; this is geometric localization, not proof of root cause.
+
+## Second experiment (temporary)
+
+[Chromium source](https://chromium.googlesource.com/chromium/src/+/lkgr/content/public/common/content_switches.cc) describes `--disable-skia-runtime-opts` as selecting a baseline CPU code path for web tests. Compare the default and baseline-Skia launch paths, one complete nine-state suite per arm on each of three independent canonical runners; alternate order on sample 2. The flag is used only in the disposable checkout, with no committed test configuration or image change. All failures remain visible; restore config and check hashes. Do not promote the option if it changes expected rendering, if evidence is inconclusive, or without separate reviewed validation including negative proofs. No application changes.

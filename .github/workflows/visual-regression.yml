@@ -81,22 +81,32 @@ jobs:
           fc-list | sort | sha256sum
           node visual-tests/snapshot-manifest.mjs
       - run: npm run build
-      - name: Repeat unchanged mobile comparison five times
-        id: mobile
+      - name: Paired complete-suite rasterization experiment
+        env:
+          SAMPLE: ${{ matrix.sample }}
         run: |
-          npm run test:visual -- --grep 'home-375-light-pt' --repeat-each=5
-      - name: Mobile numerical diagnostics
-        if: always() && steps.mobile.outcome == 'failure'
-        run: node visual-tests/diagnose-diff.mjs
-      - name: Compare compact and desktop controls
-        id: controls
-        if: "!cancelled()"
-        run: npm run test:visual -- --grep 'home-(1024|1440)-light-pt'
-      - name: Control numerical diagnostics
-        if: always() && steps.controls.outcome == 'failure'
-        run: node visual-tests/diagnose-diff.mjs
-      - name: Verify committed baselines remain intact
-        if: "!cancelled()"
-        run: |
+          set -euo pipefail
+          config=visual-tests/playwright.config.ts
+          cp "$config" "$RUNNER_TEMP/original-visual-config.ts"
+          trap 'cp "$RUNNER_TEMP/original-visual-config.ts" "$config"' EXIT
+          modes=(default baseline-skia)
+          if [ "$SAMPLE" = 2 ]; then modes=(baseline-skia default); fi
+          failed=0
+          for mode in "${modes[@]}"; do
+            cp "$RUNNER_TEMP/original-visual-config.ts" "$config"
+            if [ "$mode" = baseline-skia ]; then
+              node --input-type=module -e "import fs from 'node:fs';const p=process.argv[1];const s=fs.readFileSync(p,'utf8');const target='    ...devices[\\'Desktop Chrome\\'],';if(!s.includes(target))throw Error('Config anchor missing');fs.writeFileSync(p,s.replace(target,target+'\\n    launchOptions: { args: [\\'--disable-skia-runtime-opts\\'] },'))" "$config"
+            fi
+            echo "VISUAL_PROBE_MODE $mode"
+            code=0
+            npm run test:visual || code=$?
+            echo "VISUAL_PROBE_RESULT $mode exit=$code"
+            if [ "$code" != 0 ]; then
+              failed=1
+              node visual-tests/diagnose-diff.mjs
+            fi
+          done
+          cp "$RUNNER_TEMP/original-visual-config.ts" "$config"
           node visual-tests/snapshot-manifest.mjs
-          git diff --exit-code -- visual-tests/snapshots
+          git diff --exit-code -- visual-tests
+          exit "$failed"
