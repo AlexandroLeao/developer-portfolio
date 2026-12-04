@@ -98,7 +98,7 @@ Open `http://127.0.0.1:8080/`. Stop the container with `docker stop developer-po
 
 ## Documentation-only Work Without Actions Runs
 
-The repository currently defines five GitHub Actions workflows triggered by Pull Requests targeting `main`: [CI](.github/workflows/ci.yml), [Playwright](.github/workflows/playwright.yml), [Lighthouse](.github/workflows/lighthouse.yml) [Docker](.github/workflows/docker.yml) and [Storybook](.github/workflows/storybook.yml). Docker also runs on specified changes pushed to `main`. **Creating a PR is not an Actions execution; running jobs is what uses runner resources.** The standard `ubuntu-latest` runners are free for this public repository, although unnecessary execution still wastes resources.
+The repository currently defines five GitHub Actions workflows triggered by Pull Requests targeting `main`: [CI](.github/workflows/ci.yml), [Playwright](.github/workflows/playwright.yml), [Lighthouse](.github/workflows/lighthouse.yml), [Docker](.github/workflows/docker.yml) and [Storybook](.github/workflows/storybook.yml). Docker also runs on specified changes pushed to `main`. **Creating a PR is not an Actions execution; running jobs is what uses runner resources.** The standard `ubuntu-latest` runners are free for this public repository, although unnecessary execution still wastes resources.
 
 To publish a strictly documentation-only change without starting these workflows:
 
