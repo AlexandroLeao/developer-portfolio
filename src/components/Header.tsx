@@ -28,6 +28,7 @@ function Header({ language, onLanguageChange }: HeaderProps) {
   )
 
   const headerRef = useRef<HTMLElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   // Aplica e salva o tema escolhido.
   useEffect(() => {
@@ -41,6 +42,9 @@ function Header({ language, onLanguageChange }: HeaderProps) {
 
     function handleEscape(event: KeyboardEvent) {
       if (event.key === 'Escape') {
+        if (headerRef.current?.contains(document.activeElement)) {
+          menuButtonRef.current?.focus()
+        }
         setIsMenuOpen(false)
       }
     }
@@ -171,6 +175,11 @@ function Header({ language, onLanguageChange }: HeaderProps) {
   return (
     <header
       ref={headerRef}
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          closeMenu()
+        }
+      }}
       className={`smart-header fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
         isScrolled
           ? 'border-(--color-border) shadow-sm backdrop-blur-md'
@@ -221,7 +230,7 @@ function Header({ language, onLanguageChange }: HeaderProps) {
             <div
               role="group"
               aria-label={text.language}
-              className="flex items-center rounded-full border border-(--color-border) bg-(--color-surface) p-1"
+              className="language-switch flex items-center rounded-full border border-(--color-border) bg-(--color-surface) p-1"
             >
               <button
                 type="button"
@@ -285,6 +294,7 @@ function Header({ language, onLanguageChange }: HeaderProps) {
 
             {/* BOTÃO DO MENU MOBILE */}
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() =>
                 setIsMenuOpen((current) => !current)
@@ -318,8 +328,9 @@ function Header({ language, onLanguageChange }: HeaderProps) {
         {/* NAVEGAÇÃO RESPONSIVA */}
         <div
           id="mobile-navigation"
+          tabIndex={-1}
           hidden={!isMenuOpen}
-          className={`mt-4 rounded-2xl border border-(--color-border) bg-(--color-surface) p-3 shadow-lg xl:hidden ${
+          className={`mt-4 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-2xl border border-(--color-border) bg-(--color-surface) p-3 shadow-lg xl:hidden ${
             isMenuOpen ? 'block' : 'hidden'
           }`}
         >

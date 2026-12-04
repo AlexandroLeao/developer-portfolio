@@ -35,9 +35,9 @@
     "name": "home-1440-dark-en.png",
     "width": 1440,
     "height": 900,
-    "bytes": 177880,
-    "sha256": "d90676b5e803fc7118f3d71333785b0741813e11339349748f61f0217807fe65",
-    "blob": "507750f87ba29f5c86b2678feda918946010b47a"
+    "bytes": 178408,
+    "sha256": "71e7a8a6704d71a49b1444a26fafd10e8f28527dee34c5ad098c38ab92f449ad",
+    "blob": "ef0c86da281a6debf0eedc581d15f7b8845752e9"
   },
   {
     "name": "home-1440-light-pt.png",
@@ -51,9 +51,9 @@
     "name": "home-375-dark-en.png",
     "width": 375,
     "height": 812,
-    "bytes": 92254,
-    "sha256": "8aa199d00ea1416e9c3e99651251ef42734d68da01d18c020c10c727fec7b534",
-    "blob": "a16f14a61dc0e43e2d2d7810430dd50a09b334e0"
+    "bytes": 92681,
+    "sha256": "ffd7545ad48b1ec241c94a2c4de7361f343e34a7b8e2c6fcf6016c47f610dced",
+    "blob": "1fed933e63cef698f066b4584f5b3b98fd633286"
   },
   {
     "name": "home-375-light-pt.png",
@@ -67,8 +67,8 @@
     "name": "menu-375-dark-en.png",
     "width": 375,
     "height": 812,
-    "bytes": 88880,
-    "sha256": "7569eaaee665b285a0e0fbe48e477e022a07b39d26cb60865735008ff90f2fa9",
-    "blob": "459e7b9f9b7efb69b6f15fc1f70548d41be36449"
+    "bytes": 89291,
+    "sha256": "2fa91f77bfe0d8c9f9d5c43509e284ed34283bce43efae4fa3a1b0890a71fada",
+    "blob": "8aa1dc9a808d460b20289ddfa0495102747a3698"
   }
 ]
