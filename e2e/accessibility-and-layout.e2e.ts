@@ -133,12 +133,26 @@ test('contains the expanded AMI-108 catalog and details on mobile and desktop in
         language === 'pt' ? /Inteligência Artificial/ : /Artificial Intelligence/,
         /Cloud & DevOps/,
         language === 'pt' ? /Qualidade & Testes/ : /Quality & Testing/,
+        language === 'pt' ? /Engenharia & Ferramentas/ : /Engineering & Tools/,
         language === 'pt' ? 'Observabilidade' : 'Observability',
       ]) {
         await nav.getByRole('button', { name: category }).click()
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
         expect(overflow).toBeLessThanOrEqual(1)
       }
+      await nav.getByRole('button', { name: language === 'pt' ? /Qualidade & Testes/ : /Quality & Testing/ }).click()
+      for (const name of ['React Testing Library', 'axe-core', 'Lighthouse', 'Visual Regression', 'Performance Budgets']) {
+        await page.getByRole('button', { name, exact: true }).click()
+        await expect(page.locator('#technology-detail-panel')).toContainText(language === 'pt' ? 'Implementei' : 'Implemented')
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+      }
+      await nav.getByRole('button', { name: language === 'pt' ? /Engenharia & Ferramentas/ : /Engineering & Tools/ }).click()
+      for (const name of ['Vite', 'ESLint', 'Figma', 'Storybook', 'Design System']) {
+        await page.getByRole('button', { name, exact: true }).click()
+        await expect(page.locator('#technology-detail-panel')).toContainText(language === 'pt' ? 'Implementei' : 'Implemented')
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+      }
+      await nav.getByRole('button', { name: language === 'pt' ? 'Observabilidade' : 'Observability' }).click()
       await page.getByRole('button', { name: 'OpenTelemetry', exact: true }).click()
       await expect(page.locator('#technology-detail-panel')).toContainText(language === 'pt' ? 'Laboratório validado' : 'Validated lab')
       if (width < 1024) await page.locator('#project-option-ami-108').click()

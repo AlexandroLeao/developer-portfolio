@@ -16,6 +16,8 @@ Notable changes to **Developer Portfolio** are recorded here. The file follows t
 
 ### Changed
 
+- Refresh the bilingual technology catalog with ten evidenced portfolio engineering skills and local verified icons. Update existing delivery and testing descriptions; retain seven categories, existing interactions, evidence distinctions, showcased project records and visual baselines.
+
 - Integrate DP-06 keyboard, landmark, dialog isolation and rendered-contrast remediations. Review covered selected flows and criteria. [DP-06 evidence](docs/evidence/dp-06/README.md)
 
 ### Quality

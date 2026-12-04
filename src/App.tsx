@@ -545,8 +545,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'devicon-githubactions-plain',
         evidence: 'implemented',
         description: {
-          pt: 'Implementei workflows de GitHub Actions para lint, testes automatizados, builds, acessibilidade, Lighthouse e validação de contêineres e serviços.',
-          en: 'I build GitHub Actions workflows for linting, automated tests, builds, accessibility, Lighthouse, and container and service checks.',
+          pt: 'Implementei workflows de GitHub Actions para lint, builds, testes automatizados, acessibilidade, regressão visual, Storybook, performance e validação de contêineres.',
+          en: 'I build GitHub Actions workflows for linting, builds, automated tests, accessibility, visual regression, Storybook, performance, and container checks.',
         },
       },
       {
@@ -641,8 +641,58 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'scan-eye',
         evidence: 'implemented',
         description: {
-          pt: 'Utilizo Playwright em testes E2E com Supabase local isolado e ampliei a validação em laboratório para Chromium, Firefox e WebKit.',
-          en: 'I use Playwright for E2E tests with isolated local Supabase and extended lab validation to Chromium, Firefox, and WebKit.',
+          pt: 'Utilizo Playwright para testes E2E com Supabase local isolado, validação em Chromium, Firefox e WebKit e comparação de capturas de referência.',
+          en: 'I use Playwright for E2E tests with isolated local Supabase, validation in Chromium, Firefox, and WebKit, and reference screenshot comparisons.',
+        },
+      },
+      {
+        id: 'testing-library',
+        name: 'React Testing Library',
+        icon: 'brand-testinglibrary',
+        evidence: 'implemented',
+        description: {
+          pt: 'Utilizo React Testing Library para testar componentes por meio de consultas semânticas, eventos de usuário e resultados observáveis.',
+          en: 'I use React Testing Library to test components through semantic queries, user events, and observable outcomes.',
+        },
+      },
+      {
+        id: 'axe-core',
+        name: 'axe-core',
+        icon: 'accessibility',
+        evidence: 'implemented',
+        description: {
+          pt: 'Integro axe-core aos testes de navegador para detectar violações automatizáveis de acessibilidade em estados representativos da interface.',
+          en: 'I integrate axe-core into browser tests to detect automatable accessibility violations in representative UI states.',
+        },
+      },
+      {
+        id: 'lighthouse',
+        name: 'Lighthouse',
+        icon: 'brand-lighthouse',
+        evidence: 'implemented',
+        description: {
+          pt: 'Utilizo Lighthouse CI para avaliar builds em perfis mobile e desktop, comparar métricas de laboratório e registrar relatórios.',
+          en: 'I use Lighthouse CI to assess builds in mobile and desktop profiles, compare lab metrics, and record reports.',
+        },
+      },
+      {
+        id: 'visual-regression',
+        name: 'Visual Regression',
+        icon: 'monitor-check',
+        evidence: 'implemented',
+        description: {
+          pt: 'Aplico regressão visual com capturas de referência versionadas, comparações automatizadas e verificações de integridade das baselines.',
+          en: 'I apply visual regression testing with versioned reference screenshots, automated comparisons, and baseline integrity checks.',
+        },
+      },
+      {
+        id: 'performance-budgets',
+        name: 'Performance Budgets',
+        icon: 'chart-no-axes-combined',
+        evidence: 'implemented',
+        description: {
+          pt: 'Defino limites de tamanho para JavaScript, CSS, fontes e imagens e automatizo sua verificação no processo de build.',
+          en: 'I define size budgets for JavaScript, CSS, fonts, and images and automate their verification in the build process.',
         },
       },
       {
@@ -740,8 +790,8 @@ const technologyCategories: TechnologyCategory[] = [
         icon: 'devicon-github-original',
         evidence: 'implemented',
         description: {
-          pt: 'Utilizo GitHub para hospedar repositórios, documentar projetos e colaborar no desenvolvimento.',
-          en: 'I use GitHub to host repositories, document projects, and collaborate on development.',
+          pt: 'Utilizo GitHub para versionar entregas, organizar issues e pull requests, registrar revisões e manter histórico de alterações.',
+          en: 'I use GitHub to version deliveries, organize issues and pull requests, record reviews, and maintain change history.',
         },
       },
       {
@@ -795,13 +845,63 @@ const technologyCategories: TechnologyCategory[] = [
         },
       },
       {
+        id: 'vite',
+        name: 'Vite',
+        icon: 'brand-vite',
+        evidence: 'implemented',
+        description: {
+          pt: 'Utilizo Vite para desenvolvimento frontend, integração com TypeScript e React, e geração de builds estáticos otimizados.',
+          en: 'I use Vite for frontend development, TypeScript and React integration, and optimized static builds.',
+        },
+      },
+      {
+        id: 'eslint',
+        name: 'ESLint',
+        icon: 'brand-eslint',
+        evidence: 'implemented',
+        description: {
+          pt: 'Configuro ESLint para verificar padrões de código, regras de TypeScript e React, integrando a análise estática à CI.',
+          en: 'I configure ESLint to check code conventions, TypeScript and React rules, and integrate static analysis into CI.',
+        },
+      },
+      {
+        id: 'figma',
+        name: 'Figma',
+        icon: 'brand-figma',
+        evidence: 'implemented',
+        description: {
+          pt: 'Utilizo Figma para estruturar componentes, variantes, tokens visuais e protótipos de fluxos responsivos.',
+          en: 'I use Figma to structure components, variants, visual tokens, and responsive flow prototypes.',
+        },
+      },
+      {
+        id: 'storybook',
+        name: 'Storybook',
+        icon: 'brand-storybook',
+        evidence: 'implemented',
+        description: {
+          pt: 'Utilizo Storybook para documentar e validar componentes isolados, seus estados, temas, idiomas e interações.',
+          en: 'I use Storybook to document and validate isolated components, their states, themes, languages, and interactions.',
+        },
+      },
+      {
+        id: 'design-system',
+        name: 'Design System',
+        icon: 'layers',
+        evidence: 'implemented',
+        description: {
+          pt: 'Estruturo design systems com tokens semânticos, componentes reutilizáveis e documentação de estados para manter consistência entre design e implementação.',
+          en: 'I structure design systems with semantic tokens, reusable components, and state documentation to keep design and implementation consistent.',
+        },
+      },
+      {
         id: 'ux-ui',
         name: 'UX/UI Design',
         icon: 'palette',
         evidence: 'studied',
         description: {
-          pt: 'Estudei design centrado no usuário, arquitetura da informação, prototipação e testes de usabilidade.',
-          en: 'I studied user-centered design, information architecture, prototyping, and usability testing.',
+          pt: 'Estudei design centrado no usuário, arquitetura da informação e testes de usabilidade, e aplico prototipação e composição de interfaces responsivas.',
+          en: 'I studied user-centered design, information architecture, and usability testing, and apply prototyping and responsive interface composition.',
         },
       },
     ],
