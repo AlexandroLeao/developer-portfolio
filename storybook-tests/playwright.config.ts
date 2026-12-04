@@ -12,7 +12,10 @@ export default defineConfig({
     reducedMotion: 'reduce',
   },
   webServer: {
-    command: 'npm exec -- vite preview --outDir storybook-static --host 127.0.0.1 --port 6007 --strictPort',
+    command: 'npm run preview:storybook',
+    cwd: '..',
+    stdout: 'pipe',
+    stderr: 'pipe',
     url: 'http://127.0.0.1:6007/iframe.html',
     reuseExistingServer: false,
     timeout: 30_000,
