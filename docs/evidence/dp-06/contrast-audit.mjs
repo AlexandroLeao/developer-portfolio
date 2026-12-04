@@ -29,7 +29,8 @@ for (const engine of [chromium, firefox, webkit]) {
         let builder = new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         if (state === 'contact') builder = builder.include('[role="dialog"]')
         const audit = await builder.analyze()
-        for (const [i,node] of (audit.incomplete.find(rule => rule.id === 'color-contrast')?.nodes ?? []).entries()) {
+        const nodes = audit.incomplete.find(rule => rule.id === 'color-contrast')?.nodes ?? []
+        const samples = await Promise.all(nodes.map(async node => {
           const locator = page.locator(node.target[0])
           const item = await locator.evaluate(el => {
             const context = []
@@ -51,10 +52,22 @@ for (const engine of [chromium, firefox, webkit]) {
             section: el.closest('section')?.id,
             index: el.parentElement ? Array.from(el.parentElement.children).indexOf(el) : -1,
             desc: el.id === 'contact-modal-description',
+            track: el.closest('[data-mobile-selection-track]') !== null,
           }))
+          return { locator, item, reason, identified }
+        }))
+        if (state === 'menu') await page.keyboard.press('Escape')
+
+        for (const [i, { locator, item, reason, identified }] of samples.entries()) {
+          const metadata = { locale, state, i, reason, identified, ...item }
+          // Extra nodes may contain differently colored text runs. A single foreground
+          // would give a misleading pixel ratio, so report them for separate review.
+          if (!identified.desc && !(identified.section === 'certifications' && identified.track && item.tag === 'button')) {
+            console.log(JSON.stringify({ ...metadata, measurement: 'NEEDS MANUAL REVIEW' }))
+            continue
+          }
           if (state === 'menu') {
-            await page.keyboard.press('Escape')
-            await locator.scrollIntoViewIfNeeded()
+            await locator.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }))
           }
           const area = await locator.evaluate(el => {
             const range = document.createRange()
@@ -97,7 +110,7 @@ for (const engine of [chromium, firefox, webkit]) {
             return {total:data.length/4, min, distinct:Object.keys(colors).length,
               mostCommon:Object.entries(colors).sort((a,b)=>b[1]-a[1]).slice(0,5)}
           },{png:png.toString('base64'),color:item.color})
-          console.log(JSON.stringify({locale,state,i,reason,identified,pixels,...item}))
+          console.log(JSON.stringify({ ...metadata, pixels }))
         }
         await context.close()
       }

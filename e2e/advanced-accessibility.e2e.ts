@@ -200,3 +200,19 @@ test('DP06 mobile disclosure keeps focused links reachable in a short viewport',
   await page.keyboard.press('Escape')
   await expect(nextControl).toBeFocused()
 })
+
+test('DP06 dark language selection has a distinct visible indicator', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await start(page, 'pt', 'dark')
+  await page.emulateMedia({ colorScheme: 'light' })
+  const portuguese = page.getByRole('button', { name: 'PT', exact: true })
+  const english = page.getByRole('button', { name: 'EN', exact: true })
+  // The contrasting inset ring distinguishes selection from the separate focus outline.
+  const selectedRing = /(?=.*rgb\(81, 199, 184\))(?=.*0px 0px 0px 2px)(?=.*inset)/
+  await expect(portuguese).toHaveCSS('box-shadow', selectedRing)
+  await expect(english).not.toHaveCSS('box-shadow', selectedRing)
+  await english.click()
+  await expect(english).toHaveAttribute('aria-pressed', 'true')
+  await expect(english).toHaveCSS('box-shadow', selectedRing)
+  await expect(portuguese).not.toHaveCSS('box-shadow', selectedRing)
+})

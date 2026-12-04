@@ -54,6 +54,11 @@ html:has(:is(main, footer) :focus-visible) {
   scroll-padding-top: 6rem;
 }
 
+/* Distinguish active language from focus on the dark selector surface. */
+:root.dark .language-switch button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+
 /* Animação sutil apenas em dispositivos com hover e movimento permitido. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .nav-hover-lift:hover,

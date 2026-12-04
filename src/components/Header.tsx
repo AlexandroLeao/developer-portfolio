@@ -230,7 +230,7 @@ function Header({ language, onLanguageChange }: HeaderProps) {
             <div
               role="group"
               aria-label={text.language}
-              className="flex items-center rounded-full border border-(--color-border) bg-(--color-surface) p-1"
+              className="language-switch flex items-center rounded-full border border-(--color-border) bg-(--color-surface) p-1"
             >
               <button
                 type="button"
