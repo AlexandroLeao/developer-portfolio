@@ -104,10 +104,12 @@ for (const locale of ['pt', 'en'] as const) {
     await audit(page, locale + ' dark mobile contact dialog', '[role="dialog"]')
     // Modal must prevent programmatic focus of the inactive background as well as Tab escape.
     await trigger.evaluate(el => el.focus())
+    expect(await trigger.evaluate(el => Boolean(el.closest('[inert]')))).toBe(true)
     expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true)
     await page.keyboard.press('Escape')
     await expect(dialog).not.toBeVisible()
     await expect(trigger).toBeFocused()
+    expect(await trigger.evaluate(el => Boolean(el.closest('[inert]')))).toBe(false)
   })
 }
 
@@ -130,3 +132,19 @@ test('DP06 semantic landmarks and sampled minimum target sizes', async ({ page }
     expect(box!.height).toBeGreaterThanOrEqual(24)
   }
 })
+
+for (const language of ['pt', 'en'] as const) {
+  test('DP06 keyboard bypass and visible focus — ' + language, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await start(page, language, 'light')
+    await page.keyboard.press('Tab')
+    const skip = page.getByRole('link', { name: language === 'pt' ? 'Pular para o conteúdo principal' : 'Skip to main content' })
+    await expect(skip).toBeFocused()
+    await expect(skip).toBeInViewport()
+    await expect(skip).toHaveCSS('outline-style', 'solid')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('main')).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(page.locator('[aria-labelledby="hero-title"]').getByRole('button', { name: language === 'pt' ? 'Entrar em contato' : 'Get in touch' })).toBeFocused()
+  })
+}

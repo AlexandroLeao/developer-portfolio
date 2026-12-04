@@ -105,6 +105,23 @@ export default function ContactModal({
     document.body.style.overflow = 'hidden'
     closeButtonRef.current?.focus()
 
+    // Keep every background branch inert, including when embedded in a Storybook fixture.
+    // Preserve pre-existing inert attributes; restore them before returning focus.
+    const background: HTMLElement[] = []
+    let branch: HTMLElement | null = dialogRef.current?.parentElement ?? null
+    while (branch && branch !== document.body) {
+      const parent: HTMLElement | null = branch.parentElement
+      if (!parent) break
+      for (const sibling of Array.from(parent.children)) {
+        if (sibling instanceof HTMLElement && sibling !== branch &&
+            !sibling.hasAttribute('inert') && !sibling.matches('script, style, link, template')) {
+          sibling.setAttribute('inert', '')
+          background.push(sibling)
+        }
+      }
+      branch = parent
+    }
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault()
@@ -161,6 +178,7 @@ export default function ContactModal({
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = previousBodyOverflow
+      for (const element of background) element.removeAttribute('inert')
       previousActiveElement?.focus()
     }
   }, [isOpen])

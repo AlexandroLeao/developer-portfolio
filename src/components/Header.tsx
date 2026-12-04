@@ -28,6 +28,7 @@ function Header({ language, onLanguageChange }: HeaderProps) {
   )
 
   const headerRef = useRef<HTMLElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   // Aplica e salva o tema escolhido.
   useEffect(() => {
@@ -41,6 +42,9 @@ function Header({ language, onLanguageChange }: HeaderProps) {
 
     function handleEscape(event: KeyboardEvent) {
       if (event.key === 'Escape') {
+        if (headerRef.current?.contains(document.activeElement)) {
+          menuButtonRef.current?.focus()
+        }
         setIsMenuOpen(false)
       }
     }
@@ -285,6 +289,7 @@ function Header({ language, onLanguageChange }: HeaderProps) {
 
             {/* BOTÃO DO MENU MOBILE */}
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() =>
                 setIsMenuOpen((current) => !current)

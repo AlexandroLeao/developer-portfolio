@@ -1343,14 +1343,22 @@ function App() {
 
   return (
     <>
-      <main
-      id="home"
-      className="min-h-screen bg-(--color-background) text-(--color-text) transition-colors duration-300"
-    >
+      <a
+        href="#home"
+        onClick={() => document.getElementById('home')?.focus({ preventScroll: true })}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-60 focus:rounded-xl focus:bg-(--color-surface) focus:px-4 focus:py-3 focus:text-(--color-text) focus:outline-2 focus:outline-(--color-primary)"
+      >
+        {language === 'pt' ? 'Pular para o conteúdo principal' : 'Skip to main content'}
+      </a>
       <Header
         language={language}
         onLanguageChange={setLanguage}
       />
+      <main
+      id="home"
+      tabIndex={-1}
+      className="min-h-screen bg-(--color-background) text-(--color-text) transition-colors duration-300 focus:outline-none"
+    >
 
       {/* HERO */}
       <section
