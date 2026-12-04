@@ -1,0 +1,7 @@
+[
+  { "resource": "Compiled JavaScript", "directory": "assets", "pattern": "\\.(?:js|mjs)$", "maxBytes": 440000, "maxGzipBytes": 140000 },
+  { "resource": "Compiled CSS", "directory": "assets", "pattern": "\\.css$", "maxBytes": 52000, "maxGzipBytes": 10500 },
+  { "resource": "Local WOFF2 fonts", "directory": "fonts", "pattern": "\\.woff2$", "maxBytes": 95000 },
+  { "resource": "Hero WebP variants", "directory": "images", "pattern": "^hero-.*\\.webp$", "maxBytes": 710000 },
+  { "resource": "640w hero LCP image", "directory": "images", "pattern": "^hero-illustration-640\\.webp$", "maxBytes": 44000 }
+]

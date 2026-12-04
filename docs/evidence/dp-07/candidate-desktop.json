@@ -1,0 +1,153 @@
+{
+  "commit": "6a3172667ff914ae3080a93e1c83f8fb3f4c6577",
+  "tree": "0982c08a5dfd6cfbf50f81755756fbd8bd17dbcc",
+  "nodeVersion": "v24.22.3",
+  "profile": "desktop",
+  "samples": [
+    {
+      "report": "localhost--2026_12_04_19_14_30.report.json",
+      "timestamp": "2026-12-04T19:14:30.754Z",
+      "lighthouseVersion": "13.6.0",
+      "chrome": "156.0.0.0",
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "screen": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "performanceScore": 100,
+      "lcpMs": 588.735875,
+      "cls": 0.0003645378095394145,
+      "tbtMs": 0,
+      "fcpMs": 219.38869999999997,
+      "speedIndexMs": 341.85075407507196,
+      "transferBytes": 413607,
+      "requests": 14,
+      "lcpTraceSubpartsMs": {
+        "timeToFirstByte": 17.103,
+        "resourceLoadDelay": 51.725,
+        "resourceLoadDuration": 27.161,
+        "elementRenderDelay": 209.872
+      }
+    },
+    {
+      "report": "localhost--2026_12_04_19_14_43.report.json",
+      "timestamp": "2026-12-04T19:14:43.928Z",
+      "lighthouseVersion": "13.6.0",
+      "chrome": "156.0.0.0",
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "screen": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "performanceScore": 100,
+      "lcpMs": 574.284625,
+      "cls": 0.0003645378095394145,
+      "tbtMs": 0,
+      "fcpMs": 211.02769999999998,
+      "speedIndexMs": 335.28622037184084,
+      "transferBytes": 413607,
+      "requests": 14,
+      "lcpTraceSubpartsMs": {
+        "timeToFirstByte": 11.099,
+        "resourceLoadDelay": 19.186,
+        "resourceLoadDuration": 24.189,
+        "elementRenderDelay": 254.694
+      }
+    },
+    {
+      "report": "localhost--2026_12_04_19_14_56.report.json",
+      "timestamp": "2026-12-04T19:14:56.569Z",
+      "lighthouseVersion": "13.6.0",
+      "chrome": "156.0.0.0",
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "screen": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "performanceScore": 100,
+      "lcpMs": 577.6745,
+      "cls": 0.0003645378095394145,
+      "tbtMs": 0,
+      "fcpMs": 208.67450000000002,
+      "speedIndexMs": 263.41937266326914,
+      "transferBytes": 413607,
+      "requests": 14,
+      "lcpTraceSubpartsMs": {
+        "timeToFirstByte": 7.694,
+        "resourceLoadDelay": 16.967,
+        "resourceLoadDuration": 15.568,
+        "elementRenderDelay": 194.999
+      }
+    }
+  ],
+  "summary": {
+    "performanceScore": {
+      "min": 100,
+      "median": 100,
+      "max": 100
+    },
+    "lcpMs": {
+      "min": 574.284625,
+      "median": 577.6745,
+      "max": 588.735875
+    },
+    "cls": {
+      "min": 0.0003645378095394145,
+      "median": 0.0003645378095394145,
+      "max": 0.0003645378095394145
+    },
+    "tbtMs": {
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "fcpMs": {
+      "min": 208.67450000000002,
+      "median": 211.02769999999998,
+      "max": 219.38869999999997
+    },
+    "speedIndexMs": {
+      "min": 263.41937266326914,
+      "median": 335.28622037184084,
+      "max": 341.85075407507196
+    },
+    "transferBytes": {
+      "min": 413607,
+      "median": 413607,
+      "max": 413607
+    }
+  }
+}
