@@ -36,8 +36,8 @@ The R7 milestone concerns **content displayed by Developer Portfolio**. It does 
 | --- | --- | --- |
 | Original 2026-11-09 PageSpeed Insights export / device profile | Not archived | The original 100/100 result is owner-reported. Do not claim independent reproduction; archive the original only if later available |
 | Direct production-site visual/accessibility audit for the cited historical PRs | Not independently documented | Deployment success is not proof of a complete live-site audit |
-| P5: Firefox/WebKit regression coverage | Optional, not implemented | Consider only for a reproducible cross-browser issue |
-| P5: Visual snapshot regression | Optional, not implemented | Requires a stable baseline and explicit maintenance-cost decision |
+| P5: Firefox/WebKit regression coverage | Historical gap, addressed by DP-04 | [Automated engine matrix](evidence/dp-04/README.md). Real Safari and physical-device coverage remain separate. |
+| P5: Visual snapshot regression | Historical gap, addressed by DP-05 | [Canonical baseline suite](evidence/dp-05/README.md). Reliability follow-up remains open in #143. |
 | Future frameworks, cloud experiments or paid services | Not approved | Scope and zero-new-cost safeguards require a separate decision |
 
 An unchecked item here denotes a **documentation/evidence limitation or candidate**, not an automatically authorized development task.
@@ -55,7 +55,7 @@ Use a dedicated Issue, branch and PR for each DP stage. Obtain independent techn
 | DP-05 | Automated visual regression | Complete via [PR #139](https://github.com/AlexandroLeao/developer-portfolio/pull/139), squash [`7adb157`](https://github.com/AlexandroLeao/developer-portfolio/commit/7adb1572601f7ccf60ca272c85805817b5f021a4); [maintainer acceptance](https://github.com/AlexandroLeao/developer-portfolio/pull/139#issuecomment-7415556065), [evidence](evidence/dp-05/README.md). One-time author-review exception only. |
 | DP-06 | Advanced accessibility | Complete via [PR #142](https://github.com/AlexandroLeao/developer-portfolio/pull/142), squash [`46ee827`](https://github.com/AlexandroLeao/developer-portfolio/commit/46ee82730455b9837f438a96a24d6164ac77f9fb); [maintainer acceptance](https://github.com/AlexandroLeao/developer-portfolio/pull/142#issuecomment-7421199005), [evidence](evidence/dp-06/README.md). Scoped evaluation, not WCAG conformance. Visual reliability tracked in #143. |
 | DP-07 | Core Web Vitals and performance budgets | Complete via [PR #146](https://github.com/AlexandroLeao/developer-portfolio/pull/146), squash [`bcf6235`](https://github.com/AlexandroLeao/developer-portfolio/commit/bcf62359cee2d807b416b4bd2351daaed5ee3959); [acceptance](https://github.com/AlexandroLeao/developer-portfolio/pull/146#issuecomment-7422076438), [evidence](evidence/dp-07/README.md). Lab and budget scope; field CWV not verified. |
-| DP-08 | Competency consolidation | Tracked in [Issue #147](https://github.com/AlexandroLeao/developer-portfolio/issues/147). Evidence-backed competency matrix, documentation reconciliation and maintenance handover. |
+| DP-08 | Competency consolidation | Tracked in [Issue #147](https://github.com/AlexandroLeao/developer-portfolio/issues/147). Candidate in review. [Competency matrix](engineering-competencies.md), [case study](engineering-case-study.md) and [maintenance handover](maintenance-runbook.md). |
 
 The historical P5 entries above record earlier evidence gaps. DP-04 closes cross-browser coverage and DP-05 closes the scoped automated visual-regression milestone. [Issue #124](https://github.com/AlexandroLeao/developer-portfolio/issues/124) remains a separate portfolio content verification item.
 

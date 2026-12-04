@@ -100,3 +100,7 @@ Update this inventory when changing an existing visual role, breakpoint, compone
 ## Figma and Storybook readiness
 
 DP-02 can use the seven current CSS roles with both modes, local font roles and reference frames. Resolve how to represent fixed CTA and chart colors before promoting any to semantic variables. DP-03 should start with the component inputs and states in the [inventory](design-system-components.md). Use actual project fixtures and publication-safe certification fixtures, a theme/locale context, and a browser viewport for native dialog, focus and carousel behavior. The [roadmap](engineering-roadmap.md#developer-portfolio-design-and-quality-roadmap) tracks review and future acceptance.
+
+## Integrated accessibility checkpoint
+
+The DP-01 inventory above remains tied to its original source and captures. DP-06 adds a keyboard-visible skip link and a Header sibling of `main` with banner semantics. The mobile disclosure restores focus on Escape when focus is inside, can scroll in a short viewport and closes when focus moves outside. The dark language control uses an inset selected-state indicator separate from the keyboard focus outline. The contact dialog restores focus and only removes the background `inert` attributes it added. See [component behavior](design-system-components.md#dp-06-component-states) and [DP-06 evidence](evidence/dp-06/README.md).
