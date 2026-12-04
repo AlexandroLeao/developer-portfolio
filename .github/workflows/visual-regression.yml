@@ -33,11 +33,11 @@ jobs:
       - run: npm run build
       - name: Compare committed baselines (no updates)
         run: npm run test:visual
-      - name: Report sanitized pixel statistics on comparison failure
-        if: failure()
-        run: node visual-tests/diagnose-diff.mjs
       - name: Prove gate on disposable runner checkout
         run: npm run test:visual:prove
+      - name: Report sanitized pixel statistics on failure
+        if: failure()
+        run: node visual-tests/diagnose-diff.mjs
       - name: Verify baseline integrity after comparison and proof
         run: |
           node visual-tests/snapshot-manifest.mjs

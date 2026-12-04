@@ -28,6 +28,11 @@ try {
   writeFileSync(html, source.replace('</head>', '<style>h1{transform:translateX(12px)!important}</style></head>'))
   const output = run('deliberate visual mutation', 1)
   if (!/toHaveScreenshot/.test(output) || !/pixel|Screenshot comparison failed/i.test(output)) throw Error('Failure was not a screenshot mismatch: ' + output)
+  const classified = [...output.matchAll(/(\d+) pixels? \(ratio/g)].map(match => Number(match[1]))
+  const maxDifferingPixels = Math.max(0, ...classified)
+  if (maxDifferingPixels <= 10) throw Error('Mutation did not exceed the calibrated budget')
+  results[results.length - 1].differingPixels = maxDifferingPixels
+  console.log('Mutation classified differing pixels:', maxDifferingPixels)
   const files = readdirSync('test-results/visual', { recursive: true }).map(String)
   // Expected is the committed baseline; Playwright reports its path.
   if (!output.includes(snapshot) || digest(readFileSync(snapshot)) !== expectedHash) throw Error('Expected baseline not referenced or changed')
