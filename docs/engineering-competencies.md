@@ -1,6 +1,6 @@
 # Engineering competencies and evidence
 
-This matrix records work demonstrated by the Developer Portfolio and its delivery process. The public catalog uses Implemented, Studied, Studying and Planned for the stated project or learning context. An implementation claim for this repository needs a production code path or a documented delivery tool, with its scope stated. Experiments, completed studies, ongoing learning and plans carry their own evidence. See the [case study](engineering-case-study.md) and [milestone ledger](evidence/dp-08/README.md).
+This matrix records work demonstrated by the Developer Portfolio and its delivery process. The public catalog distinguishes Implemented, Validated lab, Studied, Currently studying and Plan to apply. Its PT labels are Implementei, Laboratório validado, Estudei, Em estudo and Pretendo aplicar. An implementation claim for this repository needs a production code path or a documented delivery tool, with its scope stated. Experiments, completed studies, ongoing learning and plans carry their own evidence. See the [case study](engineering-case-study.md) and [milestone ledger](evidence/dp-08/README.md).
 
 | Competency | Demonstrated activity | Evidence | Verification | Scope and limitations |
 | --- | --- | --- | --- | --- |
