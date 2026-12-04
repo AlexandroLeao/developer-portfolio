@@ -1,0 +1,18 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
+import ExperienceCard from '../src/components/ExperienceCard'
+import { experiences } from '../src/data/experiences'
+import { storyLanguage } from './locale'
+
+const meta = {
+  title: 'Portfolio/ExperienceCard',
+  component: ExperienceCard,
+  args: { experience: experiences[0], language: 'pt', onRelatedProjectClick: fn() },
+  argTypes: { language: { control: false }, experience: { control: false } },
+  render: (args, { globals }) => <div className="mx-auto max-w-5xl p-4"><ExperienceCard {...args} language={storyLanguage(globals.locale)} /></div>,
+} satisfies Meta<typeof ExperienceCard>
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const FirstExperience: Story = {}
+export const VolunteerExperience: Story = { args: { experience: experiences.find((experience) => experience.id === 'kosei-home')! } }
