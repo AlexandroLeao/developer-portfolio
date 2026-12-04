@@ -1,0 +1,26 @@
+# DP-06 — Advanced accessibility evaluation (initial candidate)
+
+Tracked by [Issue #140](https://github.com/AlexandroLeao/developer-portfolio/issues/140). Application baseline [`7adb157`](https://github.com/AlexandroLeao/developer-portfolio/commit/7adb1572601f7ccf60ca272c85805817b5f021a4) contains the accepted DP-05. Documentation-only closeout #141 is proceeding independently; synchronize main before final acceptance.
+
+## Scope and method
+
+Use [WCAG 2.2](https://www.w3.org/TR/WCAG22/) as reference and [Playwright accessibility testing guidance](https://playwright.dev/docs/accessibility-testing). Existing axe suite covers 13 scenarios per engine; preserve those and the rest of the 27-case functional suite. Add nine focused automated scenarios per engine to obtain evidence before changing runtime. The first candidate intentionally does not preemptively fix unverified findings.
+
+| Criterion / concern | Initial assessment |
+| --- | --- |
+| 1.3.1 semantics / landmarks | Source inspection: header is inside main; verify exposed banner, main and contentinfo |
+| 2.1.1, 2.1.2, 2.4.3 keyboard and focus | Exercise mobile menu keyboard entry and Escape focus restoration in PT/EN |
+| 1.4.10 reflow | 320 CSS px viewport; section and modal horizontal overflow checks; not browser zoom |
+| 1.4.12 text spacing | WCAG spacing values via injected test CSS, sampled overflow and reachable modal controls; not exhaustive clipping audit |
+| 4.1.2 modal semantics | Dark mobile contact axe scan, focus containment and return; programmatic focus of background |
+| 2.5.8 target size | Sample four header controls against 24 CSS px; no general conformance claim or spacing-exception audit |
+| 1.4.3, 1.4.11 contrast | Existing and added axe rules; incomplete findings recorded as rule IDs/counts only, manual color/gradient checks pending |
+| 2.4.7, 2.4.11 visible/unobscured focus | Further keyboard geometry and human review pending |
+| 2.4.1 bypass blocks | Evaluate suitable bypass mechanism for this single-page portfolio |
+| Assistive technology | Real NVDA/VoiceOver session not verified |
+
+Automated tests are added to the existing cross-engine matrix, no new dependencies. Report rule IDs and counts only in new axe output; do not publish raw DOM, traces, certificate data or contact values. Do not click external contacts, verification URLs or download documents in the new suite. Existing visual snapshots must remain unchanged unless a separately reviewed intentional accessibility change warrants canonical regeneration. No blanket conformance assertion.
+
+## Current state
+
+Initial candidate tests are written, not yet executed. Record real findings, minimal remediation, re-tests and final candidate CI. Manual browser zoom (200% text resize and 400% zoom), screen reader, physical devices and full WCAG conformance remain NOT VERIFIED. No new paid services or public Storybook deployment. The accepted security exception #133 remains scoped and due for reassessment by 2027-01-03.
