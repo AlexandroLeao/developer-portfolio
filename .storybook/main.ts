@@ -12,6 +12,7 @@ const config: StorybookConfig = {
     { from: '../public/images', to: '/images' },
   ],
   core: { disableTelemetry: true },
+  features: { docgenServer: false },
   typescript: { reactDocgen: false },
 }
 
