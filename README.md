@@ -27,7 +27,7 @@ The catalog describes experience and learning, not a claim of production use for
 | Build tooling | Vite 8, Node.js 24, npm |
 | Assets | Responsive WebP, self-hosted fonts, Lucide and local/inline icons |
 | Unit/component tests | Vitest, React Testing Library, jsdom |
-| Browser/accessibility checks | Playwright (Chromium), axe-core |
+| Browser/accessibility checks | Playwright (Chromium, Firefox, WebKit), axe-core |
 | Code quality | ESLint, TypeScript compiler |
 | Design tooling | Figma (separate from the application runtime) |
 | CI and hosting | GitHub Actions, Vercel |
@@ -67,12 +67,12 @@ Open the local URL printed by Vite.
 | `npm run lint` | ESLint |
 | `npm run test` | Vitest once |
 | `npm run test:watch` | Vitest in watch mode |
-| `npm run test:e2e` | Chromium browser and axe-core checks |
+| `npm run test:e2e` | Cross-browser and axe-core checks |
 | `npm run build` | Type-check and build into `dist/` |
 | `npm run preview` | Preview the production build |
 | `npx playwright test --list` | List browser tests |
 
-Install Chromium with `npx playwright install chromium` before local browser tests if needed. For optional Docker/Nginx usage and validation by change type, see [Contributing](CONTRIBUTING.md).
+Install the required browsers before local tests. Run `npm run test:e2e -- --project=chromium` for the single-engine fast path. For optional Docker/Nginx usage and validation by change type, see [Contributing](CONTRIBUTING.md).
 
 ## Repository Layout
 

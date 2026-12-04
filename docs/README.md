@@ -17,6 +17,7 @@ The root [README](../README.md) introduces the product and local setup. The docu
 | [DP-02 acceptance evidence](evidence/dp-02/native-execution.md) | Native execution, static visual review and acceptance limits | Dated diagnostic, receipt and review records |
 | [Architecture](architecture.md) | Component boundaries, state, data flow, delivery architecture | `src/`, `package.json`, workflows |
 | [Visitor use cases](use-cases.md) | Supported visitor interactions and constraints | App/components and browser tests |
+| [DP-04 browser matrix](evidence/dp-04/README.md) | Compatibility coverage, execution evidence and CI policy | Playwright and workflow reports |
 | [Performance and quality](performance-and-quality.md) | Test strategy, audit interpretation, dated baseline links | Test code, CI configuration, archived reports |
 | [Engineering roadmap](engineering-roadmap.md) | Completed and candidate **portfolio-only** work | Source, commit history and historical PRs |
 | [Architecture decisions](decisions/0001-client-side-architecture.md) | Decision rationale, constraints and consequences | Current code and historical decision context |

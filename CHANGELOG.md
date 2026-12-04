@@ -10,6 +10,8 @@ Notable changes to **Developer Portfolio** are recorded here. The file follows t
 
 ### Added
 
+- Extend the portfolio Playwright suite to Chromium, Firefox and WebKit with independent CI jobs and per-engine results. [DP-04 evidence](docs/evidence/dp-04/README.md)
+
 - Add an isolated [Storybook workshop](docs/storybook.md) for the existing portfolio components with Canvas examples, Docs, locale and theme controls, and Chromium checks.
 
 ### Documentation
