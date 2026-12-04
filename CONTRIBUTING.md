@@ -81,7 +81,6 @@ Additional commands:
 - `npx playwright test --list` — enumerate tests without launching a browser.
 - `npx playwright install --with-deps chromium firefox webkit` — install the full browser matrix.
 - `npm run test:e2e` — functional and axe-core checks on all three engines. Pass `-- --project=chromium`, `-- --project=firefox` or `-- --project=webkit` to select one.
-- `npx playwright test --list` — list the browser cases.
 - `npm run test:performance` — check build byte budgets after `npm run build`. Review any proposed limit change with measurements and negative/recovery evidence in a PR.
 - `npm run preview` — inspect the built site.
 - `bash docker/smoke.sh` — optional local container validation.

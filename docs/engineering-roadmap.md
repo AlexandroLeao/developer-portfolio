@@ -3,7 +3,7 @@
 **Scope:** `AlexandroLeao/developer-portfolio` only  
 **Reviewed against:** portfolio source and workflow configuration at `a18645e` on 2026-12-02
 
-**Status:** Initial stable release and historical quality milestones recorded. DP-01 through DP-07 are accepted and integrated. DP-08 is tracked in Issue #147.
+**Status:** Initial stable release and historical quality milestones recorded. All eight DP-01–DP-08 milestones were accepted and integrated by 2026-12-04. Scoped roadmap complete; maintenance remains open.
 
 This roadmap tracks **work on the portfolio application and its supporting tooling**. Descriptions of other applications showcased in portfolio cards are content references, **not tasks or milestones for those repositories**.
 
@@ -55,11 +55,13 @@ Use a dedicated Issue, branch and PR for each DP stage. Obtain independent techn
 | DP-05 | Automated visual regression | Complete via [PR #139](https://github.com/AlexandroLeao/developer-portfolio/pull/139), squash [`7adb157`](https://github.com/AlexandroLeao/developer-portfolio/commit/7adb1572601f7ccf60ca272c85805817b5f021a4); [maintainer acceptance](https://github.com/AlexandroLeao/developer-portfolio/pull/139#issuecomment-7415556065), [evidence](evidence/dp-05/README.md). One-time author-review exception only. |
 | DP-06 | Advanced accessibility | Complete via [PR #142](https://github.com/AlexandroLeao/developer-portfolio/pull/142), squash [`46ee827`](https://github.com/AlexandroLeao/developer-portfolio/commit/46ee82730455b9837f438a96a24d6164ac77f9fb); [maintainer acceptance](https://github.com/AlexandroLeao/developer-portfolio/pull/142#issuecomment-7421199005), [evidence](evidence/dp-06/README.md). Scoped evaluation, not WCAG conformance. Visual reliability tracked in #143. |
 | DP-07 | Core Web Vitals and performance budgets | Complete via [PR #146](https://github.com/AlexandroLeao/developer-portfolio/pull/146), squash [`bcf6235`](https://github.com/AlexandroLeao/developer-portfolio/commit/bcf62359cee2d807b416b4bd2351daaed5ee3959); [acceptance](https://github.com/AlexandroLeao/developer-portfolio/pull/146#issuecomment-7422076438), [evidence](evidence/dp-07/README.md). Lab and budget scope; field CWV not verified. |
-| DP-08 | Competency consolidation | Tracked in [Issue #147](https://github.com/AlexandroLeao/developer-portfolio/issues/147). Candidate in review. [Competency matrix](engineering-competencies.md), [case study](engineering-case-study.md) and [maintenance handover](maintenance-runbook.md). |
+| DP-08 | Competency consolidation | Complete via [PR #149](https://github.com/AlexandroLeao/developer-portfolio/pull/149), squash [`608585c`](https://github.com/AlexandroLeao/developer-portfolio/commit/608585c1757dd53138a652be7b5da65355a2e064); [acceptance](https://github.com/AlexandroLeao/developer-portfolio/pull/149#issuecomment-7423018921), [evidence](evidence/dp-08/README.md), [competency matrix](engineering-competencies.md), [case study](engineering-case-study.md) and [maintenance handover](maintenance-runbook.md). |
 
 The historical P5 entries above record earlier evidence gaps. DP-04 closes cross-browser coverage and DP-05 closes the scoped automated visual-regression milestone. [Issue #124](https://github.com/AlexandroLeao/developer-portfolio/issues/124) remains a separate portfolio content verification item.
 
-## Next Work
+## Maintenance after roadmap completion
+
+Prioritize the time-bound [dependency risk review #133](https://github.com/AlexandroLeao/developer-portfolio/issues/133) by 2027-01-03 and the [visual reliability investigation #143](https://github.com/AlexandroLeao/developer-portfolio/issues/143) in separate branches/PRs. Keep [showcase content #124](https://github.com/AlexandroLeao/developer-portfolio/issues/124) distinct. See the [maintenance runbook](maintenance-runbook.md). Completion of this scoped roadmap does not close those issues or constitute a new versioned release.
 
 Before implementing new features, agree on a **portfolio-specific** objective, record acceptance criteria in change notes (or an optional Issue), and evaluate performance, accessibility, hosting and cost. For application changes, an isolated branch and independent validation remain recommended even though PRs and status checks are no longer required by the current ruleset. Résumé and external professional-profile updates require verified source material and separate approval.
 
