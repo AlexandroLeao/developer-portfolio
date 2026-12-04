@@ -86,6 +86,9 @@ jobs:
           done
       - name: Resolve isolated Storybook 11.0.2 candidate
         run: |
+          # This is a disposable runner checkout, not a maintainer worktree.
+          rm -rf node_modules
+          npm uninstall --package-lock-only --ignore-scripts --strict-peer-deps storybook @storybook/react-vite @storybook/addon-docs
           npm install --package-lock-only --ignore-scripts --strict-peer-deps --save-dev --save-exact storybook@11.0.2 @storybook/react-vite@11.0.2 @storybook/addon-docs@11.0.2
           node --input-type=module -e "import fs from 'node:fs'; const p='.storybook/main.ts'; const old=fs.readFileSync(p,'utf8'); if(!old.includes('typescript: { reactDocgen: false }'))throw Error('Control not found');fs.writeFileSync(p,old.replace('typescript: { reactDocgen: false }','features: { docgenServer: false },\\n  typescript: { reactDocgen: false }'))"
           cp package.json package-lock.json .storybook/main.ts "$RUNNER_TEMP/maintenance-133/"
