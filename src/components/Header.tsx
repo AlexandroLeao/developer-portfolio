@@ -328,6 +328,7 @@ function Header({ language, onLanguageChange }: HeaderProps) {
         {/* NAVEGAÇÃO RESPONSIVA */}
         <div
           id="mobile-navigation"
+          tabIndex={-1}
           hidden={!isMenuOpen}
           className={`mt-4 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-2xl border border-(--color-border) bg-(--color-surface) p-3 shadow-lg xl:hidden ${
             isMenuOpen ? 'block' : 'hidden'
