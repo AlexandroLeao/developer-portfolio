@@ -1,0 +1,48 @@
+name: Visual regression bootstrap (temporary)
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    if: github.head_ref == 'test/dp-05-visual-regression' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.3'
+          cache: npm
+      - run: npm ci --strict-peer-deps
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Record canonical environment
+        run: |
+          cat /etc/os-release
+          uname -m
+          node --version
+          npm --version
+          npx playwright --version
+          git rev-parse HEAD HEAD^{tree}
+          node --input-type=module -e "import { chromium } from 'playwright'; const b = await chromium.launch(); console.log(b.version()); await b.close()"
+      - run: npm run build
+      - name: Generate candidate snapshots (not acceptance)
+        run: npm run test:visual:update
+      - name: Check repeatability without updating snapshots
+        run: npm run test:visual
+      - name: Export public candidate baselines for review
+        run: node visual-tests/export-bootstrap.mjs
+      - uses: actions/upload-artifact@v5
+        with:
+          name: dp05-candidate-baselines
+          path: |
+            visual-tests/snapshots/*.png
+            visual-tests/snapshots/manifest.json
+          retention-days: 7
+          if-no-files-found: error
