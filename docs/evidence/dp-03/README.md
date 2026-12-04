@@ -57,3 +57,27 @@ Screenshots are representative Canvas states at device scale factor 1 with reduc
 | [Synthetic certification dialog](certification.webp) | 1024×768, Dark/EN |
 
 DP-03 evidence covers Chromium and the listed states. Cross-browser verification, baseline image diffs and a broader accessibility audit remain separate roadmap stages.
+
+## Dependency hardening — 2026-12-04
+
+This follow-up starts from the technically reviewed `d9da7f27007f59a3273e1659a79868a514e94ac0`. The preceding sections record the earlier validation. The hardening commit changes the lockfile and documentation. The PR records the final SHA, checks and artifact. [Technical review](https://github.com/AlexandroLeao/developer-portfolio/pull/132#issuecomment-7412517027)
+
+| Revision | Full npm audit package findings | Distinct advisories | `npm audit --omit=dev` |
+| --- | --- | ---: | ---: |
+| `main` at `2de29f3` | 1 critical, 9 moderate | 4 | 0 |
+| Audited `d9da7f2` | 1 critical, 10 moderate | 5 | 0 |
+| Hardening candidate | 2 moderate | 3 | 0 |
+
+The audit counts affected package names, including parents of vulnerable dependencies. All five advisories below concern transitive development tooling. The production audit result is a point-in-time view of registry advisories.
+
+| Advisory and affected path | Action and applicability |
+| --- | --- |
+| [GHSA-ghv9-86vm-4v8m / CVE-2026-137199](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) and [GHSA-m6qr-m48x-3xhh / CVE-2026-137198](https://github.com/advisories/GHSA-m6qr-m48x-3xhh). ESLint → `cross-spawn@7.0.6`. | Patched in `7.1.0`. `npm update cross-spawn --package-lock-only` resolved `7.1.2` within the previous consumer's `^7.0.6` range. Its engines allow Node 24, and its dependencies and MIT license were checked. Both advisories involve Windows process execution with untrusted arguments. Linux lint was verified. This environment had no Windows runner for a benign installation and lint smoke. |
+| [GHSA-g3hv-75wg-m249 / CVE-2026-118764](https://github.com/advisories/GHSA-g3hv-75wg-m249) and [GHSA-c859-jr93-m5j4 / CVE-2026-140006](https://github.com/advisories/GHSA-c859-jr93-m5j4). Previously ESLint, `@eslint/config-array` and `@typescript-eslint/typescript-estree` → `minimatch@10.2.6`. In the workshop, docgen → `glob@13.0.7` → `minimatch@10.2.6`. | Updated ESLint `10.13.0` → `10.16.0` and TypeScript ESLint `8.72.0` → `8.74.0` within the current manifest ranges. The lint chains now resolve `minimatch@11.0.10`, above the fixes in `11.0.1` and `11.0.8`. The docgen chain retains `10.2.6`. The advisories concern excessive matching work or incorrect interpretation of escaped inputs. |
+| [GHSA-qxr8-q827-836c / CVE-2026-137196](https://github.com/advisories/GHSA-qxr8-q827-836c). `@storybook/react-vite@10.6.10` → `@joshwooding/vite-plugin-react-docgen-typescript@0.7.0` → `glob@13.0.7`. | Patched in `14.0.6`. Storybook `10.6.10` is the newest published 10.x and still requests `^0.7.0`. The independently published docgen plugin `0.9.1` replaces `glob` with `tinyglobby`, but falls outside Storybook's declared range. Storybook 11 removes this dependency from the React/Vite framework and requires a separate migration assessment. |
+
+**Proposed exception, pending maintainer acceptance.** Retain `glob@13.0.7` and its `minimatch@10.2.6` until a supported upgrade is available. The moderate advisories can cause excessive CPU use or incorrect pattern matching if crafted inputs reach those APIs. The React/Vite preset imports the docgen plugin only for `reactDocgen: 'react-docgen-typescript'`. DP-03 explicitly sets `reactDocgen: false`. The plugin's `globSync` call reads file patterns and `ignore` from build configuration. Canvas and Docs visitors have no route to pass glob inputs to the build. Keep configuration and inputs under repository review, retain the read-only CI job and runner timeout, and rerun the audit before enabling docgen or accepting externally supplied build patterns. The static portfolio output contains neither package. The maintainer should reassess by **2027-01-03**, or sooner if an advisory, Storybook 10 release, dependency contract or build input changes. Prefer an in-range fix, then evaluate a supported Storybook migration in separate reviewed work.
+
+The npm resolver changed only the development tooling closure, updating 16 existing entries and adding four (459 → 463 total). The changed entries declare Apache-2.0, BlueOak-1.0.0, MIT or ISC licenses and declare no new install scripts or platform constraints. The dependency manifest and runtime declarations were preserved. A strict reinstall retained the lockfile hash. The published `resolved` URLs and integrity fields were checked separately from the vulnerability audit. The optional platform binaries and the existing esbuild lifecycle warning remain in the graph. `npm audit signatures` verified 340 package signatures and 148 attestations. The rebuilt `dist/` matched the audited candidate byte for byte. No test counts or workflow thresholds changed. [PR #132 checks](https://github.com/AlexandroLeao/developer-portfolio/pull/132/checks)
+
+If rollback is needed before integration, revert the hardening commit on the draft branch and treat the restored Windows advisories as open before scheduling integration.

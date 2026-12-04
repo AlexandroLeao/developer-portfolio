@@ -4,6 +4,10 @@ Notable changes to **Developer Portfolio** are recorded here. The file follows t
 
 ## Unreleased
 
+### Security
+
+- Resolve patched `cross-spawn` and `minimatch` versions for lint tooling. Record the remaining Storybook build-tooling advisories in the [DP-03 dependency review](docs/evidence/dp-03/README.md#dependency-hardening--2026-12-04).
+
 ### Added
 
 - Add an isolated [Storybook workshop](docs/storybook.md) for the existing portfolio components with Canvas examples, Docs, locale and theme controls, and Chromium checks.
