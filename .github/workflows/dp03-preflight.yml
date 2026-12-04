@@ -1,0 +1,42 @@
+name: DP-03 dependency preflight (temporary)
+
+on:
+  push:
+    branches: [feat/dp-03-storybook]
+    paths: ['.github/workflows/dp03-preflight.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Verify published package contracts
+        run: |
+          node --version
+          npm --version
+          npm view storybook@10.6.10 version engines peerDependencies --json
+          npm view @storybook/react-vite@10.6.10 version engines peerDependencies --json
+          npm view @storybook/addon-docs@10.6.10 version engines peerDependencies --json
+      - name: Resolve exact development dependency lockfile
+        run: |
+          npm install --save-dev --save-exact --package-lock-only --ignore-scripts --strict-peer-deps --no-audit --no-fund storybook@10.6.10 @storybook/react-vite@10.6.10 @storybook/addon-docs@10.6.10
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package-lock.json','utf8'));if(p.lockfileVersion!==3)throw Error('Unexpected lockfile version');for(const [k,v] of Object.entries(p.packages)){if(v.resolved && !v.resolved.startsWith('https://registry.npmjs.org/'))throw Error('Unexpected registry for '+k)};console.log('Resolved package count:',Object.keys(p.packages).length)"
+      - name: Retain reproducible dependency resolution
+        uses: actions/upload-artifact@v5
+        with:
+          name: dp03-resolved-manifests
+          path: |
+            package.json
+            package-lock.json
+          retention-days: 3
+      - name: Record public lockfile for connector review
+        run: node -e "const fs=require('fs');for(const line of fs.readFileSync('package-lock.json','utf8').trimEnd().split('\n')) console.log('DP03_LOCK '+line)"
