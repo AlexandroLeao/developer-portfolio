@@ -10,13 +10,23 @@ permissions:
 
 jobs:
   playwright:
-    name: Browser E2E Tests
+    name: Browser E2E — ${{ matrix.browser }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 15 # Includes browser and system dependency installation.
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+
+    env:
+      E2E_BROWSER: ${{ matrix.browser }}
+      PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/playwright-results.json
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -25,19 +35,61 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --strict-peer-deps
 
       - name: Install Chromium headless
+        if: matrix.browser == 'chromium'
         run: npx playwright install --with-deps --only-shell chromium
 
-      - name: Run Playwright tests
-        run: npx playwright test
+      - name: Install browser and system dependencies
+        if: matrix.browser != 'chromium'
+        run: npx playwright install --with-deps "$E2E_BROWSER"
 
-      - name: Upload test artifacts
+      - name: Report environment and browser version
+        run: |
+          cat /etc/os-release
+          node --version
+          npm --version
+          npx playwright --version
+          node --input-type=module <<'NODE'
+          import * as playwright from 'playwright'
+          const browser = await playwright[process.env.E2E_BROWSER].launch()
+          console.log(`${browser.browserType().name()} ${browser.version()} (headless)`)
+          await browser.close()
+          NODE
+
+      - name: Run Playwright tests
+        run: npm run test:e2e -- --project="$E2E_BROWSER" --reporter=list,json
+
+      - name: Write shareable results
+        if: ${{ !cancelled() }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+          const reportPath = process.env.PLAYWRIGHT_JSON_OUTPUT_FILE
+          if (!existsSync(reportPath)) process.exit(0)
+          const report = JSON.parse(readFileSync(reportPath, 'utf8'))
+          function collect(suite) {
+            const cases = (suite.specs ?? []).flatMap(spec => spec.tests.map(test => ({
+              file: spec.file,
+              name: spec.title,
+              status: test.status,
+              attempts: test.results.map(({ retry, status, duration }) => ({ retry, status, duration })),
+            })))
+            return cases.concat((suite.suites ?? []).flatMap(collect))
+          }
+          const summary = { sha: process.env.TESTED_SHA, browser: process.env.E2E_BROWSER,
+            stats: report.stats, cases: report.suites.flatMap(collect) }
+          writeFileSync(`${reportPath}.summary`, JSON.stringify(summary, null, 2) + '\n')
+          NODE
+        env:
+          TESTED_SHA: ${{ github.event.pull_request.head.sha }}
+
+      - name: Upload browser results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v5
         with:
-          name: playwright-test-results
-          path: test-results/
+          name: playwright-${{ matrix.browser }}-results
+          path: ${{ runner.temp }}/playwright-results.json.summary
           retention-days: 7
           if-no-files-found: ignore
