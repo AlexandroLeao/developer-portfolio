@@ -13,7 +13,7 @@ package "Application" {
   component "ExperienceCard" as ExperienceCard
   component "CertificationCard" as CertificationCard
   component "ContactModal" as ContactModal
-  component "Footer" as Footer
+  component "Footer" as SiteFooter
   component "ContactIcon" as ContactIcon
 }
 
@@ -41,7 +41,7 @@ App --> ExperienceTimeline : renders
 ExperienceTimeline --> ExperienceCard : renders
 App --> CertificationCard : renders
 App --> ContactModal : renders
-App --> Footer : renders
+App --> SiteFooter : renders
 
 App ..> Projects : imports
 ExperienceTimeline ..> Experiences : imports
@@ -52,9 +52,9 @@ ExperienceCard ..> Experiences : types and content
 CertificationCard ..> Certifications : types and content
 
 ContactModal --> ContactIcon : renders
-Footer --> ContactIcon : renders
+SiteFooter --> ContactIcon : renders
 ContactModal ..> Contacts : uses
-Footer ..> Contacts : uses
+SiteFooter ..> Contacts : uses
 
 App ..> Storage : language preference
 SiteHeader ..> Storage : theme preference
@@ -64,6 +64,6 @@ ProjectCard ..> Assets : project images
 
 ProjectCard ..> External : project links
 ContactModal ..> External : contact links
-Footer ..> External : contact links
+SiteFooter ..> External : contact links
 
 @enduml
