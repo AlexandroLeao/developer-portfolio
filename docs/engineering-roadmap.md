@@ -1,7 +1,7 @@
 # Developer Portfolio — Engineering Roadmap
 
 **Scope:** `AlexandroLeao/developer-portfolio` only  
-**Reviewed against:** portfolio source and workflow configuration at `a18645e` on 2026-12-02
+**Historical inventory baseline:** `a18645e` (2026-12-02); later integration checkpoints are identified below.
 
 **Status:** Initial stable release and historical quality milestones recorded. All eight DP-01–DP-08 milestones were accepted and integrated by 2026-12-04. Scoped roadmap complete; maintenance remains open.
 
@@ -61,9 +61,9 @@ The historical P5 entries above record earlier evidence gaps. DP-04 closes cross
 
 ## Maintenance after roadmap completion
 
-Prioritize the time-bound [dependency risk review #133](https://github.com/AlexandroLeao/developer-portfolio/issues/133) by 2027-01-03 and the [visual reliability investigation #143](https://github.com/AlexandroLeao/developer-portfolio/issues/143) in separate branches/PRs. Keep [showcase content #124](https://github.com/AlexandroLeao/developer-portfolio/issues/124) distinct. See the [maintenance runbook](maintenance-runbook.md). Completion of this scoped roadmap does not close those issues or constitute a new versioned release.
+Prioritize the time-bound [dependency risk review #133](https://github.com/AlexandroLeao/developer-portfolio/issues/133) by 2027-01-03 and the [visual reliability investigation #143](https://github.com/AlexandroLeao/developer-portfolio/issues/143) in separate branches/PRs. Keep [showcase content #124](https://github.com/AlexandroLeao/developer-portfolio/issues/124) distinct. See the [maintenance runbook](maintenance-runbook.md). Completion of this scoped roadmap does not close those issues or constitute a new versioned release. The [bounded visual investigation](evidence/maintenance-143/README.md) is integrated via PR #152; its result is inconclusive and #143 remains open.
 
-Before implementing new features, agree on a **portfolio-specific** objective, record acceptance criteria in change notes (or an optional Issue), and evaluate performance, accessibility, hosting and cost. For application changes, an isolated branch and independent validation remain recommended even though PRs and status checks are no longer required by the current ruleset. Résumé and external professional-profile updates require verified source material and separate approval.
+Before implementing new features, agree on a **portfolio-specific** objective, record acceptance criteria in change notes (or an optional Issue), and evaluate performance, accessibility, hosting and cost. For application changes, an isolated branch and independent validation remain recommended regardless of the platform's dated ruleset settings; verify the active rules before integration. Résumé and external professional-profile updates require verified source material and separate approval.
 
 ## Traceability and Ownership
 

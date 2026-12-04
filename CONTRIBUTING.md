@@ -7,7 +7,7 @@ These conventions apply to **`AlexandroLeao/developer-portfolio` only**. They su
 - Define the problem and acceptance criteria before implementation.
 - Restrict each change to the approved portfolio scope; changes to showcased applications belong in their own repositories.
 - Preserve existing behavior, bilingual content, accessibility and visual identity unless the change explicitly requires otherwise.
-- Use clear commits, reproducible review notes, and a scope-appropriate validation plan. PRs are optional under the currently configured `main` ruleset; independent review is still recommended for higher-risk changes.
+- Use clear commits, reproducible review notes, and a scope-appropriate validation plan. PRs were optional at the dated 2026-12-04 `main` ruleset checkpoint; verify active rules before integrating. Independent review is recommended for higher-risk changes.
 - Never state that an audit, test or production verification passed unless it was actually performed.
 - Avoid new paid services, credentials, infrastructure or dependency changes without explicit approval.
 
@@ -15,7 +15,7 @@ These conventions apply to **`AlexandroLeao/developer-portfolio` only**. They su
 
 Record the objective, affected files, acceptance criteria and validation evidence in a commit message or change note. GitHub Issues are **optional tracking**, not a prerequisite for documentation or other scoped work. Use an Issue when a task needs discussion, coordination or a separate backlog.
 
-The `main` branch is the integrated production branch. The 2026-11-23 checkpoint recorded deletion and force-push protection and linear history. A GitHub branch-rules API check on 2026-12-04 returned those same three active rules. That API response did not list mandatory PR or status-check rules. Stage review and acceptance still apply. Use an isolated branch and draft PR for roadmap work. To create a working branch from a clean tree:
+The `main` branch is the integrated production branch. The 2026-11-23 checkpoint recorded deletion and force-push protection and linear history. The DP-08 executor reported a GitHub branch-rules API check on 2026-12-04 returning those same three active rules; complementary review did not independently verify that API response. That API response did not list mandatory PR or status-check rules. Stage review and acceptance still apply. Use an isolated branch and draft PR for roadmap work. To create a working branch from a clean tree:
 
 ```bash
 git status
@@ -60,7 +60,7 @@ Do not assume a successful Preview or Actions status proves a complete public-si
 | Interaction, layout or accessibility | Applicable code checks above | `npm run test:e2e`, keyboard, mobile and reduced motion |
 | Storybook config, fixtures or covered components | `npm run typecheck:storybook`, `npm run build-storybook`, `npm run test:storybook` | Manager, Docs and the relevant component states in the [workshop](docs/storybook.md) |
 | Visual changes | `npm run build`, `npm run test:visual` in the canonical environment | Review baseline diffs and follow [DP-05 maintenance](docs/evidence/dp-05/README.md) |
-| Performance-affecting UI/assets | Applicable code checks above | Built-site Lighthouse reports and visual review |
+| Performance-affecting UI/assets | Applicable code checks above and `npm run test:performance` after build | Built-site Lighthouse reports and visual review |
 | Docker/configuration | Relevant build/config checks | `bash docker/smoke.sh` when Docker is available |
 | CI/workflow modifications | Syntax/event/permission review and relevant local checks | Actual workflow execution when authorized |
 
@@ -105,7 +105,7 @@ The repository currently defines six GitHub Actions workflows triggered by Pull 
 
 For a separately authorized direct documentation update, use the scoped procedure below. Roadmap milestones use a PR with the agreed checks. The [maintenance runbook](docs/maintenance-runbook.md) details validation by change type.
 
-1. Optionally work on a standalone `docs/` branch with **no open PR**; direct commits to `main` are permitted by the currently active ruleset.
+1. Optionally work on a standalone `docs/` branch with **no open PR**; direct commits to `main` require verification of the active ruleset and separate authorization.
 2. Confirm that only Markdown or documentation artifacts changed; do not edit application, dependencies, workflow or deployment settings as part of a docs-only correction.
 3. Inspect relative links and paths, Markdown structure, technical claims against code/configuration, historical evidence, and the scope of other showcased projects.
 4. Commit the reviewed Markdown changes directly to `main`, or first prepare them on a docs branch and integrate via a single linear commit. Record tests as **not run** when they were not executed.

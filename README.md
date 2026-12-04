@@ -29,7 +29,7 @@ The catalog describes experience and learning, not a claim of production use for
 | Unit/component tests | Vitest, React Testing Library, jsdom |
 | Browser/accessibility checks | Playwright (Chromium, Firefox, WebKit), axe-core |
 | Code quality | ESLint, TypeScript compiler |
-| Design tooling | Figma (separate from the application runtime) |
+| Design and component tooling | Figma and Storybook (separate from the application runtime) |
 | CI and hosting | GitHub Actions, Vercel |
 | Optional local container | Docker, non-root Nginx |
 
@@ -83,6 +83,8 @@ Install the required browsers before local tests. Run `npm run test:e2e -- --pro
 | `src/` | Application, components, typed content, styles and unit tests |
 | `public/` | Static assets and résumés |
 | `e2e/` | Browser and accessibility regression tests |
+| `.storybook/`, `stories/`, `storybook-tests/` | Isolated component workshop and browser checks |
+| `visual-tests/` | Canonical visual comparisons, integrity checks and negative proofs |
 | `docs/` | Architecture, design system, decisions, roadmap and evidence |
 | `scripts/performance/` | Build budgets and numerical Lighthouse summaries |
 | `docker/`, `Dockerfile` | Optional local static container |
@@ -102,7 +104,7 @@ Lighthouse results are laboratory measurements; automated accessibility checks d
 - [Architecture decisions](docs/README.md#architecture-decisions) and [engineering roadmap](docs/engineering-roadmap.md).
 - [Contributing](CONTRIBUTING.md) and [changelog](CHANGELOG.md).
 
-The documentation and roadmap cover this portfolio repository only; showcased applications have their own engineering records. Subsequent changes after the stable release are tracked in the changelog, not assumed to be new release tags.
+The documentation and roadmap cover this portfolio repository only; showcased applications have their own engineering records. The DP-01–DP-08 roadmap is complete. Subsequent maintenance and evidence limitations are tracked in the [maintenance runbook](docs/maintenance-runbook.md) and changelog; integrated PRs do not constitute new release tags.
 
 ## Author and License
 

@@ -16,6 +16,7 @@ This guide explains how quality is checked **for Developer Portfolio**, what the
 | Storybook | `npm run test:storybook` after the [static workshop build](storybook.md) | Indexed stories, manager, Docs, asset loading and isolated browser interactions | App-owned compositions are checked by the application suite |
 | Automated accessibility | Same Playwright command | axe-core WCAG A/AA rule checks on representative states | Does not certify WCAG conformance |
 | Visual regression | `npm run test:visual` after `npm run build` | Nine representative production viewport snapshots, canonical Chromium Linux | See [DP-05 evidence and maintenance](evidence/dp-05/README.md); not cross-engine visual equivalence |
+| Build budgets | `npm run test:performance` after `npm run build` | Seven deterministic byte limits for JS, CSS, fonts and hero images | Build size is not browser transfer |
 | Lighthouse CI | `.github/workflows/lighthouse.yml` | Local static production build; mobile and desktop | Not the public site or field Core Web Vitals |
 | Docker smoke | `bash docker/smoke.sh` | Optional non-root Nginx static image, routes and assets | Not a production container deployment |
 
@@ -24,10 +25,11 @@ The [six workflows](../.github/workflows/) run independently on pull requests ta
 ### Recommended Local Checks for Code Changes
 
 ```bash
-npm ci
+npm ci --strict-peer-deps
 npm run lint
 npm run test
 npm run build
+npm run test:performance
 ```
 
 For browser-affecting changes, run `npm run test:e2e` or use the per-engine PR checks if local resources are constrained. The [DP-04 evidence](evidence/dp-04/README.md) records the matrix and its limits.
@@ -38,6 +40,7 @@ For browser-affecting changes, run `npm run test:e2e` or use the per-engine PR c
 - Input: locally served compiled `dist/` from Vite.
 - Profiles: three mobile and three desktop samples in separate GitHub Actions matrix jobs.
 - Advisory median thresholds: Performance **0.85**, Accessibility **0.95**, Best Practices **0.90**, SEO **0.90**.
+- Advisory median numeric limits: LCP 3000 ms mobile / 1000 ms desktop; CLS 0.03; TBT 200 ms mobile / 100 ms desktop; transfer 450000 bytes mobile / 525000 bytes desktop. These are laboratory guardrails, not field CWV thresholds.
 - Enforced checks: document title, description, viewport-related metadata and successful collection.
 - Storage: filesystem reports uploaded as GitHub Actions artifacts with **seven-day retention**; no third-party Lighthouse server.
 
@@ -121,6 +124,8 @@ The catalog uses local Devicon glyphs, Lucide concept icons and locally embedded
 - A perfect accessibility audit score is **not** WCAG certification; manual and assistive-technology checks remain necessary.
 - Reports can vary by browser version, runner conditions, simulated network and device profile.
 - The optional Docker/Nginx smoke path is separate from public Vercel hosting.
+
+The [visual reliability maintenance record](evidence/maintenance-143/README.md) documents the bounded investigation after DP-08, including a reproduced failure and an inconclusive paired experiment. No threshold change was made.
 
 See the [evidence archive](evidence/lighthouse-ci-2026-11-11.md), [architecture](architecture.md), [roadmap](engineering-roadmap.md) and [documentation index](README.md).
 

@@ -20,13 +20,14 @@ The root [README](../README.md) introduces the product and local setup. The docu
 | [Engineering case study](engineering-case-study.md) | Decisions, verified outcomes and evidence limits | Integrated milestone records |
 | [Engineering competencies](engineering-competencies.md) | Demonstrated activities, evidence and verification scope | Source and dated validation |
 | [Maintenance runbook](maintenance-runbook.md) | Local gates, operations and rollback | Manifest, workflows and ruleset |
+| [Visual reliability maintenance #143](evidence/maintenance-143/README.md) | Reproduced intermittency, bounded experiments and inconclusive disposition | CI logs and preserved snapshot inventory |
 | [DP-08 reconciliation](evidence/dp-08/README.md) | Milestone ledger and documentary acceptance | GitHub and repository evidence |
 | [DP-07 performance](evidence/dp-07/README.md) | Lab baseline, field availability, runtime diagnostics and regression budgets | Integrated milestone and measured build evidence |
 | [DP-06 advanced accessibility](evidence/dp-06/README.md) | Review, contrast samples, keyboard findings and WCAG coverage | Integrated milestone and review evidence |
 | [DP-05 visual regression](evidence/dp-05/README.md) | Snapshot provenance, comparison policy and maintenance | Versioned PNGs, manifest and visual CI |
 | [DP-04 browser matrix](evidence/dp-04/README.md) | Compatibility coverage, execution evidence and CI policy | Playwright and workflow reports |
 | [Performance and quality](performance-and-quality.md) | Test strategy, audit interpretation, dated baseline links | Test code, CI configuration, archived reports |
-| [Engineering roadmap](engineering-roadmap.md) | Completed and candidate **portfolio-only** work | Source, commit history and historical PRs |
+| [Engineering roadmap](engineering-roadmap.md) | Completed roadmap and subsequent **portfolio-only** maintenance | Source, commit history and historical PRs |
 | [Architecture decisions](decisions/0001-client-side-architecture.md) | Decision rationale, constraints and consequences | Current code and historical decision context |
 | [Changelog](../CHANGELOG.md) | Dated changes to Developer Portfolio | Releases, commits and historical PRs |
 | [Contributing](../CONTRIBUTING.md) | Contribution, integration, local tooling and validation | Current branch ruleset and workflow files |
@@ -64,4 +65,4 @@ The diagrams show **selected core relationships**; the component table and use-c
 - If a diagram source changed, was its rendered artifact updated?
 - Were code, workflow and deployment changes excluded from a documentation-only scope?
 
-See [Contributing](../CONTRIBUTING.md) for optional documentation branches, safe direct commits, the active `main` protection rules and validation requirements.
+See [Contributing](../CONTRIBUTING.md) for documentation branches, scoped direct commits, dated `main` ruleset evidence and validation requirements.
