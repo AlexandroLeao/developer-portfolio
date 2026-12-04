@@ -35,3 +35,6 @@ test-results/
 # Lighthouse CI local outputs (uploaded as short-lived Actions artifacts)
 .lighthouseci/
 lighthouse-reports/
+
+# Storybook generated static workshop output
+storybook-static/
