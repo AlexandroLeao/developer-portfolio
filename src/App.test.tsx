@@ -521,7 +521,7 @@ describe('Developer Portfolio', () => {
             ? (language === 'pt' ? /Qualidade & Testes/ : /Quality & Testing/)
             : (language === 'pt' ? /Engenharia & Ferramentas/ : /Engineering & Tools/) }))
         }
-        const card = screen.getByRole('button', { name, exact: true })
+        const card = screen.getByRole('button', { name })
         const icon = card.querySelector('svg.technology-icon')
         expect(icon, name).toBeInTheDocument()
         expect(icon).toHaveAttribute('aria-hidden', 'true')
