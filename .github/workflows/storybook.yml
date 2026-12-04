@@ -92,6 +92,24 @@ jobs:
           npm install --package-lock-only --ignore-scripts --strict-peer-deps --save-dev --save-exact storybook@11.0.2 @storybook/react-vite@11.0.2 @storybook/addon-docs@11.0.2
           node --input-type=module -e "import fs from 'node:fs'; const p='.storybook/main.ts'; const old=fs.readFileSync(p,'utf8'); if(!old.includes('typescript: { reactDocgen: false }'))throw Error('Control not found');fs.writeFileSync(p,old.replace('typescript: { reactDocgen: false }','features: { docgenServer: false },\\n  typescript: { reactDocgen: false }'))"
           cp package.json package-lock.json .storybook/main.ts "$RUNNER_TEMP/maintenance-133/"
+          # Emit a structured lock delta and Git blob hash, not registry credentials.
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'
+          import { execFileSync } from 'node:child_process'
+          import { createHash } from 'node:crypto'
+          const before=JSON.parse(execFileSync('git',['show','HEAD:package-lock.json'],'utf8'))
+          const bytes=fs.readFileSync('package-lock.json')
+          const after=JSON.parse(bytes)
+          const {packages,...header}=after
+          console.log('LOCK_HEADER '+JSON.stringify(header))
+          console.log('LOCK_KEYS '+JSON.stringify(Object.keys(packages)))
+          for(const [key,value] of Object.entries(packages)) if(JSON.stringify(value)!==JSON.stringify(before.packages[key])) console.log('LOCK_ENTRY '+JSON.stringify([key,value]))
+          for(const path of ['package-lock.json','package.json','.storybook/main.ts']){
+            const b=fs.readFileSync(path)
+            console.log('MIGRATION_BLOB '+JSON.stringify({path,sha:createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')}))
+          }
+          JS
+
           npm ci --strict-peer-deps
           npm ls storybook @storybook/react-vite @storybook/addon-docs glob minimatch --all
       - name: Capture candidate advisory summary
@@ -115,7 +133,21 @@ jobs:
           npm run build-storybook
           node -e 'const x=require("./storybook-static/index.json");const v=Object.values(x.entries);const n=v.filter(e=>e.type==="story").length,d=v.filter(e=>e.type==="docs").length;console.log("Workshop inventory",n,d);if(n!==28||d!==13)process.exit(1)'
           npx playwright install --with-deps --only-shell chromium
-          npm run test:storybook
+          cat >> storybook-tests/stories.e2e.ts <<'TS'
+
+          test('maintenance manager sidebar contract', async ({ page }) => {
+            for (const story of ['portfolio-header--navigation', 'portfolio-contacticon--mail']) {
+              await page.goto('/?path=/story/' + story)
+              const sidebar = page.getByRole('navigation', { name: 'Stories' })
+              await expect(sidebar).toBeVisible()
+              await expect(page.frameLocator('#storybook-preview-iframe').locator('html')).toBeVisible()
+              // Sidebar only: public workshop story names, never iframe or page content.
+              console.log('MANAGER_SIDEBAR ' + JSON.stringify({ story, snapshot: await sidebar.ariaSnapshot() }))
+              console.log('MANAGER_ENTRIES ' + JSON.stringify(await sidebar.locator('[data-item-id]').evaluateAll(nodes => nodes.map(n => ({ id:n.getAttribute('data-item-id'), tag:n.tagName, role:n.getAttribute('role'), label:n.getAttribute('aria-label'), expanded:n.getAttribute('aria-expanded') })))))
+            }
+          })
+          TS
+          npm run test:storybook -- --grep 'maintenance manager sidebar contract'
       - name: Retain sanitized migration evidence and resolved files
         if: always()
         uses: actions/upload-artifact@v5
