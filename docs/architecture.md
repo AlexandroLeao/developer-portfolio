@@ -76,7 +76,7 @@ The application can be built with `npm run build` and served from `dist/`. Verce
 | Workflow | Pull Requests to `main` | Other triggers | Validation |
 | --- | --- | --- | --- |
 | [Continuous Integration](../.github/workflows/ci.yml) | Yes | None configured | ESLint, Vitest, build |
-| [Playwright E2E Tests](../.github/workflows/playwright.yml) | Yes | None configured | Chromium functional and axe-core tests |
+| [Playwright E2E Tests](../.github/workflows/playwright.yml) | Yes | None configured | Chromium, Firefox and WebKit functional and axe-core tests |
 | [Lighthouse CI](../.github/workflows/lighthouse.yml) | Yes | None configured | Local built-site mobile/desktop audits |
 | [Portfolio Docker Checks](../.github/workflows/docker.yml) | Yes | Selected `main` pushes affecting configured paths | Build and HTTP smoke-test Nginx image |
 

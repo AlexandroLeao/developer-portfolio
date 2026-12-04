@@ -3,7 +3,7 @@
 **Scope:** `AlexandroLeao/developer-portfolio` only  
 **Reviewed against:** portfolio source and workflow configuration at `a18645e` on 2026-12-02
 
-**Status:** Initial stable release and historical quality milestones recorded. DP-01, DP-02 and DP-03 are accepted and integrated. DP-04 is planned in Issue #134.
+**Status:** Initial stable release and historical quality milestones recorded. DP-01, DP-02 and DP-03 are accepted and integrated. DP-04 is in draft review.
 
 This roadmap tracks **work on the portfolio application and its supporting tooling**. Descriptions of other applications showcased in portfolio cards are content references, **not tasks or milestones for those repositories**.
 
@@ -51,7 +51,7 @@ Use a dedicated Issue, branch and PR for each DP stage. Obtain independent techn
 | DP-01 | Design system inventory, tokens, components and reference captures | Complete via squash merge `a18645e`. [PR #127](https://github.com/AlexandroLeao/developer-portfolio/pull/127), [acceptance](https://github.com/AlexandroLeao/developer-portfolio/pull/127#issuecomment-7360184936), [closed Issue #126](https://github.com/AlexandroLeao/developer-portfolio/issues/126) and [evidence](evidence/dp-01/README.md) |
 | DP-02 | Figma foundations and representative component variants | Complete via squash merge [`47e7603`](https://github.com/AlexandroLeao/developer-portfolio/commit/47e7603a8728fe7417c7d5424799ca874818c096). [PR #129](https://github.com/AlexandroLeao/developer-portfolio/pull/129), [technical acceptance](https://github.com/AlexandroLeao/developer-portfolio/pull/129#issuecomment-7392098306), [closed Issue #128](https://github.com/AlexandroLeao/developer-portfolio/issues/128) and [Figma evidence](evidence/dp-02/native-execution.md). |
 | DP-03 | Storybook stories for existing UI and interaction states | Complete via [PR #132](https://github.com/AlexandroLeao/developer-portfolio/pull/132), squash [`5f69636`](https://github.com/AlexandroLeao/developer-portfolio/commit/5f696368572e9f6d8f07a408c8ddcce86eb3b1c4); [evidence](evidence/dp-03/README.md). Temporary dev-only risk tracked in [#133](https://github.com/AlexandroLeao/developer-portfolio/issues/133). |
-| DP-04 | Playwright cross-browser coverage | Planned in [Issue #134](https://github.com/AlexandroLeao/developer-portfolio/issues/134). Extend Chromium coverage with Firefox and WebKit; measure matrix runtime and preserve existing gates. |
+| DP-04 | Playwright cross-browser coverage | Candidate in [draft PR #136](https://github.com/AlexandroLeao/developer-portfolio/pull/136), tracked by [Issue #134](https://github.com/AlexandroLeao/developer-portfolio/issues/134). See [DP-04 evidence](evidence/dp-04/README.md). |
 | DP-05 | Automated visual regression | Planned. Requires repeatable rendering, baseline review and tolerance/retention decisions |
 | DP-06 | Advanced accessibility | Planned. Requires keyboard, zoom, contrast and assistive-technology audit scope |
 | DP-07 | Core Web Vitals | Planned. Requires a measurement plan that distinguishes lab data and field data availability |

@@ -77,8 +77,8 @@ Additional commands:
 - `npm run dev` — local Vite server.
 - `npm run test:watch` — interactive Vitest.
 - `npx playwright test --list` — enumerate tests without launching a browser.
-- `npx playwright install chromium` — optional local browser installation.
-- `npm run test:e2e` — Chromium functional and axe-core checks.
+- `npx playwright install --with-deps chromium firefox webkit` — install the full browser matrix.
+- `npm run test:e2e` — functional and axe-core checks on all three engines. Pass `-- --project=chromium`, `-- --project=firefox` or `-- --project=webkit` to select one.
 - `npm run preview` — inspect the built site.
 - `bash docker/smoke.sh` — optional local container validation.
 
