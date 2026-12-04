@@ -59,6 +59,7 @@ Do not assume a successful Preview or Actions status proves a complete public-si
 | Content, data or components | `npm run lint`, `npm run test`, `npm run build` | Both languages/themes, relevant browser scenarios |
 | Interaction, layout or accessibility | Applicable code checks above | `npm run test:e2e`, keyboard, mobile and reduced motion |
 | Storybook config, fixtures or covered components | `npm run typecheck:storybook`, `npm run build-storybook`, `npm run test:storybook` | Manager, Docs and the relevant component states in the [workshop](docs/storybook.md) |
+| Visual changes | `npm run build`, `npm run test:visual` in the canonical environment | Review baseline diffs and follow [DP-05 maintenance](docs/evidence/dp-05/README.md) |
 | Performance-affecting UI/assets | Applicable code checks above | Built-site Lighthouse reports and visual review |
 | Docker/configuration | Relevant build/config checks | `bash docker/smoke.sh` when Docker is available |
 | CI/workflow modifications | Syntax/event/permission review and relevant local checks | Actual workflow execution when authorized |
@@ -98,7 +99,7 @@ Open `http://127.0.0.1:8080/`. Stop the container with `docker stop developer-po
 
 ## Documentation-only Work Without Actions Runs
 
-The repository currently defines five GitHub Actions workflows triggered by Pull Requests targeting `main`: [CI](.github/workflows/ci.yml), [Playwright](.github/workflows/playwright.yml), [Lighthouse](.github/workflows/lighthouse.yml), [Docker](.github/workflows/docker.yml) and [Storybook](.github/workflows/storybook.yml). Docker also runs on specified changes pushed to `main`. **Creating a PR is not an Actions execution; running jobs is what uses runner resources.** The standard `ubuntu-latest` runners are free for this public repository, although unnecessary execution still wastes resources.
+The repository currently defines six GitHub Actions workflows triggered by Pull Requests targeting `main`: [CI](.github/workflows/ci.yml), [Playwright](.github/workflows/playwright.yml), [Lighthouse](.github/workflows/lighthouse.yml), [Docker](.github/workflows/docker.yml), [Storybook](.github/workflows/storybook.yml) and [Visual Regression](.github/workflows/visual-regression.yml). Docker also runs on specified changes pushed to `main`. **Creating a PR is not an Actions execution; running jobs is what uses runner resources.** The standard `ubuntu-latest` runners are free for this public repository, although unnecessary execution still wastes resources.
 
 To publish a strictly documentation-only change without starting these workflows:
 
@@ -112,7 +113,7 @@ To publish a strictly documentation-only change without starting these workflows
 
 **Ruleset state verified 2026-11-23:** deletion protection, linear-history requirement and force-push blocking remain enabled. The previous *Require a pull request before merging* and *Require status checks to pass* rules are disabled. This permits direct commits, but is a repository-wide policy, **not a docs-only exemption**. Re-check the ruleset before future work because it can change.
 
-For changes to application code, dependencies, workflows or deployment configuration, continue to run the relevant local checks and use a review branch/PR where useful. A direct push does not automatically run `ci.yml`, `playwright.yml`, `lighthouse.yml` or `storybook.yml`: those workflows are currently PR-triggered. Docker runs only for the configured paths on `main`. Do not describe such untested changes as verified.
+For changes to application code, dependencies, workflows or deployment configuration, continue to run the relevant local checks and use a review branch/PR where useful. A direct push does not automatically run `ci.yml`, `playwright.yml`, `lighthouse.yml`, `storybook.yml` or `visual-regression.yml`: those workflows are currently PR-triggered. Docker runs only for the configured paths on `main`. Do not describe such untested changes as verified.
 
 **Do not rely on `[skip ci]` as a merge workaround.** If a mandatory status check is re-enabled, a skipped workflow can leave that check pending and block the PR. The previously blocked documentation [PR #123](https://github.com/AlexandroLeao/developer-portfolio/pull/123) was closed without merging, and its documentation was reviewed separately.
 

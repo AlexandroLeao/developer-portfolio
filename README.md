@@ -68,6 +68,7 @@ Open the local URL printed by Vite.
 | `npm run test` | Vitest once |
 | `npm run test:watch` | Vitest in watch mode |
 | `npm run test:e2e` | Cross-browser and axe-core checks |
+| `npm run test:visual` | Production visual snapshots (canonical Linux environment; build first) |
 | `npm run build` | Type-check and build into `dist/` |
 | `npm run preview` | Preview the production build |
 | `npx playwright test --list` | List browser tests |
@@ -87,7 +88,7 @@ Install the required browsers before local tests. Run `npm run test:e2e -- --pro
 
 ## Quality & Delivery
 
-The repository uses five independent GitHub Actions workflows for pull requests to `main`: [CI](.github/workflows/ci.yml), [Playwright](.github/workflows/playwright.yml), [Lighthouse](.github/workflows/lighthouse.yml), [Docker](.github/workflows/docker.yml) and [Storybook](.github/workflows/storybook.yml). Vercel provides separate preview and production deployment checks.
+The repository uses six independent GitHub Actions workflows for pull requests to `main`: [CI](.github/workflows/ci.yml), [Playwright](.github/workflows/playwright.yml), [Lighthouse](.github/workflows/lighthouse.yml), [Docker](.github/workflows/docker.yml), [Storybook](.github/workflows/storybook.yml) and [Visual Regression](.github/workflows/visual-regression.yml). Vercel provides separate preview and production deployment checks.
 
 Lighthouse results are laboratory measurements; automated accessibility checks do not certify WCAG conformance. See [Performance and Quality](docs/performance-and-quality.md) for methodology and dated results, and [Contributing](CONTRIBUTING.md) for workflow triggers and integration rules.
 

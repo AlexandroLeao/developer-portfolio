@@ -1,0 +1,51 @@
+name: Visual Regression
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.3'
+          cache: npm
+      - run: npm ci --strict-peer-deps
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Record rendering environment
+        run: |
+          cat /etc/os-release
+          uname -m
+          node --version
+          npm --version
+          npx playwright --version
+          git rev-parse HEAD HEAD^{tree}
+          node --input-type=module -e "import { chromium } from 'playwright'; const b = await chromium.launch(); console.log(b.version()); await b.close()"
+      - run: npm run build
+      - name: Compare committed baselines (no updates)
+        run: npm run test:visual
+      - name: Prove gate on disposable runner checkout
+        run: npm run test:visual:prove
+      - name: Report sanitized pixel statistics on failure
+        if: failure()
+        run: node visual-tests/diagnose-diff.mjs
+      - name: Verify baseline integrity after comparison and proof
+        run: |
+          node visual-tests/snapshot-manifest.mjs
+          git diff --exit-code -- visual-tests/snapshots
+      - name: Retain sanitized proof metadata
+        uses: actions/upload-artifact@v5
+        with:
+          name: visual-regression-proof
+          path: test-results/visual-proof.json
+          retention-days: 7
+          if-no-files-found: error
