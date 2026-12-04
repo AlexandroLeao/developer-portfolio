@@ -149,3 +149,31 @@ for (const language of ['pt', 'en'] as const) {
     await expect(page.locator('[aria-labelledby="hero-title"]').getByRole('button', { name: language === 'pt' ? 'Entrar em contato' : 'Get in touch' })).toBeFocused()
   })
 }
+
+test('DP06 reverse keyboard navigation clears the fixed header', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await start(page, 'pt', 'light')
+  await page.locator('#contact button').focus()
+  const banner = page.getByRole('banner')
+  const sampledSections = new Set<string>()
+
+  // Begin in the lower page and traverse actual keyboard focus through the filters.
+  for (let step = 0; step < 60; step++) {
+    await page.keyboard.press('Shift+Tab')
+    const header = await banner.boundingBox()
+    expect(header).not.toBeNull()
+    const control = await page.evaluate(() => {
+      const focused = document.activeElement
+      const section = focused?.closest('main > section')?.id
+      const rect = focused?.getBoundingClientRect()
+      return { section, bottom: rect?.bottom ?? 0, visible: focused?.matches(':focus-visible') }
+    })
+    if (!control.section) continue
+    sampledSections.add(control.section)
+    expect(control.visible, control.section).toBe(true)
+    expect(control.bottom, control.section).toBeGreaterThan(header!.y + header!.height)
+    if (control.section === 'skills') break
+  }
+
+  expect([...sampledSections]).toEqual(expect.arrayContaining(['certifications', 'skills']))
+})

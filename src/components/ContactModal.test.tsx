@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { StrictMode, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -121,6 +121,42 @@ describe('ContactModal', () => {
 
     expect(onClose).not.toHaveBeenCalled()
     expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('preserves existing inert and cleans up its own inert on StrictMode unmount', () => {
+    const { getByTestId, rerender } = render(
+      <StrictMode>
+        <div data-testid="inactive" />
+        <div data-testid="background" />
+      </StrictMode>,
+    )
+    const inactive = getByTestId('inactive')
+    const background = getByTestId('background')
+    inactive.setAttribute('inert', 'preexisting')
+    const onClose = vi.fn()
+    const originalOverflow = document.body.style.overflow
+
+    function fixture(open: boolean) {
+      return (
+        <StrictMode>
+          <div data-testid="inactive" />
+          <div data-testid="background" />
+          {open && <ContactModal isOpen onClose={onClose} language="pt" />}
+        </StrictMode>
+      )
+    }
+
+    rerender(fixture(true))
+    expect(inactive).toHaveAttribute('inert', 'preexisting')
+    expect(background).toHaveAttribute('inert')
+    expect(document.body.style.overflow).toBe('hidden')
+
+    rerender(fixture(false))
+    expect(inactive).toHaveAttribute('inert', 'preexisting')
+    expect(background).not.toHaveAttribute('inert')
+    expect(document.body.style.overflow).toBe(originalOverflow)
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(onClose).not.toHaveBeenCalled()
   })
 
   it('locks background scrolling while open and restores the original setting', () => {
