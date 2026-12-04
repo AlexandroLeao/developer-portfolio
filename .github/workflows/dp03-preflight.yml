@@ -44,8 +44,12 @@ jobs:
         run: node -e "const fs=require('fs');for(const line of fs.readFileSync('package-lock.json','utf8').trimEnd().split('\n')) console.log('DP03_LOCK '+line)"
       - name: Install resolved dependencies
         run: npm ci
+      - name: Run lint with resolved dependencies
+        run: npm run lint
       - name: Type check Storybook
         run: npm exec -- tsc --project tsconfig.storybook.json
+      - name: Verify production build remains separate
+        run: npm run build
       - name: Build Storybook
         run: npm exec -- storybook build --output-dir storybook-static
       - name: Install Chromium headless
