@@ -163,8 +163,8 @@ test('the manager applies globals and discards local story state on navigation',
   await root.evaluate(() => window.scrollTo(0, 550))
   await expect(preview.getByRole('progressbar')).not.toHaveAttribute('aria-valuenow', '0')
 
-  await sidebar.getByRole('button', { name: 'ContactModal', exact: true }).click()
-  await sidebar.getByRole('link', { name: 'Closed', exact: true }).click()
+  await sidebar.getByRole('button', { name: 'Expand ContactModal', exact: true }).click()
+  await sidebar.getByRole('row', { name: 'Closed', exact: true }).and(sidebar.locator('[data-item-id="portfolio-contactmodal--closed"]')).click()
   await expect(root).toHaveClass(/\bdark\b/)
   await expect(root).toHaveAttribute('lang', 'en')
   expect(await root.evaluate(() => ({
@@ -174,8 +174,8 @@ test('the manager applies globals and discards local story state on navigation',
   await preview.getByRole('button', { name: 'Open contacts' }).click()
   await expect(preview.locator('body')).toHaveCSS('overflow', 'hidden')
 
-  await sidebar.getByRole('button', { name: 'ScrollProgress', exact: true }).click()
-  await sidebar.getByRole('link', { name: 'Scrollable', exact: true }).click()
+  await sidebar.getByRole('button', { name: 'Expand ScrollProgress', exact: true }).click()
+  await sidebar.getByRole('row', { name: 'Scrollable', exact: true }).and(sidebar.locator('[data-item-id="portfolio-scrollprogress--scrollable"]')).click()
   await expect(preview.getByRole('dialog')).toHaveCount(0)
   await expect(preview.locator('body')).not.toHaveCSS('overflow', 'hidden')
   await expect(preview.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0')
@@ -185,7 +185,7 @@ test('Docs render usage and expose working icon controls', async ({ page }) => {
   await page.goto('/?path=/story/portfolio-contacticon--mail')
   const sidebar = page.getByRole('navigation', { name: 'Stories' })
   const preview = page.frameLocator('#storybook-preview-iframe')
-  await sidebar.getByRole('link', { name: 'Docs', exact: true }).click()
+  await sidebar.getByRole('row', { name: 'Docs', exact: true }).and(sidebar.locator('[data-item-id="portfolio-contacticon--docs"]')).click()
   await expect(preview.getByRole('heading', { name: 'ContactIcon', exact: true })).toBeVisible()
   await expect(preview.getByText('Icon width and height in CSS pixels.', { exact: true })).toBeVisible()
   await preview.getByRole('combobox', { name: 'icon' }).selectOption('github')
