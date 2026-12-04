@@ -1,4 +1,4 @@
-name: DP-03 dependency preflight (temporary)
+name: DP-03 Storybook checks
 
 on:
   pull_request:
@@ -8,8 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  resolve:
-    if: github.head_ref == 'feat/dp-03-storybook' && github.event.pull_request.head.repo.full_name == github.repository
+  storybook:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -21,45 +20,29 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - name: Verify published package contracts
-        run: |
-          node --version
-          npm --version
-          npm view storybook@10.6.10 version engines peerDependencies --json
-          npm view @storybook/react-vite@10.6.10 version engines peerDependencies --json
-          npm view @storybook/addon-docs@10.6.10 version engines peerDependencies --json
-      - name: Resolve exact development dependency lockfile
-        run: |
-          npm install --save-dev --save-exact --package-lock-only --ignore-scripts --strict-peer-deps --no-audit --no-fund storybook@10.6.10 @storybook/react-vite@10.6.10 @storybook/addon-docs@10.6.10
-          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package-lock.json','utf8'));if(p.lockfileVersion!==3)throw Error('Unexpected lockfile version');for(const [k,v] of Object.entries(p.packages)){if(v.resolved && !v.resolved.startsWith('https://registry.npmjs.org/'))throw Error('Unexpected registry for '+k)};console.log('Resolved package count:',Object.keys(p.packages).length)"
-      - name: Retain reproducible dependency resolution
-        uses: actions/upload-artifact@v5
-        with:
-          name: dp03-resolved-manifests
-          path: |
-            package.json
-            package-lock.json
-          retention-days: 3
-      - name: Record public lockfile for connector review
-        run: node -e "const fs=require('fs');for(const line of fs.readFileSync('package-lock.json','utf8').trimEnd().split('\n')) console.log('DP03_LOCK '+line)"
-      - name: Install resolved dependencies
+          cache: npm
+      - name: Install committed dependencies
         run: npm ci
-      - name: Run lint with resolved dependencies
-        run: npm run lint
       - name: Type check Storybook
-        run: npm exec -- tsc --project tsconfig.storybook.json
-      - name: Verify production build remains separate
-        run: npm run build
+        run: npm run typecheck:storybook
       - name: Build Storybook
-        run: npm exec -- storybook build --output-dir storybook-static
+        run: npm run build-storybook
       - name: Install Chromium headless
-        run: npm exec -- playwright install --with-deps --only-shell chromium
+        run: npx playwright install --with-deps --only-shell chromium
       - name: Run isolated browser smoke tests
-        run: npm exec -- playwright test --config storybook-tests/playwright.config.ts
+        run: npm run test:storybook
       - name: Retain static build
         if: success()
         uses: actions/upload-artifact@v5
         with:
-          name: dp03-storybook-preflight
+          name: storybook-static
           path: storybook-static/
-          retention-days: 3
+          retention-days: 7
+      - name: Retain browser test diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: storybook-test-results
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
