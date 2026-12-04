@@ -35,7 +35,7 @@ Repeat manual checks when a change can affect the approved interaction or render
 
 ## Visual baselines and performance budgets
 
-Build first, then run `npm run test:visual` in canonical Ubuntu 24.04 x64 using Node 24.22.3 and the locked Playwright Chromium. The default comparison keeps all nine images fixed. For an approved intentional change, retain the previous images via Git, follow DP-05 for targeted regeneration and inspect the image and manifest diffs together. Run `npm run test:visual:prove` on a disposable checkout or build as documented. Follow #143 for known intermittent header-edge differences and record each attempt. [Visual baseline maintenance](evidence/dp-05/README.md)
+Build first, then run `npm run test:visual` in canonical Ubuntu 24.04 x64 using Node 24.22.3 and the locked Playwright Chromium. The default comparison keeps all nine images fixed. For an approved intentional change, retain the previous images via Git, follow DP-05 for targeted regeneration and inspect the image and manifest diffs together. Run `npm run test:visual:prove` on a disposable checkout or build as documented. Follow #143 for known intermittent header-edge differences and record each attempt. The [bounded maintenance investigation](evidence/maintenance-143/README.md) reproduced the signature but did not establish a cause or demonstrate a benefit from the alternative rasterization path. Keep the existing comparison policy. [Visual baseline maintenance](evidence/dp-05/README.md)
 
 After `npm run build`, use `npm run test:performance`. The [budget configuration](../scripts/performance/budgets.json) defines these required caps in bytes:
 

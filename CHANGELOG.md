@@ -25,6 +25,7 @@ Notable changes to **Developer Portfolio** are recorded here. The file follows t
 
 ### Documentation
 
+- Preserve the bounded visual reliability investigation in [PR #152](https://github.com/AlexandroLeao/developer-portfolio/pull/152). The cause remains unverified; no runtime, baseline or tolerance change. [Maintenance evidence](docs/evidence/maintenance-143/README.md)
 - Reconcile the DP-06 and DP-07 closeouts. DP-08 integrated a reviewed engineering case study, competency matrix and maintenance runbook, completing the scoped eight-stage roadmap. Visual reliability and time-bound dependency risk remain separately tracked. These records accompany the existing v1.0.0 release history. [DP-08 evidence](docs/evidence/dp-08/README.md)
 
 - Add the DP-01 design system and component inventory with SHA-linked Chromium reference captures. Record DP-01 through DP-08 in the engineering roadmap.
