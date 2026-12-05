@@ -1165,6 +1165,7 @@ function App() {
   const projectCarouselManualFrameRef = useRef<number | null>(null)
   const [certificationView, setCertificationView] = useState<'featured' | 'all'>('featured')
   const [selectedCertificationCategory, setSelectedCertificationCategory] = useState<CertificationCategory | 'all'>('all')
+  const certificationCatalogRef = useRef<HTMLDivElement>(null)
   const [isContactModalOpen, setIsContactModalOpen] = useState(false)
 
   const [activeTechnologyCategory, setActiveTechnologyCategory] = useState<CategoryId>('frontend')
@@ -1269,6 +1270,47 @@ function App() {
       )
     }
   }, [])
+
+  // Mobile certification lists can be much taller than the viewport. Observe
+  // stable, individual blocks instead of fading a single full-height layer.
+  useEffect(() => {
+    const catalog = certificationCatalogRef.current
+    if (!catalog || typeof IntersectionObserver === 'undefined') return
+    const desktop = window.matchMedia?.('(min-width: 1024px)')
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    const blocks = Array.from(catalog.querySelectorAll<HTMLElement>('[data-certification-mobile-reveal]'))
+    let observer: IntersectionObserver | undefined
+
+    const reset = () => {
+      observer?.disconnect()
+      observer = undefined
+      blocks.forEach(block => block.classList.remove('certification-reveal-ready', 'certification-reveal-visible'))
+    }
+    const sync = () => {
+      reset()
+      if ((desktop?.matches ?? window.innerWidth >= 1024) || reducedMotion?.matches) return
+      const current = new IntersectionObserver(entries => {
+        if (observer !== current) return
+        for (const entry of entries) {
+          entry.target.classList.toggle('certification-reveal-visible', entry.isIntersecting)
+          entry.target.classList.add('certification-reveal-ready')
+        }
+      }, { threshold: 0, rootMargin: '0px' })
+      observer = current
+      blocks.forEach(block => current.observe(block))
+    }
+
+    // Re-register after filters change, including newly mounted cards.
+    // Content is visible by default until the observer supplies its geometry.
+    sync()
+    desktop?.addEventListener?.('change', sync)
+    reducedMotion?.addEventListener?.('change', sync)
+    return () => {
+      desktop?.removeEventListener?.('change', sync)
+      reducedMotion?.removeEventListener?.('change', sync)
+      reset()
+    }
+  }, [certificationView, selectedCertificationCategory])
 
   // Keep each project card mounted once; wrap its visual position for an infinite
   // leftward desktop loop without cloning interactive content or duplicate IDs.
@@ -1965,82 +2007,86 @@ function App() {
           </div>
 
           {/* CURSOS E CERTIFICAÇÕES */}
-          <div data-reveal-on-scroll data-reveal-delay="2">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h3 className={subsectionHeadingClass}>
-                {text.certifications.certificationLabel}
-              </h3>
+          <div ref={certificationCatalogRef} className="certification-catalog" data-reveal-on-scroll data-reveal-delay="2">
+            <div data-certification-mobile-reveal>
+              <div>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <h3 className={subsectionHeadingClass}>
+                    {text.certifications.certificationLabel}
+                  </h3>
 
-              <div
-                role="group"
-                aria-label={text.certifications.viewLabel}
-                className="flex gap-1 rounded-full border border-(--color-border) bg-(--color-surface) p-1"
-              >
-                {(['featured', 'all'] as const).map((view) => (
+                  <div
+                    role="group"
+                    aria-label={text.certifications.viewLabel}
+                    className="flex gap-1 rounded-full border border-(--color-border) bg-(--color-surface) p-1"
+                  >
+                    {(['featured', 'all'] as const).map((view) => (
+                      <button
+                        key={view}
+                        type="button"
+                        aria-pressed={certificationView === view}
+                        aria-controls="certification-results"
+                        onClick={() => setCertificationView(view)}
+                        className={
+                          'min-h-9 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) ' +
+                          (certificationView === view
+                            ? 'bg-(--color-background) text-(--color-primary)'
+                            : 'text-(--color-text-muted) hover:text-(--color-text)')
+                        }
+                      >
+                        {view === 'featured'
+                          ? text.certifications.featuredLabel
+                          : text.certifications.allLabel}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div
+                  role="group"
+                  aria-label={text.certifications.categoryLabel}
+                  data-mobile-selection-track
+                  className="technology-category-nav mb-4 flex snap-x snap-proximity flex-nowrap gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0"
+                >
                   <button
-                    key={view}
                     type="button"
-                    aria-pressed={certificationView === view}
+                    aria-pressed={selectedCertificationCategory === 'all'}
                     aria-controls="certification-results"
-                    onClick={() => setCertificationView(view)}
+                    onClick={(event) => {
+                      setSelectedCertificationCategory('all')
+                      centerMobileSelection(event.currentTarget, 640)
+                    }}
                     className={
-                      'min-h-9 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) ' +
-                      (certificationView === view
-                        ? 'bg-(--color-background) text-(--color-primary)'
-                        : 'text-(--color-text-muted) hover:text-(--color-text)')
+                      'min-h-9 shrink-0 snap-center whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) ' +
+                      (selectedCertificationCategory === 'all'
+                        ? 'border-(--color-primary) bg-(--color-surface) text-(--color-primary)'
+                        : 'border-(--color-border) text-(--color-text-muted) hover:border-(--color-primary)')
                     }
                   >
-                    {view === 'featured'
-                      ? text.certifications.featuredLabel
-                      : text.certifications.allLabel}
+                    {text.certifications.allCategoriesLabel}
                   </button>
-                ))}
+                  {certificationCategories.map((category) => (
+                    <button
+                      key={category.id}
+                      type="button"
+                      aria-pressed={selectedCertificationCategory === category.id}
+                      aria-controls="certification-results"
+                      onClick={(event) => {
+                        setSelectedCertificationCategory(category.id)
+                        centerMobileSelection(event.currentTarget, 640)
+                      }}
+                      className={
+                        'min-h-9 shrink-0 snap-center whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) ' +
+                        (selectedCertificationCategory === category.id
+                          ? 'border-(--color-primary) bg-(--color-surface) text-(--color-primary)'
+                          : 'border-(--color-border) text-(--color-text-muted) hover:border-(--color-primary)')
+                      }
+                    >
+                      {category.title[language]}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-
-            <div
-              role="group"
-              aria-label={text.certifications.categoryLabel}
-              data-mobile-selection-track
-              className="technology-category-nav mb-4 flex snap-x snap-proximity flex-nowrap gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0"
-            >
-              <button
-                type="button"
-                aria-pressed={selectedCertificationCategory === 'all'}
-                aria-controls="certification-results"
-                onClick={(event) => {
-                  setSelectedCertificationCategory('all')
-                  centerMobileSelection(event.currentTarget, 640)
-                }}
-                className={
-                  'min-h-9 shrink-0 snap-center whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) ' +
-                  (selectedCertificationCategory === 'all'
-                    ? 'border-(--color-primary) bg-(--color-surface) text-(--color-primary)'
-                    : 'border-(--color-border) text-(--color-text-muted) hover:border-(--color-primary)')
-                }
-              >
-                {text.certifications.allCategoriesLabel}
-              </button>
-              {certificationCategories.map((category) => (
-                <button
-                  key={category.id}
-                  type="button"
-                  aria-pressed={selectedCertificationCategory === category.id}
-                  aria-controls="certification-results"
-                  onClick={(event) => {
-                    setSelectedCertificationCategory(category.id)
-                    centerMobileSelection(event.currentTarget, 640)
-                  }}
-                  className={
-                    'min-h-9 shrink-0 snap-center whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) ' +
-                    (selectedCertificationCategory === category.id
-                      ? 'border-(--color-primary) bg-(--color-surface) text-(--color-primary)'
-                      : 'border-(--color-border) text-(--color-text-muted) hover:border-(--color-primary)')
-                  }
-                >
-                  {category.title[language]}
-                </button>
-              ))}
             </div>
 
             <div
@@ -2048,55 +2094,55 @@ function App() {
               aria-live="polite"
               className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-3"
             >
-              {certificationCards.map((card) =>
-                card.kind === 'completed' ? (
-                  <CertificationCard
-                    key={card.certification.id}
-                    certification={card.certification}
-                    language={language}
-                  />
-                ) : (
-                  <article
-                    key={card.course.id}
-                    className="group flex h-full min-w-0 flex-col rounded-2xl border border-(--color-border) bg-(--color-surface) p-4 transition-[transform,border-color] duration-200 hover:border-(--color-primary) motion-safe:hover:-translate-y-0.5"
-                  >
-                    <div className="mb-3 flex min-h-12 items-start justify-between gap-3">
-                      <span className="text-xs font-semibold text-(--color-primary)">
-                        {text.certifications.ongoingLabel}
-                      </span>
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-(--color-border) bg-(--color-background) text-(--color-primary)">
-                        <BookOpen size={17} aria-hidden="true" />
+              {certificationCards.map((card) => (
+                <div key={card.kind === 'completed' ? card.certification.id : card.course.id} data-certification-mobile-reveal className="min-w-0">
+                  {card.kind === 'completed' ? (
+                    <CertificationCard
+                      certification={card.certification}
+                      language={language}
+                    />
+                  ) : (
+                    <article
+                      className="group flex h-full min-w-0 flex-col rounded-2xl border border-(--color-border) bg-(--color-surface) p-4 transition-[transform,border-color] duration-200 hover:border-(--color-primary) motion-safe:hover:-translate-y-0.5"
+                    >
+                      <div className="mb-3 flex min-h-12 items-start justify-between gap-3">
+                        <span className="text-xs font-semibold text-(--color-primary)">
+                          {text.certifications.ongoingLabel}
+                        </span>
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-(--color-border) bg-(--color-background) text-(--color-primary)">
+                          <BookOpen size={17} aria-hidden="true" />
+                        </div>
                       </div>
-                    </div>
-                    <h4 className="font-display min-h-12 text-base font-bold leading-snug tracking-tight text-(--color-text) sm:min-h-14 sm:text-lg">
-                      {card.course.title[language]}
-                    </h4>
-                    <p className="mt-2 flex-1 text-xs leading-5 text-(--color-text-muted)">
-                      {card.course.summary[language]}
-                    </p>
-                    <div className="mt-4">
-                      <h5 className="mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-(--color-text-muted)">
-                        {text.certifications.competenciesLabel}
-                      </h5>
-                      <ul className="flex flex-wrap justify-center gap-1.5">
-                        {card.course.skills.map((skill) => (
-                          <li
-                            key={skill.pt}
-                            className="rounded-full border border-(--color-border) bg-(--color-background) px-2 py-1 text-[11px] font-medium text-(--color-text)"
-                          >
-                            {skill[language]}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    <div className="mt-3 flex justify-center border-t border-(--color-border) pt-3">
-                      <span className="inline-flex rounded-full border border-(--color-border) px-3 py-1 text-xs font-semibold text-(--color-primary)">
-                        {text.certifications.ongoingStatus}
-                      </span>
-                    </div>
-                  </article>
-                ),
-              )}
+                      <h4 className="font-display min-h-12 text-base font-bold leading-snug tracking-tight text-(--color-text) sm:min-h-14 sm:text-lg">
+                        {card.course.title[language]}
+                      </h4>
+                      <p className="mt-2 flex-1 text-xs leading-5 text-(--color-text-muted)">
+                        {card.course.summary[language]}
+                      </p>
+                      <div className="mt-4">
+                        <h5 className="mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-(--color-text-muted)">
+                          {text.certifications.competenciesLabel}
+                        </h5>
+                        <ul className="flex flex-wrap justify-center gap-1.5">
+                          {card.course.skills.map((skill) => (
+                            <li
+                              key={skill.pt}
+                              className="rounded-full border border-(--color-border) bg-(--color-background) px-2 py-1 text-[11px] font-medium text-(--color-text)"
+                            >
+                              {skill[language]}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div className="mt-3 flex justify-center border-t border-(--color-border) pt-3">
+                        <span className="inline-flex rounded-full border border-(--color-border) px-3 py-1 text-xs font-semibold text-(--color-primary)">
+                          {text.certifications.ongoingStatus}
+                        </span>
+                      </div>
+                    </article>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
         </div>
