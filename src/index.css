@@ -352,3 +352,10 @@ html[data-scroll-direction='up'] .reveal-pending:not(.reveal-visible) {
 @media (prefers-reduced-motion: reduce) {
   .hero-mascot-eyes { display: none; }
 }
+
+/* Mobile content swipes: keep native vertical scrolling and pinch zoom. */
+@media (width < 1024px) {
+  [data-mobile-swipe] {
+    touch-action: pan-y pinch-zoom;
+  }
+}

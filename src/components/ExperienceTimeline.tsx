@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import ExperienceCard from './ExperienceCard'
 import { experiences, type ExperienceLanguage } from '../data/experiences'
 import { centerMobileSelection } from '../utils/centerMobileSelection'
+import { useMobileSwipe } from '../utils/useMobileSwipe'
 
 type ExperienceTimelineProps = {
   language: ExperienceLanguage
@@ -17,11 +18,19 @@ export default function ExperienceTimeline({ language, onRelatedProjectClick }: 
   const [selectedId, setSelectedId] = useState(experiences[0].id)
   const text = translations[language]
   const selectedIndex = experiences.findIndex((experience) => experience.id === selectedId)
+  const selectorRef = useRef<HTMLOListElement>(null)
+  const swipe = useMobileSwipe((direction) => {
+    const next = experiences[selectedIndex + direction]
+    if (!next) return
+    setSelectedId(next.id)
+    const option = selectorRef.current?.querySelectorAll<HTMLButtonElement>('button')[selectedIndex + direction]
+    if (option) centerMobileSelection(option, 1024)
+  })
 
   return (
     <div className="grid w-full min-w-0 max-w-full grid-cols-[minmax(0,1fr)] items-start gap-6 lg:items-stretch lg:grid-cols-[17rem_minmax(0,1fr)] xl:gap-8">
       <nav aria-label={text.navigation} className="w-full min-w-0 max-w-full lg:h-full">
-        <ol data-mobile-selection-track className="technology-category-nav flex w-full min-w-0 max-w-full snap-x snap-proximity flex-nowrap gap-2 overflow-x-auto overscroll-x-contain rounded-3xl border border-(--color-border) bg-(--color-surface) p-2 touch-pan-x lg:grid lg:h-full lg:auto-rows-fr lg:grid-cols-1 lg:gap-3 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pl-8">
+        <ol ref={selectorRef} data-mobile-selection-track className="technology-category-nav flex w-full min-w-0 max-w-full snap-x snap-proximity flex-nowrap gap-2 overflow-x-auto overscroll-x-contain rounded-3xl border border-(--color-border) bg-(--color-surface) p-2 touch-pan-x lg:grid lg:h-full lg:auto-rows-fr lg:grid-cols-1 lg:gap-3 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pl-8">
           {experiences.map((experience, index) => {
             const isSelected = experience.id === selectedId
             const isReached = index <= selectedIndex
@@ -83,7 +92,7 @@ export default function ExperienceTimeline({ language, onRelatedProjectClick }: 
         </ol>
       </nav>
 
-      <div className="w-full min-w-0 max-w-full lg:h-full">
+      <div data-mobile-swipe="experience" {...swipe} className="w-full min-w-0 max-w-full lg:h-full">
         {experiences.map((experience) => {
           const isSelected = experience.id === selectedId
 
