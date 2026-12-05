@@ -1,0 +1,58 @@
+import { expect, test, type Locator } from '@playwright/test'
+
+async function center(target: Locator) {
+  await target.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
+}
+
+test('mobile certifications remain visible through long lists, filters and reverse scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const catalog = page.locator('.certification-catalog')
+  const controls = catalog.locator('[data-certification-mobile-reveal]').first()
+  const cards = page.locator('#certification-results > [data-certification-mobile-reveal]')
+  const all = page.getByRole('button', { name: 'Todas', exact: true })
+  const featured = page.getByRole('button', { name: 'Destaques', exact: true })
+  const visibleCard = async (index: number) => {
+    const wrapper = cards.nth(index)
+    await center(wrapper)
+    await expect(wrapper).toHaveClass(/certification-reveal-visible/)
+    await expect(wrapper.locator('article')).toHaveCSS('opacity', '1')
+    await expect(catalog).toHaveCSS('opacity', '1')
+    await expect(catalog).toHaveCSS('transform', 'none')
+  }
+  await center(controls)
+  await expect(controls.locator(':scope > div')).toHaveCSS('opacity', '1')
+  await expect(cards).toHaveCount(3)
+  await all.click()
+  await expect(cards).toHaveCount(18)
+  for (const index of [0, 5, 10, 17]) await visibleCard(index)
+  await expect(cards.first().locator('article')).toHaveCSS('opacity', '0')
+  await visibleCard(10)
+  await visibleCard(0)
+  await center(controls)
+  await expect(controls.locator(':scope > div')).toHaveCSS('opacity', '1')
+  const category = page.getByRole('group', { name: 'Área de conhecimento' }).getByRole('button').nth(1)
+  await category.click()
+  await expect(category).toHaveAttribute('aria-pressed', 'true')
+  await visibleCard(0)
+  await center(controls)
+  await page.getByRole('button', { name: 'Todas as áreas' }).click()
+  await expect(cards).toHaveCount(18)
+  await featured.click()
+  await expect(cards).toHaveCount(3)
+  await visibleCard(2)
+  await visibleCard(0)
+  await expect(cards.first().locator('article')).toHaveCSS('transition-duration', '0.85s, 0.95s, 0.2s, 0.2s')
+})
+
+test('mobile certification reveal remains accessible with reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const cards = page.locator('#certification-results article')
+  await expect(cards.first()).toHaveCSS('opacity', '1')
+  await expect(cards.last()).toHaveCSS('opacity', '1')
+  await expect(page.locator('.certification-catalog')).toHaveCSS('opacity', '1')
+  await expect(page.locator('[data-certification-mobile-reveal].certification-reveal-ready')).toHaveCount(0)
+})
