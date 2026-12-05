@@ -390,3 +390,11 @@ html[data-scroll-direction='up'] .reveal-pending:not(.reveal-visible) {
     translate: 0 0;
   }
 }
+
+/* On desktop the mobile-only wrappers do not participate in layout. */
+@media (min-width: 1024px) {
+  [data-certification-mobile-reveal],
+  .certification-catalog > [data-certification-mobile-reveal] > div {
+    display: contents;
+  }
+}
