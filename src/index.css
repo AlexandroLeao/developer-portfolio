@@ -316,7 +316,7 @@ html[data-scroll-direction='up'] .reveal-pending:not(.reveal-visible) {
 }
 
 
-/* Experimental living mascot: idle uses the untouched original pose. */
+/* Living mascot: wave continuously while active; retain the original pose when paused. */
 .hero-mascot[data-living="true"] .hero-mascot-base {
   animation: none;
   opacity: 1;
@@ -346,8 +346,7 @@ html[data-scroll-direction='up'] .reveal-pending:not(.reveal-visible) {
   height: 14.375%;
   pointer-events: none;
 }
-.hero-mascot[data-poked="true"] .hero-mascot-eyes,
-.hero-mascot[data-waving="true"] .hero-mascot-eyes {
+.hero-mascot[data-poked="true"] .hero-mascot-eyes {
   visibility: hidden;
 }
 @media (prefers-reduced-motion: reduce) {
