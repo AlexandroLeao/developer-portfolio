@@ -153,7 +153,7 @@ export default function HeroMascot({ alt, language }: HeroMascotProps) {
     document.documentElement.addEventListener('pointerleave', reset)
     window.addEventListener('blur', reset)
     document.addEventListener('visibilitychange', sync)
-    motion?.addEventListener('change', sync)
+    motion?.addEventListener?.('change', sync)
     prepareEyes()
     sync()
 
@@ -166,7 +166,7 @@ export default function HeroMascot({ alt, language }: HeroMascotProps) {
       document.documentElement.removeEventListener('pointerleave', reset)
       window.removeEventListener('blur', reset)
       document.removeEventListener('visibilitychange', sync)
-      motion?.removeEventListener('change', sync)
+      motion?.removeEventListener?.('change', sync)
     }
   }, [])
 
