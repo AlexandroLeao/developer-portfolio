@@ -32,7 +32,7 @@ describe('HeroMascot', () => {
     }
   })
 
-  it('shows the original click pose for 500 ms, then restores the idle expression', () => {
+  it('shows the original click pose for 500 ms, then resumes continuous waving', () => {
     vi.useFakeTimers()
     render(<HeroMascot alt="Alexandro" language="pt" />)
     const character = screen.getByRole('button', { name: 'Cutucar o personagem Alexandro' })
@@ -46,22 +46,40 @@ describe('HeroMascot', () => {
     expect(character).toHaveAttribute('data-poked', 'true')
     act(() => vi.advanceTimersByTime(1))
     expect(character).toHaveAttribute('data-poked', 'false')
+    expect(character).toHaveAttribute('data-waving', 'true')
     expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 
-  it('greets briefly and returns to the original idle pose', () => {
+  it('keeps waving continuously through multiple blink intervals without idle pauses', () => {
     vi.useFakeTimers()
     vi.spyOn(Math, 'random').mockReturnValue(0.5)
     render(<HeroMascot alt="Alexandro" language="pt" />)
     const character = screen.getByRole('button')
-    expect(character).not.toHaveAttribute('data-waving', 'true')
-    act(() => vi.advanceTimersByTime(700))
     expect(character).toHaveAttribute('data-waving', 'true')
-    act(() => vi.advanceTimersByTime(1620))
-    expect(character).toHaveAttribute('data-waving', 'false')
+    for (const duration of [700, 1620, 4500, 15000, 30000]) {
+      act(() => vi.advanceTimersByTime(duration))
+      expect(character).toHaveAttribute('data-waving', 'true')
+    }
   })
 
-  it('does not greet automatically when reduced motion is requested', () => {
+  it('pauses waving offscreen and resumes immediately on return', () => {
+    let notify: IntersectionObserverCallback | undefined
+    const observer = { observe: vi.fn(), disconnect: vi.fn() }
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(callback: IntersectionObserverCallback) { notify = callback }
+      observe = observer.observe
+      disconnect = observer.disconnect
+    })
+    render(<HeroMascot alt="Alexandro" language="pt" />)
+    const character = screen.getByRole('button')
+    expect(character).toHaveAttribute('data-waving', 'true')
+    act(() => notify?.([{ isIntersecting: false } as IntersectionObserverEntry], observer as unknown as IntersectionObserver))
+    expect(character).toHaveAttribute('data-waving', 'false')
+    act(() => notify?.([{ isIntersecting: true } as IntersectionObserverEntry], observer as unknown as IntersectionObserver))
+    expect(character).toHaveAttribute('data-waving', 'true')
+  })
+
+  it('does not wave automatically when reduced motion is requested', () => {
     vi.useFakeTimers()
     vi.stubGlobal('matchMedia', vi.fn(() => ({
       matches: true,
