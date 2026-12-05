@@ -57,7 +57,6 @@ export default function HeroMascot({ alt, language }: HeroMascotProps) {
     let active = false
     let blinking = false
     let blinkTimer: ReturnType<typeof setTimeout> | undefined
-    let waveTimer: ReturnType<typeof setTimeout> | undefined
     let raf = 0
     let pointer: { x: number; y: number } | null = null
     let x = 0
@@ -107,20 +106,9 @@ export default function HeroMascot({ alt, language }: HeroMascotProps) {
       }, 3000 + Math.random() * 3000)
     }
 
-    const scheduleWave = (delay: number) => {
-      waveTimer = setTimeout(() => {
-        node.dataset.waving = 'true'
-        waveTimer = setTimeout(() => {
-          node.dataset.waving = 'false'
-          if (active) scheduleWave(12000 + Math.random() * 9000)
-        }, 1620)
-      }, delay)
-    }
-
     const stop = () => {
       active = false
       clearTimeout(blinkTimer)
-      clearTimeout(waveTimer)
       if (raf) window.cancelAnimationFrame(raf)
       raf = 0
       pointer = null
@@ -131,7 +119,6 @@ export default function HeroMascot({ alt, language }: HeroMascotProps) {
       node.dataset.waving = 'false'
     }
 
-    let greeted = false
     const sync = () => {
       const shouldRun = visible && document.visibilityState !== 'hidden' && !motion?.matches
       if (!shouldRun) {
@@ -140,9 +127,8 @@ export default function HeroMascot({ alt, language }: HeroMascotProps) {
       }
       if (active) return
       active = true
+      node.dataset.waving = 'true'
       scheduleBlink()
-      scheduleWave(greeted ? 12000 + Math.random() * 9000 : 700)
-      greeted = true
     }
 
     const follow = (event: PointerEvent) => {
