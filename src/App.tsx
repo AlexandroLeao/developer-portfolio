@@ -24,6 +24,7 @@ import ExperienceTimeline from './components/ExperienceTimeline'
 import HeroMascot from './components/HeroMascot'
 import TechnologyIcon from './components/TechnologyIcon'
 import { centerMobileSelection } from './utils/centerMobileSelection'
+import { useMobileSwipe } from './utils/useMobileSwipe'
 import ProjectCard from './components/ProjectCard'
 import { projects } from './data/projects'
 
@@ -1169,6 +1170,24 @@ function App() {
   const [activeTechnologyCategory, setActiveTechnologyCategory] = useState<CategoryId>('frontend')
   const [selectedTechnologyId, setSelectedTechnologyId] = useState<string | null>(null)
   const technologyGridRef = useRef<HTMLDivElement>(null)
+  const technologySelectorRef = useRef<HTMLElement>(null)
+  const technologySwipe = useMobileSwipe((direction) => {
+    const index = technologyCategories.findIndex(category => category.id === activeTechnologyCategory)
+    const next = technologyCategories[index + direction]
+    if (!next) return
+    setActiveTechnologyCategory(next.id)
+    setSelectedTechnologyId(null)
+    const option = technologySelectorRef.current?.querySelectorAll<HTMLButtonElement>('button')[index + direction]
+    if (option) centerMobileSelection(option, 1024)
+  })
+  const projectSwipe = useMobileSwipe((direction) => {
+    const index = projects.findIndex(project => project.id === selectedProjectId)
+    const next = projects[index + direction]
+    if (!next) return
+    setSelectedProjectId(next.id)
+    const option = document.getElementById(`project-option-${next.id}`)
+    if (option) centerMobileSelection(option, 1024)
+  })
 
   useEffect(() => {
     const handlePointerDown = (event: PointerEvent) => {
@@ -1626,6 +1645,7 @@ function App() {
 
           <div data-reveal-on-scroll data-reveal-delay="1" className="grid items-stretch gap-3 lg:grid-cols-[13.625rem_minmax(0,1fr)]">
             <nav
+              ref={technologySelectorRef}
               aria-label={text.skills.categoryLabel}
               data-mobile-selection-track
               className="technology-category-nav flex snap-x snap-proximity flex-nowrap gap-2 overflow-x-auto rounded-3xl border border-(--color-border) bg-(--color-surface) p-2 lg:flex-col lg:overflow-visible lg:p-3"
@@ -1655,7 +1675,7 @@ function App() {
               })}
             </nav>
 
-            <div className="min-w-0 rounded-3xl border border-(--color-border) bg-(--color-surface) p-4 sm:p-5 lg:flex lg:flex-col">
+            <div data-mobile-swipe="technologies" {...technologySwipe} className="min-w-0 rounded-3xl border border-(--color-border) bg-(--color-surface) p-4 sm:p-5 lg:flex lg:flex-col">
               <h3 className={subsectionHeadingClass}>
                 {activeCategory.title[language]}
               </h3>
@@ -1822,6 +1842,8 @@ function App() {
               </div>
               <div
                 id="projects-desktop-carousel"
+                data-mobile-swipe="projects"
+                {...projectSwipe}
                 ref={projectTrackRef}
                 onMouseMove={(event) => {
                   projectCarouselPointerRef.current = { x: event.clientX, y: event.clientY }
