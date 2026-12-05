@@ -314,3 +314,41 @@ html[data-scroll-direction='up'] .reveal-pending:not(.reveal-visible) {
     transform: none;
   }
 }
+
+
+/* Living mascot: wave continuously while active; retain the original pose when paused. */
+.hero-mascot[data-living="true"] .hero-mascot-base {
+  animation: none;
+  opacity: 1;
+}
+.hero-mascot[data-living="true"] .hero-mascot-wave {
+  animation: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-mascot[data-living="true"][data-waving="true"][data-poked="false"] .hero-mascot-base {
+    animation: hero-mascot-base-frame 540ms steps(1, end) infinite;
+  }
+  .hero-mascot[data-living="true"][data-waving="true"][data-poked="false"] .hero-mascot-wave {
+    animation: hero-mascot-wave-frame 540ms steps(1, end) infinite;
+  }
+}
+.hero-mascot[data-living="true"][data-poked="true"] .hero-mascot-base,
+.hero-mascot[data-living="true"][data-poked="true"] .hero-mascot-wave {
+  animation: none;
+  opacity: 0;
+}
+.hero-mascot-eyes {
+  position: absolute;
+  left: 36.875%;
+  top: 34.583333%;
+  width: 24.6875%;
+  height: 14.375%;
+  pointer-events: none;
+}
+.hero-mascot[data-poked="true"] .hero-mascot-eyes {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-mascot-eyes { display: none; }
+}
