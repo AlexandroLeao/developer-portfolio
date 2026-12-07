@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import HeroMascot from './HeroMascot'
-import { gazeOffset } from '../utils/mascotEyes'
+import * as mascotEyes from '../utils/mascotEyes'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -95,10 +95,41 @@ describe('HeroMascot', () => {
   })
 
   it('bounds pupil movement in every direction', () => {
-    expect(gazeOffset(0, 0)).toEqual({ x: 0, y: 0 })
-    const gaze = gazeOffset(1000, -1000)
+    expect(mascotEyes.gazeOffset(0, 0)).toEqual({ x: 0, y: 0 })
+    const gaze = mascotEyes.gazeOffset(1000, -1000)
     expect(gaze.x).toBeGreaterThan(0)
     expect(gaze.y).toBeLessThan(0)
     expect(Math.hypot(gaze.x, gaze.y)).toBeLessThanOrEqual(5.00001)
+  })
+
+  it('blinks and briefly relaxes both eyelids without stopping the wave or changing the poke', () => {
+    vi.useFakeTimers()
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true)
+    vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(640)
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => setTimeout(() => callback(performance.now()), 16))
+    vi.stubGlobal('cancelAnimationFrame', (id: ReturnType<typeof setTimeout>) => clearTimeout(id))
+    const draw = vi.fn()
+    vi.spyOn(mascotEyes, 'createMascotEyes').mockReturnValue(draw)
+    const { unmount } = render(<HeroMascot alt="Alexandro" language="pt" />)
+    const character = screen.getByRole('button')
+    act(() => vi.advanceTimersByTime(3020))
+    expect(draw).toHaveBeenLastCalledWith(0, 0, 'blink')
+    act(() => vi.advanceTimersByTime(140))
+    expect(draw).toHaveBeenLastCalledWith(0, 0, 'open')
+    act(() => vi.advanceTimersByTime(6860))
+    expect(draw).toHaveBeenLastCalledWith(0, 0, 'half')
+    expect(character).toHaveAttribute('data-waving', 'true')
+    fireEvent.click(character)
+    expect(character).toHaveAttribute('data-poked', 'true')
+    act(() => vi.advanceTimersByTime(500))
+    expect(character).toHaveAttribute('data-poked', 'false')
+    expect(character).toHaveAttribute('data-waving', 'true')
+    act(() => vi.advanceTimersByTime(510))
+    expect(draw).toHaveBeenLastCalledWith(0, 0, 'open')
+    unmount()
+    const count = draw.mock.calls.length
+    act(() => vi.advanceTimersByTime(30000))
+    expect(draw).toHaveBeenCalledTimes(count)
   })
 })
