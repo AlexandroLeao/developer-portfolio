@@ -55,9 +55,7 @@ export default function HeroMascot({ alt, language }: HeroMascotProps) {
     let visible = true
     let active = false
     let blinking = false
-    let halfLidded = false
     let blinkTimer: ReturnType<typeof setTimeout> | undefined
-    let expressionTimer: ReturnType<typeof setTimeout> | undefined
     let raf = 0
     let pointer: { x: number; y: number } | null = null
     let x = 0
@@ -75,7 +73,7 @@ export default function HeroMascot({ alt, language }: HeroMascotProps) {
       y += (target.y - y) * 0.24
       if (Math.abs(target.x - x) < 0.06) x = target.x
       if (Math.abs(target.y - y) < 0.06) y = target.y
-      const expression: EyeExpression = blinking ? 'blink' : halfLidded ? 'half' : 'open'
+      const expression: EyeExpression = blinking ? 'blink' : 'open'
       renderEyes(x, y, expression)
       if (x !== target.x || y !== target.y) raf = window.requestAnimationFrame(draw)
     }
@@ -108,30 +106,15 @@ export default function HeroMascot({ alt, language }: HeroMascotProps) {
       }, 3000 + Math.random() * 3000)
     }
 
-    // An occasional relaxed look, independent of the wave and gaze.
-    const scheduleExpression = () => {
-      expressionTimer = setTimeout(() => {
-        halfLidded = true
-        requestDraw()
-        expressionTimer = setTimeout(() => {
-          halfLidded = false
-          requestDraw()
-          if (active) scheduleExpression()
-        }, 1000 + Math.random() * 600)
-      }, 10000 + Math.random() * 8000)
-    }
-
     const stop = () => {
       active = false
       clearTimeout(blinkTimer)
-      clearTimeout(expressionTimer)
       if (raf) window.cancelAnimationFrame(raf)
       raf = 0
       pointer = null
       x = 0
       y = 0
       blinking = false
-      halfLidded = false
       canvas.hidden = true
       delete canvas.dataset.eyeExpression
       node.dataset.waving = 'false'
@@ -147,7 +130,6 @@ export default function HeroMascot({ alt, language }: HeroMascotProps) {
       active = true
       node.dataset.waving = 'true'
       scheduleBlink()
-      scheduleExpression()
     }
 
     const follow = (event: PointerEvent) => {
