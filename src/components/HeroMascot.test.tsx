@@ -102,7 +102,7 @@ describe('HeroMascot', () => {
     expect(Math.hypot(gaze.x, gaze.y)).toBeLessThanOrEqual(5.00001)
   })
 
-  it('blinks and briefly relaxes both eyelids without stopping the wave or changing the poke', () => {
+  it('only blinks across prolonged activity without stopping the wave or changing the poke', () => {
     vi.useFakeTimers()
     vi.spyOn(Math, 'random').mockReturnValue(0)
     vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true)
@@ -117,8 +117,9 @@ describe('HeroMascot', () => {
     expect(draw).toHaveBeenLastCalledWith(0, 0, 'blink')
     act(() => vi.advanceTimersByTime(140))
     expect(draw).toHaveBeenLastCalledWith(0, 0, 'open')
-    act(() => vi.advanceTimersByTime(6860))
-    expect(draw).toHaveBeenLastCalledWith(0, 0, 'half')
+    act(() => vi.advanceTimersByTime(60000))
+    expect(draw.mock.calls.every(([, , expression]) => expression === 'open' || expression === 'blink')).toBe(true)
+    expect(draw.mock.calls.filter(([, , expression]) => expression === 'blink').length).toBeGreaterThan(10)
     expect(character).toHaveAttribute('data-waving', 'true')
     fireEvent.click(character)
     expect(character).toHaveAttribute('data-poked', 'true')
@@ -126,7 +127,7 @@ describe('HeroMascot', () => {
     expect(character).toHaveAttribute('data-poked', 'false')
     expect(character).toHaveAttribute('data-waving', 'true')
     act(() => vi.advanceTimersByTime(510))
-    expect(draw).toHaveBeenLastCalledWith(0, 0, 'open')
+    expect(draw.mock.calls.every(([, , expression]) => expression === 'open' || expression === 'blink')).toBe(true)
     unmount()
     const count = draw.mock.calls.length
     act(() => vi.advanceTimersByTime(30000))
