@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { createMascotEyes, gazeOffset } from '../utils/mascotEyes'
+import { createMascotEyes, gazeOffset, type EyeExpression } from '../utils/mascotEyes'
 
 type HeroMascotProps = {
   alt: string
@@ -50,13 +50,14 @@ export default function HeroMascot({ alt, language }: HeroMascotProps) {
     const canvas = eyes.current
     if (!node || !canvas) return
     const base = node.querySelector<HTMLImageElement>('.hero-mascot-base img')
-    const pokeFrame = node.querySelector<HTMLImageElement>('.hero-mascot-poke img')
-    if (!base || !pokeFrame) return
+    if (!base) return
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
     let visible = true
     let active = false
     let blinking = false
+    let halfLidded = false
     let blinkTimer: ReturnType<typeof setTimeout> | undefined
+    let expressionTimer: ReturnType<typeof setTimeout> | undefined
     let raf = 0
     let pointer: { x: number; y: number } | null = null
     let x = 0
@@ -74,7 +75,8 @@ export default function HeroMascot({ alt, language }: HeroMascotProps) {
       y += (target.y - y) * 0.24
       if (Math.abs(target.x - x) < 0.06) x = target.x
       if (Math.abs(target.y - y) < 0.06) y = target.y
-      renderEyes(x, y, blinking)
+      const expression: EyeExpression = blinking ? 'blink' : halfLidded ? 'half' : 'open'
+      renderEyes(x, y, expression)
       if (x !== target.x || y !== target.y) raf = window.requestAnimationFrame(draw)
     }
 
@@ -83,9 +85,9 @@ export default function HeroMascot({ alt, language }: HeroMascotProps) {
     }
 
     const prepareEyes = () => {
-      if (!base.complete || !pokeFrame.complete || !base.naturalWidth || !pokeFrame.naturalWidth) return
+      if (!base.complete || !base.naturalWidth) return
       try {
-        renderEyes = createMascotEyes(base, pokeFrame, canvas)
+        renderEyes = createMascotEyes(base, canvas)
         requestDraw()
       } catch {
         // A canvas failure must never prevent the original images from rendering.
@@ -106,16 +108,32 @@ export default function HeroMascot({ alt, language }: HeroMascotProps) {
       }, 3000 + Math.random() * 3000)
     }
 
+    // An occasional relaxed look, independent of the wave and gaze.
+    const scheduleExpression = () => {
+      expressionTimer = setTimeout(() => {
+        halfLidded = true
+        requestDraw()
+        expressionTimer = setTimeout(() => {
+          halfLidded = false
+          requestDraw()
+          if (active) scheduleExpression()
+        }, 1000 + Math.random() * 600)
+      }, 10000 + Math.random() * 8000)
+    }
+
     const stop = () => {
       active = false
       clearTimeout(blinkTimer)
+      clearTimeout(expressionTimer)
       if (raf) window.cancelAnimationFrame(raf)
       raf = 0
       pointer = null
       x = 0
       y = 0
       blinking = false
+      halfLidded = false
       canvas.hidden = true
+      delete canvas.dataset.eyeExpression
       node.dataset.waving = 'false'
     }
 
@@ -129,6 +147,7 @@ export default function HeroMascot({ alt, language }: HeroMascotProps) {
       active = true
       node.dataset.waving = 'true'
       scheduleBlink()
+      scheduleExpression()
     }
 
     const follow = (event: PointerEvent) => {
@@ -148,7 +167,6 @@ export default function HeroMascot({ alt, language }: HeroMascotProps) {
     }, { threshold: 0.1 })
     observer?.observe(node)
     base.addEventListener('load', prepareEyes)
-    pokeFrame.addEventListener('load', prepareEyes)
     window.addEventListener('pointermove', follow, { passive: true })
     document.documentElement.addEventListener('pointerleave', reset)
     window.addEventListener('blur', reset)
@@ -161,7 +179,6 @@ export default function HeroMascot({ alt, language }: HeroMascotProps) {
       stop()
       observer?.disconnect()
       base.removeEventListener('load', prepareEyes)
-      pokeFrame.removeEventListener('load', prepareEyes)
       window.removeEventListener('pointermove', follow)
       document.documentElement.removeEventListener('pointerleave', reset)
       window.removeEventListener('blur', reset)
