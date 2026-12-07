@@ -4,7 +4,7 @@ const H = 480
 const PATCH = { x: 236, y: 166, width: 158, height: 69 }
 const EYES = [{ x: 277, y: 200, whiteX: 272, rx: 32 }, { x: 356, y: 200, whiteX: 359, rx: 31 }]
 const LID_RY = 32.5
-export type EyeExpression = 'open' | 'blink' | 'half'
+export type EyeExpression = 'open' | 'blink'
 
 function surface(width: number, height: number) {
   const canvas = document.createElement('canvas')
@@ -106,34 +106,16 @@ export function createMascotEyes(base: HTMLImageElement, output: HTMLCanvasEleme
       target.beginPath()
       target.ellipse(cx, cy, eye.rx, LID_RY, 0, 0, Math.PI * 2)
       target.clip()
-      if (expression === 'half') {
-        // Upper eyelid covers the pupil naturally; the lower part of the
-        // original eye still tracks the cursor.
-        target.beginPath()
-        target.moveTo(cx - eye.rx - 1, cy - LID_RY - 1)
-        target.lineTo(cx + eye.rx + 1, cy - LID_RY - 1)
-        target.lineTo(cx + eye.rx + 1, cy + 1)
-        target.quadraticCurveTo(cx, cy + 5, cx - eye.rx - 1, cy + 1)
-        target.closePath()
-        target.clip()
-      }
       target.drawImage(lids.canvas, 0, 0)
       target.restore()
 
       // One clean, gently curved seam per eye, without the poke brow or
       // stray dark marks. Rounded ends preserve the soft clay appearance.
       target.beginPath()
-      if (expression === 'blink') {
-        target.moveTo(cx - 20, cy + 3)
-        target.quadraticCurveTo(cx, cy + 15, cx + 20, cy + 3)
-        target.strokeStyle = '#664530'
-        target.lineWidth = 3.2
-      } else {
-        target.moveTo(cx - eye.rx + 2, cy + 1)
-        target.quadraticCurveTo(cx, cy + 5, cx + eye.rx - 2, cy + 1)
-        target.strokeStyle = '#b78058'
-        target.lineWidth = 1.7
-      }
+      target.moveTo(cx - 20, cy + 3)
+      target.quadraticCurveTo(cx, cy + 15, cx + 20, cy + 3)
+      target.strokeStyle = '#664530'
+      target.lineWidth = 3.2
       target.lineCap = 'round'
       target.stroke()
     }
