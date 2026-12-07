@@ -18,21 +18,19 @@ test('mascot eyelids cover the pupils without stray dark fragments in either eye
     render(5, 0, 'blink')
     const closed = [pixel(41, 24), pixel(120, 24), pixel(41, 49), pixel(120, 49)]
     const outside = [pixel(0, 0), pixel(79, 34)]
-    render(0, 0, 'half')
-    const upper = [pixel(41, 24), pixel(120, 24)]
-    const lower = [pixel(41, 43), pixel(120, 43)]
     render(0, 0, 'open')
     const neutralHidden = canvas.hidden
     render(4, 0, 'open')
-    return { closed, outside, upper, lower, neutralHidden, gazeVisible: !canvas.hidden }
+    const pupils = [pixel(45, 34), pixel(124, 34)]
+    return { closed, outside, pupils, neutralHidden, gazeVisible: !canvas.hidden }
   })
-  for (const [r, g, b, a] of [...result.closed, ...result.upper]) {
+  for (const [r, g, b, a] of result.closed) {
     expect(a).toBeGreaterThan(245)
     expect(r).toBeGreaterThan(160)
     expect(g).toBeGreaterThan(90)
     expect(r).toBeGreaterThan(b)
   }
-  for (const [r, g, b, a] of result.lower) {
+  for (const [r, g, b, a] of result.pupils) {
     expect(a).toBeGreaterThan(245)
     expect(Math.max(r, g, b)).toBeLessThan(120)
   }
