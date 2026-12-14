@@ -550,7 +550,7 @@ describe('Developer Portfolio', () => {
       const navigation = screen.getByRole('navigation', { name: language === 'pt' ? 'Áreas de tecnologia' : 'Technology areas' })
       for (const entry of entries) {
         await user.click(within(navigation).getByRole('button', { name: language === 'pt' ? entry.ptCategory : entry.enCategory }))
-        const card = screen.getByRole('button', { name: entry.name, exact: true })
+        const card = screen.getByRole('button', { name: entry.name })
         const icon = card.querySelector('svg.technology-icon')
         expect(icon).toBeInTheDocument()
         expect(icon).toHaveAttribute('aria-hidden', 'true')
