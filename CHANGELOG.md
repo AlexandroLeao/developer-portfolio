@@ -12,6 +12,8 @@ Notable changes to **Developer Portfolio** are recorded here. The file follows t
 
 ### Added
 
+- Add Go (Golang), CSS Modules and Go Testing to the existing bilingual technology catalog, with implemented evidence and matching local icons. Keep the seven categories and project showcase unchanged.
+
 - Add DP-07 deterministic build budgets and profile-specific Lighthouse warnings with numerical artifacts. The integrated build remains byte-identical to its reference. Field CWV remains unverified and public Lighthouse was blocked in the measuring environment. [DP-07 evidence](docs/evidence/dp-07/README.md)
 
 ### Changed

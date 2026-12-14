@@ -298,7 +298,7 @@ describe('Developer Portfolio', () => {
     expect(within(grid).getAllByRole('article')).toHaveLength(8)
   })
 
-  it('keeps all 86 technologies in a compact, deselectable category browser', async () => {
+  it('keeps all 89 technologies in a compact, deselectable category browser', async () => {
     const user = userEvent.setup()
     render(<App />)
 
@@ -312,7 +312,7 @@ describe('Developer Portfolio', () => {
 
     const frontendGrid = screen.getByRole('button', { name: 'HTML5' }).parentElement
     expect(frontendGrid).toHaveClass('sm:grid-cols-4')
-    expect(frontendGrid?.children).toHaveLength(11)
+    expect(frontendGrid?.children).toHaveLength(12)
     for (const name of ['Angular', 'jQuery', 'TanStack']) {
       expect(screen.getByRole('button', { name }).querySelector('svg path')).toBeInTheDocument()
     }
@@ -348,7 +348,7 @@ describe('Developer Portfolio', () => {
     expect(screen.getByRole('button', { name: 'LLMs' }).querySelector('svg.technology-icon')).toBeInTheDocument()
 
     await user.click(within(navigation).getByRole('button', { name: /Qualidade & Testes/ }))
-    expect(screen.getByRole('button', { name: 'QA' }).parentElement?.children).toHaveLength(17)
+    expect(screen.getByRole('button', { name: 'QA' }).parentElement?.children).toHaveLength(18)
     expect(screen.getByRole('button', { name: 'Vitest' }).querySelector('svg path')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Playwright' }).querySelector('svg')).toBeInTheDocument()
 
@@ -356,7 +356,7 @@ describe('Developer Portfolio', () => {
     expect(screen.getByRole('button', { name: 'Git' }).parentElement?.children).toHaveLength(13)
 
     await user.click(within(navigation).getByRole('button', { name: /Back-End & Dados/ }))
-    expect(screen.getByRole('button', { name: 'Node.js' }).parentElement?.children).toHaveLength(16)
+    expect(screen.getByRole('button', { name: 'Node.js' }).parentElement?.children).toHaveLength(17)
     expect(screen.getByRole('button', { name: 'Supabase' }).querySelector('svg path')).toBeInTheDocument()
     const restApiCard = screen.getByRole('button', { name: 'APIs REST' })
     expect(restApiCard.querySelector('svg.technology-icon')).toBeInTheDocument()
@@ -537,6 +537,35 @@ describe('Developer Portfolio', () => {
     }
   })
 
+  it('shows Go, CSS Modules and Go Testing with bilingual practical evidence and matching icons', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const entries = [
+      { name: 'CSS Modules', ptCategory: /Front-End/, enCategory: /Front-End/, iconType: 'fill-current', pt: 'Utilizo CSS Modules para isolar estilos por componente, evitar conflitos de classes e organizar interfaces responsivas.', en: 'I use CSS Modules to scope styles to components, prevent class name conflicts, and organize responsive interfaces.' },
+      { name: 'Go (Golang)', ptCategory: /Back-End & Dados/, enCategory: /Back-End & Data/, iconType: 'fill-current', pt: 'Utilizo Go para desenvolver APIs REST com net/http, validar entradas, tratar erros e organizar a lógica de negócio em serviços sem estado.', en: 'I use Go to build REST APIs with net/http, validate inputs, handle errors, and organize business logic in stateless services.' },
+      { name: 'Go Testing', ptCategory: /Qualidade & Testes/, enCategory: /Quality & Testing/, iconType: 'lucide', pt: 'Utilizo testing e httptest em Go para testar regras de negócio e endpoints HTTP, medir cobertura e detectar condições de corrida.', en: 'I use Go testing and httptest to test business logic and HTTP endpoints, measure coverage, and detect data races.' },
+    ] as const
+    for (const language of ['pt', 'en'] as const) {
+      if (language === 'en') await user.click(screen.getByRole('button', { name: 'EN' }))
+      const navigation = screen.getByRole('navigation', { name: language === 'pt' ? 'Áreas de tecnologia' : 'Technology areas' })
+      for (const entry of entries) {
+        await user.click(within(navigation).getByRole('button', { name: language === 'pt' ? entry.ptCategory : entry.enCategory }))
+        const card = screen.getByRole('button', { name: entry.name })
+        const icon = card.querySelector('svg.technology-icon')
+        expect(icon).toBeInTheDocument()
+        expect(icon).toHaveAttribute('aria-hidden', 'true')
+        expect(icon).toHaveClass(entry.iconType)
+        await user.click(card)
+        const panel = document.getElementById('technology-detail-panel')
+        expect(panel).toHaveTextContent(language === 'pt' ? 'Implementei' : 'Implemented')
+        expect(panel).toHaveTextContent(entry[language])
+        expect(panel?.textContent).not.toMatch(/CalcCore|Sezzle|AMI-108|Adventure Files/i)
+        await user.click(card)
+        expect(card).toHaveAttribute('aria-pressed', 'false')
+      }
+    }
+  })
+
   it('renders the full catalog with local brand or concept icons and focused evidence text', async () => {
     const user = userEvent.setup()
     render(<App />)
@@ -560,7 +589,7 @@ describe('Developer Portfolio', () => {
           }
         }
       }
-      expect(count).toBe(86)
+      expect(count).toBe(89)
       await user.click(within(navigation).getByRole('button', { name: /Cloud & DevOps/ }))
       for (const name of ['AWS IAM', 'Terraform']) {
         await user.click(screen.getByRole('button', { name }))
