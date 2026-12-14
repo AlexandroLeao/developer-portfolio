@@ -4,8 +4,8 @@
     "width": 1440,
     "height": 900,
     "bytes": 85357,
-    "sha256": "1fe417d54fe3cd396c5727b2f9d6f96171ccd7b3a9c32402f87181f2027c47cc",
-    "blob": "be7fc50d7ac8ffcd6d899aa28463bd637224f9b5"
+    "sha256": "cccf06a5a294909f7868813618e3c882138d134d2a7e2b7fa856abdfc1da7e61",
+    "blob": "ffd49a99d906515128e5a3392242be06a8e76c5a"
   },
   {
     "name": "dialog-adventure-files.png",
@@ -19,9 +19,9 @@
     "name": "dialog-ami-108.png",
     "width": 1024,
     "height": 768,
-    "bytes": 119095,
-    "sha256": "393ece1ea44dbdf99d3eb9f33e6f31967ebf6882c2a375eb46bfe593fc7a8f78",
-    "blob": "89d37b333078624e2eb97ed139b35f045a05ac0d"
+    "bytes": 119116,
+    "sha256": "494a479f05b23282c6830b21e309070b19bde3db83bdd44fc4e3d47e270c0534",
+    "blob": "ebb985f9d5c1337328d502697ee8aa61d8b95947"
   },
   {
     "name": "home-1024-light-pt.png",
