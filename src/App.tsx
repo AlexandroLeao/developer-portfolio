@@ -127,6 +127,16 @@ const technologyCategories: TechnologyCategory[] = [
         },
       },
       {
+        id: 'css-modules',
+        name: 'CSS Modules',
+        icon: 'brand-cssmodules',
+        evidence: 'implemented',
+        description: {
+          pt: 'Utilizo CSS Modules para isolar estilos por componente, evitar conflitos de classes e organizar interfaces responsivas.',
+          en: 'I use CSS Modules to scope styles to components, prevent class name conflicts, and organize responsive interfaces.',
+        },
+      },
+      {
         id: 'tailwind',
         name: 'Tailwind CSS',
         icon: 'devicon-tailwindcss-original',
@@ -280,6 +290,16 @@ const technologyCategories: TechnologyCategory[] = [
         description: {
           pt: 'Implementei um serviço interno com FastAPI para processar solicitações autorizadas e validar entradas com Pydantic.',
           en: 'I implemented an internal FastAPI service to process authorized requests and validate input with Pydantic.',
+        },
+      },
+      {
+        id: 'go',
+        name: 'Go (Golang)',
+        icon: 'brand-go',
+        evidence: 'implemented',
+        description: {
+          pt: 'Utilizo Go para desenvolver APIs REST com net/http, validar entradas, tratar erros e organizar a lógica de negócio em serviços sem estado.',
+          en: 'I use Go to build REST APIs with net/http, validate inputs, handle errors, and organize business logic in stateless services.',
         },
       },
       {
@@ -634,6 +654,16 @@ const technologyCategories: TechnologyCategory[] = [
         description: {
           pt: 'Utilizo Pytest para verificar contratos, integrações de provedores e cenários de falha em serviços Python.',
           en: 'I use Pytest to verify contracts, provider integrations, and failure scenarios in Python services.',
+        },
+      },
+      {
+        id: 'go-testing',
+        name: 'Go Testing',
+        icon: 'test-tube',
+        evidence: 'implemented',
+        description: {
+          pt: 'Utilizo testing e httptest em Go para testar regras de negócio e endpoints HTTP, medir cobertura e detectar condições de corrida.',
+          en: 'I use Go testing and httptest to test business logic and HTTP endpoints, measure coverage, and detect data races.',
         },
       },
       {
