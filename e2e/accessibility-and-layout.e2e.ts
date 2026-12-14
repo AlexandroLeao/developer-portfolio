@@ -117,9 +117,9 @@ test('prevents page-wide horizontal overflow at mobile, tablet and desktop width
 })
 
 
-test('contains the expanded AMI-108 catalog and details on mobile and desktop in both languages', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  for (const width of [375, 768, 1280]) {
+for (const width of [375, 768, 1280]) {
+  test(`contains the expanded AMI-108 catalog and details at ${width}px in both languages`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
     for (const language of ['pt', 'en']) {
@@ -166,11 +166,8 @@ test('contains the expanded AMI-108 catalog and details on mobile and desktop in
       await page.keyboard.press('Escape')
       await expect(dialog).not.toBeVisible()
     }
-    // Restore the initial theme/language for the next viewport.
-    await page.getByRole('button', { name: 'PT', exact: true }).click()
-    await page.getByRole('button', { name: 'Ativar tema claro' }).click()
-  }
-})
+  })
+}
 
 
 const desktopProjects = [

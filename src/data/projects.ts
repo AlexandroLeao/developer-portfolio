@@ -69,7 +69,6 @@ export const projects: Project[] = [
       Groq: 3,
       Docker: 3,
     },
-    stackSnapshot: { pt: 'Stack principal · 23/11/2026', en: 'Core stack · Nov 23, 2026' },
     stackUsage: {
       'Next.js': { pt: 'Interface do jogo e rotas de mesmo domínio.', en: 'Game interface and same-origin routes.' },
       React: { pt: 'Cenas e componentes interativos.', en: 'Interactive scenes and components.' },

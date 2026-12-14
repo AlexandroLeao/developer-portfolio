@@ -18,6 +18,8 @@ Notable changes to **Developer Portfolio** are recorded here. The file follows t
 
 ### Changed
 
+- Remove the visible historical snapshot date from the AMI-108 project chart in both languages; retain source provenance and documented chart counts. Review both featured project stacks against current source without claiming a fresh file count.
+
 - Refresh the bilingual technology catalog with ten evidenced portfolio engineering skills and local verified icons. Update existing delivery and testing descriptions; retain seven categories, existing interactions, evidence distinctions, showcased project records and visual baselines.
 
 - Integrate DP-06 keyboard, landmark, dialog isolation and rendered-contrast remediations. Review covered selected flows and criteria. [DP-06 evidence](docs/evidence/dp-06/README.md)
